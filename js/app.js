@@ -20,6 +20,8 @@
     displayCard: document.getElementById("displayCard"),
     displayName: document.getElementById("displayName"),
     displayRule: document.getElementById("displayRule"),
+    displayDetails: document.getElementById("displayDetails"),
+    reel: document.getElementById("reel"),
     tileFrame: document.getElementById("tileFrame"),
     poolSheet: document.getElementById("poolSheet"),
     skillList: document.getElementById("skillList"),
@@ -40,23 +42,30 @@
   let resultSkill = null;
 
   function loadSelectedIds() {
+    const allIds = skills.map((skill) => skill.id);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return new Set(skills.map((s) => s.id));
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        return new Set(skills.map((s) => s.id));
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const ids = Array.isArray(saved) ? saved : saved && saved.ids;
+      if (!Array.isArray(ids) || ids.length === 0) return new Set(allIds);
+
+      // 旧版仅保存 ID 数组。原来全选的玩家默认纳入本次新增技能。
+      if (Array.isArray(saved)) {
+        const originalSkills = skills.filter((skill) => !skill.details);
+        if (originalSkills.every((skill) => ids.includes(skill.id))) {
+          return new Set(allIds);
+        }
       }
-      const valid = parsed.filter((id) => skills.some((s) => s.id === id));
-      return valid.length ? new Set(valid) : new Set(skills.map((s) => s.id));
+      const valid = ids.filter((id) => allIds.includes(id));
+      return new Set(valid.length ? valid : allIds);
     } catch (e) {
-      return new Set(skills.map((s) => s.id));
+      return new Set(allIds);
     }
   }
 
   function saveSelectedIds() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...selectedIds]));
+      if (selectedIds.size === skills.length) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ ids: [...selectedIds] }));
     } catch (e) {
       // 微信隐私模式可能禁用 localStorage，忽略即可
     }
@@ -77,11 +86,16 @@
       .replace(/\n+$/g, "");
   }
 
-  function renderSkill(skill, hint) {
+  function renderSkill(skill, hint, showDetails = false) {
     const hintEl = els.displayCard.querySelector(".skill-card__hint");
     hintEl.textContent = hint;
     els.displayName.textContent = skill.name;
-    els.displayRule.textContent = formatRuleText(skill.rule);
+    els.displayRule.textContent = skill.details ? skill.rule : formatRuleText(skill.rule);
+    const details = showDetails && skill.details ? skill.details : "";
+    els.displayDetails.textContent = details;
+    els.displayDetails.hidden = !details;
+    els.displayRule.classList.toggle("rule-summary", Boolean(details));
+    els.reel.scrollTop = 0;
   }
 
   function pickNextSkill(pool) {
@@ -159,7 +173,7 @@
     els.tileFrame.classList.add("is-locked");
     els.displayCard.classList.remove("is-racing");
     els.displayCard.classList.add("is-reveal");
-    renderSkill(finalSkill, "本局技能");
+    renderSkill(finalSkill, "本局技能", true);
 
     els.mainBtn.textContent = "再抽一次";
     els.mainBtn.classList.remove("is-stop");
@@ -215,10 +229,17 @@
 
       const rule = document.createElement("p");
       rule.className = "skill-item__rule";
-      rule.textContent = formatRuleText(skill.rule);
+      rule.textContent = skill.details ? skill.rule : formatRuleText(skill.rule);
 
       body.appendChild(name);
       body.appendChild(rule);
+      if (skill.details) {
+        rule.classList.add("rule-summary");
+        const details = document.createElement("p");
+        details.className = "skill-details";
+        details.textContent = skill.details;
+        body.appendChild(details);
+      }
       li.appendChild(input);
       li.appendChild(body);
       frag.appendChild(li);
@@ -252,10 +273,10 @@
     closePool();
 
     if (!resultSkill || !selectedIds.has(resultSkill.id)) {
+      resultSkill = null;
       els.displayCard.classList.remove("is-reveal");
-      els.displayName.textContent = "？？？";
-      els.displayRule.textContent = "点击下方「开始」抽取本局技能";
-      els.displayCard.querySelector(".skill-card__hint").textContent = "等待开局";
+      els.tileFrame.classList.remove("is-locked");
+      renderSkill({ name: "？？？", rule: "点击下方「开始」抽取本局技能" }, "等待开局");
       els.mainBtn.textContent = "开始";
     }
   }

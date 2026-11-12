@@ -37,6 +37,7 @@
 html {
   margin: 0;
   height: 100%;
+  overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: dark;
@@ -226,9 +227,9 @@ button {
 .tile-glow {
   position: absolute;
   top: -12%;
-  right: -8%;
+  right: -12px;
   bottom: -12%;
-  left: -8%;
+  left: -12px;
   background: radial-gradient(circle, rgba(226, 182, 90, 0.22), transparent 62%);
   opacity: 0.7;
   pointer-events: none;
@@ -376,6 +377,48 @@ button {
   color: #d8d0be;
   white-space: pre-line;
   text-align: center;
+}
+
+.tile-frame.is-locked .reel {
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.tile-frame.is-locked .reel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tile-frame.is-locked .reel::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.tile-frame.is-locked .skill-card {
+  margin: auto 0;
+}
+
+.rule-summary {
+  color: #fff8ea;
+  font-weight: 700;
+}
+
+.skill-details {
+  margin: 12px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: #d8d0be;
+  font-size: 0.83rem;
+  line-height: 1.65;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.skill-card .skill-details {
+  max-width: 31em;
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .pool-meta {
@@ -623,6 +666,11 @@ button {
   font-weight: 400;
   color: #d8d0be;
   white-space: pre-line;
+}
+
+.skill-item__rule.rule-summary {
+  color: #fff8ea;
+  font-weight: 700;
 }
 
 .sheet__footer {

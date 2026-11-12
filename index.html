@@ -21,7 +21,7 @@
     <meta http-equiv="Expires" content="0" />
     <title>技能麻将</title>
     <!-- 微信内置浏览器常无法稳定加载 Google Fonts，优先系统中文字体 -->
-    <link rel="stylesheet" href="css/style.css?v=20260725a" />
+    <link rel="stylesheet" href="css/style.css?v=20261112a" />
   </head>
   <body>
     <div class="bg-layer" aria-hidden="true"></div>
@@ -45,13 +45,14 @@
                 <p class="skill-card__rule" id="displayRule">
                   点击下方「开始」抽取本局技能
                 </p>
+                <p class="skill-details" id="displayDetails" hidden></p>
               </div>
             </div>
           </div>
           <div class="scanline" aria-hidden="true"></div>
         </div>
 
-        <p class="pool-meta" id="poolMeta">候选池 · 40 / 40</p>
+        <p class="pool-meta" id="poolMeta">候选池 · 50 / 50</p>
 
         <div class="controls">
           <button type="button" class="btn btn-primary" id="mainBtn">
@@ -89,7 +90,7 @@
           <button type="button" class="chip chip-muted" id="clearAllBtn">
             清空
           </button>
-          <span class="sheet__count" id="sheetCount">已选 40</span>
+          <span class="sheet__count" id="sheetCount">已选 50</span>
         </div>
 
         <ul class="skill-list" id="skillList"></ul>
@@ -102,7 +103,7 @@
       </div>
     </div>
 
-    <script src="js/skills.js?v=20260725a"></script>
-    <script src="js/app.js?v=20260725a"></script>
+    <script src="js/skills.js?v=20261112a"></script>
+    <script src="js/app.js?v=20261112a"></script>
   </body>
 </html>

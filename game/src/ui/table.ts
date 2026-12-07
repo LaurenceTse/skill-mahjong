@@ -36,6 +36,8 @@ export class TableUI implements View {
   private selfResolve: Resolver<SelfOpt | null> | null = null;
   private pendingDiscard: number | null = null;
   private swapMode: { max: number; picked: Set<number>; resolve: Resolver<number[]> } | null = null;
+  private selfPending: { opts: SelfOpt[] } | null = null;
+  private respondPending: { tile: number; from: number; opts: ClaimOpt[]; resolve: Resolver<ClaimOpt | null> } | null = null;
   onWin?: (e: Extract<GameEvent, { t: 'win' }>, g: Engine) => Promise<void>;
   onMenu?: () => void;
   onSkillInfo?: () => void;
@@ -387,8 +389,10 @@ export class TableUI implements View {
   selfAction(opts: SelfOpt[]): Promise<SelfOpt | null> {
     return new Promise((resolve) => {
       this.selfResolve = resolve;
+      this.selfPending = { opts };
       const done = (v: SelfOpt | null) => {
         this.selfResolve = null;
+        this.selfPending = null;
         this.clearActions();
         resolve(v);
       };
@@ -422,9 +426,11 @@ export class TableUI implements View {
   respond(tile: number, from: number, opts: ClaimOpt[]): Promise<ClaimOpt | null> {
     return new Promise((resolve) => {
       const done = (v: ClaimOpt | null) => {
+        this.respondPending = null;
         this.clearActions();
         resolve(v);
       };
+      this.respondPending = { tile, from, opts, resolve: done };
       const k = this.g.k(tile);
       const btns = opts.map((o) => {
         if (o.type === 'hu') return { label: o.seal ? '封牌' : '胡', cls: 'hu', tiles: [k], on: () => done(o) };
@@ -474,11 +480,21 @@ export class TableUI implements View {
     fx.toast(`局部整容：点选至多 ${sm.max} 张洗回牌墙`);
   }
 
-  // 托管接管时清掉等待中的输入
-  cancelPending(): { self: Resolver<SelfOpt | null> | null; discard: Resolver<number> | null } {
-    const r = { self: this.selfResolve, discard: this.discardResolve };
+  // 托管接管时取出所有等待中的输入，交给 AI 处理
+  cancelPending() {
+    const r = {
+      self: this.selfResolve && this.selfPending ? { resolve: this.selfResolve, opts: this.selfPending.opts } : null,
+      discard: this.discardResolve ? { resolve: this.discardResolve, banned: this.banned } : null,
+      respond: this.respondPending,
+      swap: this.swapMode ? { resolve: this.swapMode.resolve, max: this.swapMode.max } : null,
+    };
     this.selfResolve = null;
+    this.selfPending = null;
     this.discardResolve = null;
+    this.respondPending = null;
+    this.swapMode = null;
+    this.selected = null;
+    this.banned = new Set();
     this.clearActions();
     return r;
   }

@@ -9,6 +9,9 @@ import { fx } from './fx';
 import { tileHTML } from './tiles';
 
 const overlay = () => $('#overlay');
+const SPECIAL_HANDS = ['清一色', '字一色', '碰碰胡', '混一色', '七对子', '大吊车', '杠上开花', '海底捞月', '抢杠胡', '天胡', '地胡'];
+const BIG_VALUE = 24;
+const HUGE_VALUE = 96;
 
 function open(html: string, cls = ''): HTMLElement {
   const el = h(`<div class="screen ${cls}">${html}</div>`);
@@ -133,11 +136,24 @@ export async function winSequence(g: Engine, rec: WinRecord): Promise<void> {
   el.addEventListener('click', (e) => {
     if (!(e.target as HTMLElement).closest('[data-v]')) skip.skipping = true;
   });
-  audio.hu(bd.value >= 32);
+  // 特殊牌型 / 技能加倍：先盖一个大章
+  const specials = bd.steps.filter((s) => s.kind === 'mult' && (SPECIAL_HANDS.includes(s.label) || s.skill)).map((s) => s.label);
+  audio.hu(specials.length > 0 || bd.value >= BIG_VALUE);
   vibrate([30, 60, 60]);
   fx.flash();
   fx.shake(8, 420);
-  await skip.wait(900);
+  await skip.wait(700);
+  if (specials.length) {
+    const cx = el.offsetWidth / 2;
+    for (let i = 0; i < Math.min(specials.length, 3); i++) {
+      fx.stamp({ x: cx + (i - (Math.min(specials.length, 3) - 1) / 2) * 170, y: 200 }, specials[i] + '！', i === 0 ? 'red' : 'gold');
+      audio.mult(i + 2);
+      fx.shake(6 + i * 3, 300);
+      vibrate(30);
+      await skip.wait(420);
+    }
+    await skip.wait(500);
+  }
 
   const stepsEl = $('.steps', el);
   const huaB = $('.box.hua b', el);
@@ -184,7 +200,9 @@ export async function winSequence(g: Engine, rec: WinRecord): Promise<void> {
   await skip.wait(250);
   const totalB = $('.total b', el);
   const target = bd.value;
-  const big = target >= 64 || mult >= 16;
+  // 档位按模拟分布校准：中位数约 8，前 10% 约 ≥ 24
+  const big = target >= BIG_VALUE || mult >= 8;
+  const huge = target >= HUGE_VALUE || mult >= 32;
   const dur = Math.min(1200, 300 + target * 6);
   const t0 = performance.now();
   await new Promise<void>((resolve) => {
@@ -209,7 +227,13 @@ export async function winSequence(g: Engine, rec: WinRecord): Promise<void> {
     fx.confetti(60);
     vibrate([60, 40, 120]);
     await skip.wait(250);
-    fx.stamp({ x: el.offsetWidth / 2, y: 170 }, mult >= 32 ? '天崩地裂' : '大牌！', 'red');
+    fx.stamp({ x: el.offsetWidth / 2, y: 170 }, huge ? '天崩地裂！' : '大牌！', 'red');
+    if (huge) {
+      await skip.wait(300);
+      fx.confetti(120);
+      audio.fanfare();
+      fx.shake(18, 600);
+    }
   }
   await skip.wait(600);
   // 付款

@@ -142,8 +142,10 @@ table.toggleAuto = () => {
     // 立即把正在等待的输入交给 AI
     const g = table.g;
     const pend = table.cancelPending();
-    if (pend.self) pend.self(null);
-    if (pend.discard) ai.discard(g, 0, new Set()).then(pend.discard);
+    if (pend.self) ai.selfAction(g, 0, pend.self.opts).then(pend.self.resolve);
+    if (pend.discard) ai.discard(g, 0, pend.discard.banned).then(pend.discard.resolve);
+    if (pend.respond) ai.respond(g, 0, pend.respond.tile, pend.respond.from, pend.respond.opts).then(pend.respond.resolve);
+    if (pend.swap) ai.ask(g, 0, { type: 'swap', max: pend.swap.max }).then(pend.swap.resolve);
   }
   table.render();
 };
@@ -296,7 +298,11 @@ document.addEventListener('visibilitychange', () => {
     if (!Capacitor.isNativePlatform()) return;
     const { App } = await import('@capacitor/app');
     App.addListener('backButton', () => {
-      if ($('#table').classList.contains('show')) table.onMenu?.();
+      const screens = document.querySelectorAll('#overlay .screen');
+      const top = screens[screens.length - 1] as HTMLElement | undefined;
+      if (top?.classList.contains('title')) App.exitApp();
+      else if (top) (top.querySelector('[data-v=x], [data-v=resume]') as HTMLElement | null)?.click();
+      else if ($('#table').classList.contains('show')) table.onMenu?.();
     });
     const { StatusBar } = await import('@capacitor/status-bar');
     await StatusBar.hide().catch(() => {});

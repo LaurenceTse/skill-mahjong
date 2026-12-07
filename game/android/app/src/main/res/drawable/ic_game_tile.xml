@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 原创图标：象牙麻将牌 + 红色圆纹，108dp 自适应图标前景 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1C4F3B" android:pathData="M37,32h34a6,6 0,0 1,6 6v40a6,6 0,0 1,-6 6h-34a6,6 0,0 1,-6 -6v-40a6,6 0,0 1,6 -6z"/>
+    <path android:fillColor="#F8F1DF" android:pathData="M37,28h34a6,6 0,0 1,6 6v40a6,6 0,0 1,-6 6h-34a6,6 0,0 1,-6 -6v-40a6,6 0,0 1,6 -6z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#C0262D" android:strokeWidth="4.5"
+        android:pathData="M54,54m-15,0a15,15 0,1 1,30 0a15,15 0,1 1,-30 0"/>
+    <path android:fillColor="#00000000" android:strokeColor="#1B7A4B" android:strokeWidth="1.6"
+        android:pathData="M54,54m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"/>
+    <path android:fillColor="#C0262D" android:pathData="M54,54m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,54m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"/>
+    <path android:fillColor="#E2B65A" android:pathData="M44,34h20v3h-20z"/>
+    <path android:fillColor="#E2B65A" android:pathData="M44,71h20v3h-20z"/>
+</vector>

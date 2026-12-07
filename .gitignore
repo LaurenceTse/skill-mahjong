@@ -6,3 +6,4 @@ node_modules/
 dist/
 .netlify/
 skill-mahjong-netlify.zip
+apk/

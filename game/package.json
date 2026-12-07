@@ -1,0 +1,29 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "tsx tests/melds.test.ts && tsx tests/shanten.check.ts",
+    "dev": "vite --host",
+    "build": "tsc && vite build",
+    "sim": "tsx tests/sim.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/screen-orientation": "^6.0.4",
+    "@capacitor/status-bar": "^6.0.3"
+  }
+}

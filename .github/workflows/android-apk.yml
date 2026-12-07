@@ -18,11 +18,12 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: game/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # GitHub 的 ubuntu 运行器自带 Android SDK（ANDROID_HOME 已设置）
+      - run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - run: npm ci
       - run: npm test
       - run: npm run build

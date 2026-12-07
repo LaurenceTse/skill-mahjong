@@ -1,7 +1,7 @@
 // 技能 = 文案 + 钩子。引擎只调用钩子，不认识技能编号。
 import type { Engine } from './engine';
 import type { MeldRules } from './melds';
-import { BASE_HUA } from './scoring';
+import { BASE_HUA, BASE_SETTLE } from './scoring';
 import { SKILL_TEXT, SkillText } from './skilltext';
 import { N_PLAY, isFlowerKind, isSuited, isWind, kindFrom, kindName, rankOf, suitName, suitOf } from './tiles';
 import type { Breakdown, Features, Meld, Payment, ScoreStep, SelfOpt, WinCtx } from './types';
@@ -354,7 +354,7 @@ const IMPL: Record<string, SkillHooks> = {
     payments(g, ctx, bd, pays) {
       if (ctx.seat === g.dealer) return pays;
       const fed = ctx.from === g.dealer;
-      return [...pays, { from: g.dealer, to: ctx.seat, amount: BASE_HUA * 2 * (fed ? 2 : 1), notes: [fed ? '庄家买单（点炮×2）' : '庄家买单'] }];
+      return [...pays, { from: g.dealer, to: ctx.seat, amount: BASE_SETTLE * 2 * (fed ? 2 : 1), notes: [fed ? '庄家买单（点炮×2）' : '庄家买单'] }];
     },
   },
   'vi-03': {

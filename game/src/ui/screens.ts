@@ -10,8 +10,8 @@ import { tileHTML } from './tiles';
 
 const overlay = () => $('#overlay');
 const SPECIAL_HANDS = ['清一色', '字一色', '碰碰胡', '混一色', '七对子', '大吊车', '杠上开花', '海底捞月', '抢杠胡', '天胡', '地胡'];
-const BIG_VALUE = 24;
-const HUGE_VALUE = 96;
+const BIG_VALUE = 240;
+const HUGE_VALUE = 960;
 
 function open(html: string, cls = ''): HTMLElement {
   const el = h(`<div class="screen ${cls}">${html}</div>`);
@@ -200,7 +200,7 @@ export async function winSequence(g: Engine, rec: WinRecord): Promise<void> {
   await skip.wait(250);
   const totalB = $('.total b', el);
   const target = bd.value;
-  // 档位按模拟分布校准：中位数约 8，前 10% 约 ≥ 24
+  // 档位按模拟分布校准：中位数约 80，前 10% 约 ≥ 240
   const big = target >= BIG_VALUE || mult >= 8;
   const huge = target >= HUGE_VALUE || mult >= 32;
   const dur = Math.min(1200, 300 + target * 6);
@@ -352,7 +352,7 @@ export async function rulesScreen() {
     <h3>倍（全部相乘）</h3><table>${tbl(RULE_TABLE.mult)}</table>
     <h3>付分</h3><table>${tbl(RULE_TABLE.pay)}</table>
     <p class="muted">牌值 = 花 × 倍。技能带来的加花、加倍会在胡牌演出中单独亮出。</p>
-    <p class="muted">基础结算 = 底花 2 × 庄家 2 = 4（部分技能会用到）。</p>
+    <p class="muted">基础结算 = 底花 20 × 庄家 2 = 40（部分技能会用到）。每 1 花计 10 分，倍率不变。</p>
     <button class="btn primary" data-v="x">返回</button></div>`,
     'doc-screen',
   );

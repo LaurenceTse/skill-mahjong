@@ -22,7 +22,7 @@ const FALLBACK_PERSONAS: Persona[] = [
   { id: 'hetai', name: '何太', gender: 'f', age: 'old', pitch: 'mid' },
   { id: 'xiaolin', name: '小林', gender: 'm', age: 'mid', pitch: 'high' },
   { id: 'lu', name: '陆小姐', gender: 'f', age: 'mid', pitch: 'low' },
-  { id: 'pang', name: '胖哥', gender: 'm', age: 'young', pitch: 'low' },
+  { id: 'pangge', name: '胖哥', gender: 'm', age: 'young', pitch: 'low' },
   { id: 'juan', name: '鹃', gender: 'f', age: 'mid', pitch: 'low', rare: true },
 ];
 

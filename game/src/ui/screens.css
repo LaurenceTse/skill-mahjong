@@ -80,6 +80,7 @@
   box-shadow: inset 0 0 0 5px #3a2d18, inset 0 0 0 6px var(--gilt-dark), 0 0 0 1px #000;
 }
 .win-felt.theirs { background: radial-gradient(70% 80% at 50% 60%, #121a19, #060808 70%); overflow: visible; }
+.win-felt.mine { overflow: visible; }
 .hu-seal {
   position: absolute; width: 130px; height: 130px; background: linear-gradient(135deg, #d84434, var(--cinnabar) 55%, #9c2a20); border-radius: 4px;
   box-shadow: 0 0 0 4px #f6e2c8, 0 14px 30px rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 3;
@@ -127,7 +128,7 @@
 .mult-big span { font: 200 40px/1 var(--font-numeral); opacity: .9; }
 .mult-big b { font: 700 72px/1 var(--font-numeral); background: linear-gradient(var(--gilt-light), var(--gilt)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mult-col p { margin: 6px 0 0; font: 500 11.5px/1.6 var(--font-sans); color: rgba(244,234,214,.75); }
-.stack { position: absolute; right: 0; top: 10px; width: 66px; height: 60px; }
+.stack { position: absolute; right: 0; top: 0; width: 70px; height: 56px; }
 .chip-disc { position: absolute; left: 0; right: 0; bottom: calc(var(--i) * 9px); height: 16px; border-radius: 8px; opacity: 0; transform: translateY(-14px); transition: all var(--dur-mult-chip) var(--ease-spring); }
 .chip-disc.on { opacity: 1; transform: none; }
 .chip-disc.blue { background: linear-gradient(#5a80e0, var(--cobalt)); box-shadow: inset 0 0 0 1.5px #8fb0ff, 0 2px 0 #1f3a86; }
@@ -202,8 +203,8 @@
 .champ-side .row { margin-top: auto; }
 
 /* ---------- 菜单 / 规则 / 图鉴 / 设置 / 提问 ---------- */
-.menu { width: 260px; display: flex; flex-direction: column; gap: 10px; padding: 24px; }
-.menu h2, .doc h2, .settings h2 { margin: 0 0 6px; font: 400 24px/1.2 var(--font-display); letter-spacing: .3em; color: var(--gilt-light); }
+.menu-card { width: 260px; display: flex; flex-direction: column; gap: 10px; padding: 24px; }
+.menu-card h2, .doc h2, .settings h2 { margin: 0 0 6px; font: 400 24px/1.2 var(--font-display); letter-spacing: .3em; color: var(--gilt-light); }
 .doc { width: min(700px, calc(var(--W) - 2 * var(--S))); max-height: calc(var(--H) - 30px); display: flex; flex-direction: column; }
 .doc-body { overflow: auto; padding-right: 6px; font: 400 13px/1.7 var(--font-sans); }
 .doc-body h4 { margin: 12px 0 4px; font: 400 17px/1 var(--font-display); color: var(--gilt-ink); letter-spacing: .2em; }
@@ -242,3 +243,6 @@
 .cw-opt { padding: 6px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hairline); }
 .tiles-row.win img { filter: drop-shadow(0 0 6px rgba(240,212,138,.9)); }
 .river-pop { z-index: 2; }
+.fr .sc.neg { color: var(--cinnabar-ink); }
+.ranks .fr:first-of-type { padding-left: 26px; }
+.champ-felt .laid-row .win-tile { margin-left: 6px; }

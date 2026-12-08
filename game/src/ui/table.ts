@@ -149,7 +149,7 @@ export class TableUI implements View {
   }
 
   seatName(s: number) {
-    return s === 0 ? '你' : personaName(this.info.cast[s]) || ['你', '下家', '对家', '上家'][s];
+    return s === 0 ? '你' : personaName(this.info?.cast[s] ?? null) || ['你', '下家', '对家', '上家'][s];
   }
   private seatGlyph(s: number) {
     if (s === 0) return '我';
@@ -286,7 +286,7 @@ export class TableUI implements View {
       : '';
     const on = g.current === s && !g.over;
     const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
-    return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${this.glowSeat === s ? 'burst' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
+    return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${this.glowSeat === s ? 'glow' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
       <div class="av"><span>${esc(this.seatGlyph(s))}</span><i>${WIND[(s - g.dealer + 4) % 4]}</i></div>
       <div class="pb"><div class="nm">${esc(this.seatName(s))}${s === g.dealer ? '<em>庄</em>' : ''}</div><div class="sc">${fmt(score)}</div></div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
@@ -385,7 +385,7 @@ export class TableUI implements View {
     const L = this.L, sk = this.info.skill;
     this.paint('skillpanel', `${sk?.id}|${L.W}|${L.pad}`, () => {
       if (!L.skillPanel || !sk) return '';
-      return `<div class="skillpanel" data-act="skill" style="left:${L.skillPanel.x}px;top:${L.skillPanel.y}px;width:${L.skillPanel.w}px"><small>本局技能</small><h4>${esc(sk.name)}</h4><p>${esc(sk.rule)}</p></div>`;
+      return `<div class="skillpanel" data-act="skill" style="left:${L.skillPanel.x}px;bottom:${L.H - L.skillPanel.y}px;width:${L.skillPanel.w + 24}px"><small>本局技能</small><h4>${esc(sk.name)}</h4><p>${esc(sk.rule)}</p></div>`;
     });
   }
 

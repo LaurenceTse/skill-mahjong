@@ -381,6 +381,6 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.sus
 
 // 开发调试：?auto=1 让玩家席也由 AI 代打
 if (new URLSearchParams(location.search).get('auto') === '1') table.autoOn = true;
-(window as any).__sm = { table, personaName };
+if (import.meta.env.DEV) (window as any).__sm = { table, personaName, winSequence, finalSettlement, mountWinHands };
 
 home();

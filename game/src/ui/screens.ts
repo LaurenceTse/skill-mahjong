@@ -192,7 +192,12 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
   const payList = [...payers.entries()].map(([s, v]) => `<li><span>${esc(nameOf(s))}</span><b class="neg">${fmt(-v)}</b></li>`).join('');
   const sameAll = new Set(payers.values()).size === 1 && payers.size === 3;
-  const W = mine ? 30 : 38;
+  // 平铺牌宽：按牌数自适应（他人 ≤40，自己 ≤32，留出右侧倍率卡）
+  const pl = g.players[seat];
+  const units = pl.hand.filter((id) => id !== rec.ctx.tile).length + 1 + pl.melds.reduce((a, m) => a + m.tiles.length, 0) * 0.86 + pl.flowers.length * 0.72 + 1;
+  const stageW = parseFloat(getComputedStyle(document.getElementById('stage')!).getPropertyValue('--W')) || 844;
+  const avail = mine ? stageW * 0.62 : stageW - 120;
+  const W = Math.max(22, Math.min(mine ? 32 : 40, Math.floor(avail / units)));
   if (!mine && rec.ctx.from === 0) {
     // 我点炮：牌桌褪色下沉
     document.getElementById('table')?.classList.add('lose-veil');
@@ -304,7 +309,7 @@ export async function finalSettlement(scores: number[], stats: MatchStats, mount
     ? open(
         `<div class="frame final champ">
           <section class="champ-felt"><h1>冠 军</h1><small>八局大结算</small>
-            ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, 30, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'laid')).join('')}</div>` : ''}
+            ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, mb.kinds.length > 14 ? 24 : 27, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'laid')).join('')}</div>` : ''}
             <div class="champ-hands"></div>
             <div class="champ-meta">${mb ? `<small>你的最大一手 · 第 ${mb.handNo + 1} 局</small><h3>${esc(mb.title)} <b>${mb.value.toLocaleString('en-US')}</b></h3>` : ''}<small>八局总分</small><b class="total">${fmt(scores[0])}</b></div>
           </section>
@@ -328,7 +333,7 @@ export async function finalSettlement(scores: number[], stats: MatchStats, mount
 // ================= 菜单 / 规则 / 图鉴 / 设置 =================
 export async function menuScreen(): Promise<string> {
   const el = open(
-    `<div class="card menu">${corners}<h2>暂停</h2>
+    `<div class="card menu-card">${corners}<h2>暂停</h2>
       <button class="btn primary" data-v="resume">继续</button><button class="btn ghost" data-v="rules">规则</button>
       <button class="btn ghost" data-v="settings">设置</button><button class="btn ghost" data-v="quit">回到标题</button></div>`,
     'modal',

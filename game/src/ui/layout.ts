@@ -96,7 +96,7 @@ export function computeLayout(geo: StageGeo): Layout {
     actions: { right: W - S - 30, cy: 410 },
     handBottom: H - Math.max(B, 30),
     handSide: S + 100,
-    skillPanel: { x: S + 34, y: 470, w: 196 },
+    skillPanel: { x: S + 34, y: 606, w: 196 },
     fingerZone: { x0: 0.2 * W, x1: 0.8 * W, y0: 0.6 * H },
   };
 }

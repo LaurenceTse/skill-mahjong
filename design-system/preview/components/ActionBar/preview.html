@@ -1,0 +1,41 @@
+<!-- @dsCard group="牌桌 Table" height=200 subtitle="吃 · 碰 · 杠 · 胡 · 过 — 鎏金匾额按钮 + 决策倒计时环" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>ActionBar</title>
+<style>
+  body{margin:0;padding:var(--space-6) var(--space-4);font-family:var(--font-sans);
+    background:radial-gradient(ellipse at 50% 30%,rgba(255,220,160,.14),transparent 65%),var(--felt-deep)}
+  .bar{display:flex;gap:var(--space-4);justify-content:center;align-items:center;flex-wrap:wrap}
+  .btn{position:relative;width:76px;height:76px;border:0;padding:0;cursor:pointer;background:none;transition:transform var(--dur-tap) var(--ease-spring)}
+  .btn:active{transform:translateY(3px) scale(.96)}
+  .btn:focus-visible{outline:2px solid var(--gilt-light);outline-offset:4px;border-radius:12px}
+  .btn svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+  .btn span{position:relative;font-family:var(--font-display);font-size:34px;line-height:76px;color:var(--gilt-light);text-shadow:0 1px 0 #000,0 0 8px rgba(0,0,0,.6)}
+  .gang span{color:var(--ink-on-gilt);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  .hu{width:100px;height:100px}
+  .hu span{font-size:48px;line-height:100px;color:#fff3d6}
+  .hu svg{animation:breath 1s var(--ease-fan) infinite alternate}
+  .ring{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg);filter:none!important}
+  .ring circle{fill:none;stroke:var(--gilt-light);stroke-width:3;stroke-linecap:round;stroke-dasharray:364;animation:count 5s linear infinite}
+  .pass{width:auto;height:44px;padding:0 20px;border:1px solid var(--gilt);border-radius:22px;background:rgba(11,10,9,.55);color:var(--gilt-light);font-size:15px;letter-spacing:.3em}
+  @keyframes breath{to{filter:drop-shadow(0 5px 6px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(232,80,60,.9))}}
+  @keyframes count{to{stroke-dashoffset:364}}
+  @media (prefers-reduced-motion:reduce){.hu svg{animation:none}.ring circle{animation:none;stroke-dasharray:4 6}}
+  .cap{margin-top:var(--space-4);text-align:center;font-size:12px;line-height:18px;color:rgba(242,234,217,.7)}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ab-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc95"/><stop offset=".45" stop-color="#c9a24f"/><stop offset=".55" stop-color="#8a6417"/><stop offset="1" stop-color="#e3c178"/></linearGradient>
+  <symbol id="ab-plaque" viewBox="0 0 76 76"><path d="M14 4h48l10 10v48l-10 10H14L4 62V14Z" fill="url(#ab-g)"/><path d="M16 9h44l7 7v44l-7 7H16l-7-7V16Z" style="fill:var(--pf)"/><path d="M18 13h40l5 5v40l-5 5H18l-5-5V18Z" fill="none" stroke="#f6dc95" stroke-opacity=".7" stroke-width="1"/><circle cx="38" cy="5" r="2.4" fill="#f6dc95"/><circle cx="38" cy="71" r="2.4" fill="#f6dc95"/></symbol>
+  <symbol id="ab-seal" viewBox="0 0 100 100"><g fill="url(#ab-g)"><circle cx="50" cy="50" r="49"/></g><circle cx="50" cy="50" r="42" fill="#a8231c"/><circle cx="50" cy="50" r="38" fill="none" stroke="#f6dc95" stroke-width="1.2"/><g stroke="#f6dc95" stroke-opacity=".35" stroke-width="2">
+    <path d="M50 14V22M50 78V86M14 50H22M78 50H86M24.5 24.5l5.6 5.6M69.9 69.9l5.6 5.6M24.5 75.5l5.6-5.6M69.9 30.1l5.6-5.6"/></g></symbol>
+</defs></svg>
+<div class="bar">
+  <button class="btn chi" style="--pf:var(--peacock)" aria-label="吃"><svg><use href="#ab-plaque"/></svg><span>吃</span></button>
+  <button class="btn peng" style="--pf:var(--cobalt)" aria-label="碰"><svg><use href="#ab-plaque"/></svg><span>碰</span></button>
+  <button class="btn gang" style="--pf:url(#ab-g)" aria-label="杠"><svg><use href="#ab-plaque"/></svg><span>杠</span></button>
+  <button class="btn hu" aria-label="胡"><svg><use href="#ab-seal"/></svg><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58"/></svg><span>胡</span></button>
+  <button class="btn pass" aria-label="过">过</button>
+</div>
+<p class="cap">只在玩家有合法操作时出现 · 外环是 <code>claim-human</code> 5 秒倒计时 · 期间机器人认领挂起</p>
+</body></html>

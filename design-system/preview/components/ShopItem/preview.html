@@ -1,0 +1,34 @@
+<!-- @dsCard group="手部 Hands" height=320 subtitle="商店卡：稀有度 · 价格 · 试戴" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>ShopItem</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-3)}
+  .card{background:var(--surface-1);border:1px solid var(--hairline);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card);display:flex;flex-direction:column}
+  .art{height:120px;display:grid;place-items:center;position:relative;background:var(--surface-2)}
+  .tag{position:absolute;top:var(--space-2);left:var(--space-2);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;padding:2px 8px;border-radius:var(--radius-pill);color:var(--on-fill)}
+  .r-common{background:var(--rarity-common)} .r-fine{background:var(--rarity-fine)} .r-rare{background:var(--rarity-rare)} .r-epic{background:var(--rarity-epic)} .r-legend{background:var(--rarity-legend);color:var(--ink-on-gilt)}
+  .legend .art{box-shadow:inset 0 0 0 2px var(--gilt)}
+  .card-body{padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-1);flex:1}
+  .name{font-family:var(--font-display);font-size:18px;line-height:24px}
+  .meta{font-size:12px;line-height:18px;color:var(--ink-muted)}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:var(--space-2)}
+  .price{font-family:var(--font-numeral);font-weight:600;font-size:18px;color:var(--gilt-ink)}
+  .free{font-size:13px;color:var(--ink-muted)}
+  .try{font-size:12px;border:1px solid var(--peony);color:var(--ink);background:transparent;border-radius:var(--radius-pill);padding:4px 10px;cursor:pointer}
+</style></head>
+<body>
+<div class="grid">
+  <div class="card"><div class="art"><span class="tag r-common">素</span><svg width="44" height="70" viewBox="-4 -4 48 74"><path d="M4 60V30Q4 10 20 2Q36 10 36 30V60Q20 66 4 60Z" fill="#d98c95"/><path d="M10 52V26" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div class="card-body"><span class="name">胭脂</span><span class="meta">亮面 · 杏仁</span><div class="foot"><span class="free">已拥有</span><button class="try">试戴</button></div></div></div>
+  <div class="card"><div class="art"><span class="tag r-fine">雅</span><svg width="44" height="70" viewBox="-4 -4 48 74"><path d="M4 60V30Q4 10 20 2Q36 10 36 30V60Q20 66 4 60Z" fill="#8fb3a5"/><path d="M8 20l9 6 5-9M17 26l3 12M22 17l9 7" stroke="#4f7a6c" stroke-width="1"/><path d="M10 52V26" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div class="card-body"><span class="name">青瓷开片</span><span class="meta">对局任务 · 胡 10 次</span><div class="foot"><span class="free">7 / 10</span><button class="try">试戴</button></div></div></div>
+  <div class="card"><div class="art"><span class="tag r-rare">珍</span><svg width="44" height="70" viewBox="-4 -4 48 74"><path d="M4 60V30Q4 10 20 2Q36 10 36 30V60Q20 66 4 60Z" fill="#f8f3e6" stroke="#1f3f8a" stroke-width="1"/><path d="M6 34c6-10 12 8 18 0s10-6 10-6M8 48c6-8 12 6 18 0" fill="none" stroke="#1f3f8a" stroke-width="2.4"/><circle cx="26" cy="20" r="3" fill="#1f3f8a"/></svg></div>
+    <div class="card-body"><span class="name">青花缠枝</span><span class="meta">釉面 · 杏仁</span><div class="foot"><span class="price">680</span><button class="try">试戴</button></div></div></div>
+  <div class="card"><div class="art"><span class="tag r-epic">绝</span><svg width="44" height="70" viewBox="-4 -4 48 74"><path d="M4 60V30Q4 10 20 2Q36 10 36 30V60Q20 66 4 60Z" fill="#17171c"/><path d="M4 60L20 18L36 60M12 60L20 38L28 60" fill="none" stroke="#c9a24f" stroke-width="1.4"/></svg></div>
+    <div class="card-body"><span class="name">百乐门之夜</span><span class="meta">漆面 · 方圆 · 限时</span><div class="foot"><span class="price">1280</span><button class="try">试戴</button></div></div></div>
+  <div class="card legend"><div class="art"><span class="tag r-legend">华</span><svg width="44" height="70" viewBox="-4 -4 48 74"><path d="M4 60V30Q4 10 20 2Q36 10 36 30V60Q20 66 4 60Z" fill="#cfe3ee" opacity=".9"/><path d="M6 30q7-5 14 0t14 0M6 40q7-5 14 0t14 0M6 50q7-5 14 0t14 0" fill="none" stroke="#5f8c7e" stroke-width="1.4"/><circle cx="20" cy="18" r="5" fill="#f8f3e6" stroke="#c9a24f" stroke-width="1.5"/></svg></div>
+    <div class="card-body"><span class="name">镜花水月</span><span class="meta">技能联动 · 封牌时泛起水纹</span><div class="foot"><span class="price">3280</span><button class="try">试戴</button></div></div></div>
+</div>
+</body></html>

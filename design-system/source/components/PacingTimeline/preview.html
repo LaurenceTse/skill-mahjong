@@ -1,0 +1,83 @@
+<!-- @dsCard group="节奏 Pacing" height=360 subtitle="一圈三家机器人 + 玩家可碰的决策窗口 · 可切换速度" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>PacingTimeline</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .bar{display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3);flex-wrap:wrap}
+  .seg-btn{border:1px solid var(--hairline);background:var(--surface-1);color:var(--ink);border-radius:var(--radius-pill);padding:4px 12px;font-size:12px;cursor:pointer}
+  .seg-btn[aria-pressed="true"]{border-color:var(--gilt);color:var(--gilt-ink)}
+  .total{margin-left:auto;font-family:var(--font-numeral);font-size:18px;color:var(--gilt-ink)}
+  .lane{display:grid;grid-template-columns:72px 1fr;gap:var(--space-2);align-items:center;margin-bottom:6px}
+  .who{font-size:12px;line-height:18px;color:var(--ink-muted)}
+  .track{position:relative;height:28px;background:var(--surface-1);border-radius:6px;overflow:hidden}
+  .s{position:absolute;top:3px;bottom:3px;border-radius:4px;font-size:10px;line-height:22px;color:#fff8ee;padding:0 4px;white-space:nowrap;overflow:hidden}
+  .think{background:#4a4f5c} .fly{background:var(--gilt);color:#1a1408} .voice{background:var(--cobalt)} .claim{background:repeating-linear-gradient(135deg,#5a4526 0 4px,#3a2d18 4px 8px)}
+  .human{background:var(--cinnabar)} .settle{background:#2a2622;color:#b9ab92} .call{background:var(--peacock)}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:#f0d48a;box-shadow:0 0 6px #f0d48a;left:0}
+  .legend{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-3);font-size:11px;color:var(--ink-muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .log{margin-top:var(--space-3);font-size:12px;line-height:20px;color:var(--ink-muted);min-height:20px}
+  .log b{color:var(--ink);font-weight:600}
+</style></head>
+<body>
+<div class="bar">
+  <button class="seg-btn" data-k="1.4">慢</button><button class="seg-btn" data-k="1" aria-pressed="true">标准</button><button class="seg-btn" data-k="0.6">快</button>
+  <span class="total" id="total"></span>
+</div>
+<div id="lanes"></div>
+<div class="legend">
+  <span><i class="think"></i>思考 600–1200</span><span><i class="fly"></i>出牌飞行 260</span><span><i class="voice"></i>唱牌 520</span>
+  <span><i class="claim"></i>认领 400（固定）</span><span><i class="human"></i>玩家决策 5000</span><span><i class="call"></i>机器人宣告</span><span><i class="settle"></i>呼吸 200</span>
+</div>
+<div class="log" id="log"></div>
+<script>
+(function(){
+  var cs=getComputedStyle(document.documentElement);
+  function ms(name,fb){var v=parseFloat(cs.getPropertyValue('--'+name));return isNaN(v)?fb:v;}
+  var D={tmin:ms('bot-think-min',600),tmax:ms('bot-think-max',1200),fly:ms('dur-discard',260),voice:ms('voice-callout',520),pass:ms('claim-pass',400),human:ms('claim-human',5000),gap:ms('gap-settle',200),peng:ms('dur-peng',520)};
+  var k=1, raf=0, seed=7;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  function build(){
+    seed=7; var t=0, ev=[];
+    function push(who,cls,len,label,log){ev.push({who:who,cls:cls,s:t,e:t+len,label:label,log:log});t+=len;}
+    var seats=[['左家 白露','三条'],['对家 沈先生','九万'],['右家 阿蓉','东风']];
+    seats.forEach(function(s,i){
+      push(s[0],'think',(D.tmin+(D.tmax-D.tmin)*rnd())*k,'思考');
+      push(s[0],'fly',D.fly,'出牌',s[0]+' · 打出 '+s[1]);
+      push(s[0],'voice',k<1?D.voice*.8:D.voice,'「'+s[1]+'」');
+      if(i===1){ push('你','human',D.human*.5,'可碰 · 决策窗口（示意取一半）','你 · 可碰 九万'); push('你','call',D.peng,'碰！','你 · 碰 九万'); }
+      else push(s[0],'claim',D.pass,'认领 400');
+      push(s[0],'settle',D.gap,'');
+    });
+    return {ev:ev,total:t};
+  }
+  function render(){
+    var b=build(), lanes={}, order=['左家 白露','对家 沈先生','你','右家 阿蓉'];
+    b.ev.forEach(function(e){(lanes[e.who]=lanes[e.who]||[]).push(e);});
+    document.getElementById('lanes').innerHTML=order.map(function(w){
+      return '<div class="lane"><span class="who">'+w+'</span><div class="track">'+(lanes[w]||[]).map(function(e){
+        return '<span class="s '+e.cls+'" style="left:'+(e.s/b.total*100)+'%;width:'+((e.e-e.s)/b.total*100)+'%">'+e.label+'</span>';}).join('')+'<span class="playhead"></span></div></div>';
+    }).join('');
+    document.getElementById('total').textContent=(b.total/1000).toFixed(1)+' s / 圈';
+    play(b);
+  }
+  function play(b){
+    cancelAnimationFrame(raf);
+    var heads=document.querySelectorAll('.playhead'), start=performance.now(), lastLog='';
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function step(now){
+      var t=(now-start)%(b.total+800);
+      heads.forEach(function(h){h.style.left=Math.min(100,t/b.total*100)+'%';});
+      var cur=b.ev.filter(function(e){return e.log&&e.s<=t;}).pop();
+      var txt=cur?cur.log:'';
+      if(txt!==lastLog){lastLog=txt;document.getElementById('log').innerHTML=txt?'动作记录：<b>'+txt+'</b>':'';}
+      if(!reduce) raf=requestAnimationFrame(step);
+    }
+    raf=requestAnimationFrame(step);
+  }
+  document.querySelectorAll('.seg-btn').forEach(function(btn){btn.onclick=function(){k=+btn.dataset.k;document.querySelectorAll('.seg-btn').forEach(function(x){x.setAttribute('aria-pressed',String(x===btn));});render();};});
+  render();
+})();
+</script>
+</body></html>

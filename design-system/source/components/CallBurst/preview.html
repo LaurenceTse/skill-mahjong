@@ -1,0 +1,59 @@
+<!-- @dsCard group="事件 Moments" height=280 subtitle="吃 < 碰 < 杠 < 胡：漆匾 → 描金匾 → 巴洛克金框 → 朱印金芒（循环）" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>CallBurst</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--felt);font-family:var(--font-sans)}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2)}
+  .stage{position:relative;height:230px;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 45%,rgba(255,236,190,.12),rgba(0,0,0,.25) 70%)}
+  .cap{position:absolute;bottom:var(--space-2);font-size:11px;letter-spacing:.16em;color:#e2c27a}
+  .plaque{position:relative;z-index:2;animation:pop 2.4s var(--ease-spring) infinite}
+  .plaque svg{display:block;overflow:visible}
+  .ring{position:absolute;width:40px;height:40px;border-radius:50%;border:3px solid;opacity:0;animation:ring 2.4s var(--ease-silk) infinite}
+  .chi .ring{border-color:var(--event-chi)} .peng .ring{border-color:#7f9be0;border-width:5px}
+  .gang .ring{border-color:#f0d48a;border-width:6px} .hu .ring{border-color:var(--cinnabar);border-width:8px}
+  .gang .stage,.hu .stage{animation:shake 2.4s linear infinite}
+  .foil{position:absolute;width:6px;height:10px;background:linear-gradient(135deg,#fbe9b0,#8a6419);opacity:0;animation:foil 2.4s var(--ease-silk) infinite}
+  .rays{position:absolute;width:260px;height:260px;border-radius:50%;opacity:0;animation:rays 2.4s var(--ease-silk) infinite;
+    background:repeating-conic-gradient(rgba(240,212,138,.55) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,transparent 40px,#000 42px,transparent 70%);mask:radial-gradient(circle,transparent 40px,#000 42px,transparent 70%)}
+  .hu .plaque{animation-name:stamp}
+  @keyframes pop{0%{transform:scale(1.4);opacity:0}12%{transform:scale(1);opacity:1}70%{opacity:1}85%,100%{opacity:0;transform:scale(1)}}
+  @keyframes stamp{0%{transform:scale(1.7) rotate(-6deg);opacity:0}12%{transform:scale(1) rotate(-6deg);opacity:1}75%{opacity:1}90%,100%{opacity:0;transform:rotate(-6deg)}}
+  @keyframes ring{0%,8%{opacity:0;transform:scale(.4)}12%{opacity:1}55%{opacity:0;transform:scale(5)}100%{opacity:0}}
+  @keyframes rays{0%,10%{opacity:0;transform:rotate(0) scale(.6)}16%{opacity:1}80%{opacity:.6;transform:rotate(25deg) scale(1)}100%{opacity:0}}
+  @keyframes shake{0%,10%,18%,100%{transform:none}12%{transform:translate(3px,-2px)}14%{transform:translate(-3px,2px)}16%{transform:translate(2px,1px)}}
+  @keyframes foil{0%,10%{opacity:0;transform:none}14%{opacity:1}70%{opacity:0;transform:translate(var(--x),var(--y)) rotate(320deg)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.plaque,.ring,.foil,.stage,.rays{animation:none!important}.plaque{opacity:1}.ring,.foil{display:none}.rays{opacity:.5}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe9b0"/><stop offset=".3" stop-color="#d9b35a"/><stop offset=".55" stop-color="#8a6419"/><stop offset=".8" stop-color="#f0d48a"/><stop offset="1" stop-color="#a8812f"/></linearGradient>
+  <linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0301f"/><stop offset="1" stop-color="#5e0f0b"/></linearGradient>
+  <pattern id="fr" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0h8v8M0 4h4v4M4 0v2h2" stroke="#f0d48a" stroke-width=".6" fill="none" opacity=".35"/></pattern>
+</defs></svg>
+<div class="row">
+  <div class="chi"><div class="stage"><span class="ring"></span>
+    <div class="plaque"><svg width="96" height="80" viewBox="0 0 96 80"><rect x="2" y="2" width="92" height="76" rx="10" fill="#1f6f6a"/><rect x="2" y="2" width="92" height="76" rx="10" fill="url(#fr)"/><rect x="6" y="6" width="84" height="68" rx="7" fill="none" stroke="url(#g)" stroke-width="2"/><text x="48" y="58" text-anchor="middle" font-family="ZCOOL XiaoWei,Songti SC,serif" font-size="46" fill="#fff8ee">吃</text></svg></div>
+    <span class="cap">吃 · 孔雀漆匾</span></div></div>
+  <div class="peng"><div class="stage"><span class="ring"></span>
+    <div class="plaque"><svg width="120" height="100" viewBox="0 0 120 100"><path d="M10 14 Q10 4 20 4 H100 Q110 4 110 14 V86 Q110 96 100 96 H20 Q10 96 10 86Z" fill="#1d3a8a"/><path d="M10 14 Q10 4 20 4 H100 Q110 4 110 14 V86 Q110 96 100 96 H20 Q10 96 10 86Z" fill="url(#fr)"/>
+      <path d="M10 14 Q10 4 20 4 H100 Q110 4 110 14 V86 Q110 96 100 96 H20 Q10 96 10 86Z" fill="none" stroke="url(#g)" stroke-width="3.5"/><rect x="17" y="11" width="86" height="78" rx="5" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+      <g fill="url(#g)"><circle cx="10" cy="50" r="6"/><circle cx="110" cy="50" r="6"/><path d="M50 4 Q60 -6 70 4Z"/><path d="M50 96 Q60 106 70 96Z"/></g>
+      <text x="60" y="72" text-anchor="middle" font-family="ZCOOL XiaoWei,Songti SC,serif" font-size="60" fill="#fff8ee">碰</text></svg></div>
+    <span class="cap">碰 · 钴蓝描金匾 · 顿 60ms</span></div></div>
+  <div class="gang"><div class="stage"><span class="ring"></span>
+    <span class="foil" style="--x:-70px;--y:-80px"></span><span class="foil" style="--x:74px;--y:-66px"></span><span class="foil" style="--x:-62px;--y:70px"></span><span class="foil" style="--x:68px;--y:76px"></span><span class="foil" style="--x:0;--y:-96px"></span>
+    <div class="plaque"><svg width="140" height="124" viewBox="0 0 140 124">
+      <path d="M20 30 Q20 12 38 14 Q50 0 70 8 Q90 0 102 14 Q120 12 120 30 Q134 46 124 62 Q134 78 120 94 Q120 112 102 110 Q90 124 70 116 Q50 124 38 110 Q20 112 20 94 Q6 78 16 62 Q6 46 20 30Z" fill="url(#g)"/>
+      <path d="M32 34 Q32 24 42 25 Q54 16 70 22 Q86 16 98 25 Q108 24 108 34 V90 Q108 100 98 99 Q86 108 70 102 Q54 108 42 99 Q32 100 32 90Z" fill="url(#lq)"/>
+      <path d="M32 34 Q32 24 42 25 Q54 16 70 22 Q86 16 98 25 Q108 24 108 34 V90 Q108 100 98 99 Q86 108 70 102 Q54 108 42 99 Q32 100 32 90Z" fill="url(#fr)"/>
+      <circle cx="70" cy="8" r="4" fill="#c0301f" stroke="#fbe9b0"/><circle cx="70" cy="116" r="4" fill="#c0301f" stroke="#fbe9b0"/>
+      <text x="70" y="86" text-anchor="middle" font-family="ZCOOL XiaoWei,Songti SC,serif" font-size="64" fill="url(#g)" stroke="#3a1a08" stroke-width="1" paint-order="stroke">杠</text></svg></div>
+    <span class="cap">杠 · 巴洛克金框 · 顿 100ms</span></div></div>
+  <div class="hu"><div class="stage"><span class="rays"></span><span class="ring"></span>
+    <span class="foil" style="--x:-90px;--y:-60px"></span><span class="foil" style="--x:86px;--y:-74px"></span><span class="foil" style="--x:-80px;--y:70px"></span><span class="foil" style="--x:94px;--y:56px"></span><span class="foil" style="--x:0;--y:-100px"></span><span class="foil" style="--x:0;--y:98px"></span>
+    <div class="plaque"><svg width="124" height="124" viewBox="0 0 124 124"><rect x="4" y="4" width="116" height="116" rx="4" fill="url(#g)"/><rect x="10" y="10" width="104" height="104" rx="2" fill="#c23a2e"/>
+      <rect x="16" y="16" width="92" height="92" fill="none" stroke="#fff8ee" stroke-width="2.5"/><text x="62" y="92" text-anchor="middle" font-family="ZCOOL XiaoWei,Songti SC,serif" font-size="78" fill="#fff8ee">胡</text></svg></div>
+    <span class="cap">胡 · 朱印金芒 · 顿 180ms</span></div></div>
+</div>
+</body></html>

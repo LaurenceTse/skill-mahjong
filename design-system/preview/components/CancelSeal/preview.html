@@ -1,0 +1,28 @@
+<!-- @dsCard group="事件 Moments" height=260 subtitle="截胡：侧印砸下，胡字碎成墨点（循环）" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>CancelSeal</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);font-family:var(--font-sans)}
+  .stage{position:relative;height:220px;border-radius:var(--radius-md);background:var(--felt);overflow:hidden}
+  .hu{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px;background:var(--cinnabar);color:var(--on-fill);border-radius:var(--radius-xs);display:grid;place-items:center;
+    font-family:var(--font-display);font-size:80px;line-height:1;transform:rotate(-6deg);animation:hu 3s var(--ease-spring) infinite}
+  .shard{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;background:var(--cinnabar);opacity:0;animation:shard 3s var(--ease-silk) infinite}
+  .cut{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px;background:var(--seal-7);color:var(--on-fill);border-radius:var(--radius-xs);border:3px solid var(--on-fill);
+    display:grid;place-items:center;font-family:var(--font-display);font-size:30px;line-height:1.05;text-align:center;opacity:0;animation:cut 3s var(--ease-slam) infinite}
+  .who{position:absolute;bottom:var(--space-3);left:0;right:0;text-align:center;font-size:12px;letter-spacing:.16em;color:#f2ead9;opacity:0;animation:who 3s linear infinite}
+  @keyframes hu{0%{transform:scale(1.6) rotate(-6deg);opacity:0}10%,32%{transform:scale(1) rotate(-6deg);opacity:1}36%,100%{transform:scale(1.1) rotate(-6deg);opacity:0}}
+  @keyframes cut{0%,26%{opacity:0;transform:translate(220px,-60px) rotate(30deg)}34%{opacity:1;transform:translate(0,0) rotate(8deg)}38%{transform:scale(.94) rotate(8deg)}44%,85%{opacity:1;transform:rotate(8deg)}95%,100%{opacity:0}}
+  @keyframes shard{0%,34%{opacity:0;transform:none}36%{opacity:1}60%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4)}100%{opacity:0}}
+  @keyframes who{0%,44%{opacity:0}52%,85%{opacity:1}95%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.hu,.shard,.cut,.who{animation:none}.hu,.shard{display:none}.cut,.who{opacity:1;transform:rotate(8deg)}.who{transform:none}}
+</style></head>
+<body>
+<div class="stage">
+  <div class="hu">胡</div>
+  <span class="shard" style="--x:-90px;--y:-50px"></span><span class="shard" style="--x:80px;--y:-70px"></span><span class="shard" style="--x:-70px;--y:60px"></span>
+  <span class="shard" style="--x:96px;--y:50px"></span><span class="shard" style="--x:-120px;--y:0px"></span><span class="shard" style="--x:10px;--y:90px"></span>
+  <div class="cut">同牌<br>相斥</div>
+  <div class="who">南家 截胡 · 补摸 1 张</div>
+</div>
+</body></html>

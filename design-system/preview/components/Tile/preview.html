@@ -1,0 +1,48 @@
+<!-- @dsCard group="牌 Tiles" height=960 subtitle="全套 38 张牌面重绘 · 三级细节 · 状态" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>Tile</title>
+<style>
+  body{margin:0;padding:var(--space-6) var(--space-4);background:var(--felt);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.08),transparent 60%);color:#f4ead6;font-family:var(--font-sans)}
+  h4{margin:0 0 var(--space-2);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;color:#e2c27a}
+  .suit{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:var(--space-4)}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .cap{font-size:10px;line-height:14px;color:#cdbfa4}
+  .lod{display:flex;gap:var(--space-6);align-items:flex-end;flex-wrap:wrap;margin-bottom:var(--space-4)}
+  .lod .grp{display:flex;gap:3px;align-items:flex-end}
+  .states{display:flex;gap:var(--space-4);align-items:flex-end;flex-wrap:wrap}
+  .qh-tile{display:block;transition:transform var(--dur-tap) var(--ease-silk)}
+  .up .qh-tile{transform:translateY(-12px)}
+  .win .qh-tile{filter:drop-shadow(0 0 6px #f0d48a) drop-shadow(0 0 2px #c9a24f)}
+  .sealed{position:relative}
+  .sealed .qh-tile{filter:saturate(.35) brightness(.9);opacity:.75}
+  .sealed::after{content:"";position:absolute;left:2px;right:2px;top:2px;bottom:20px;border-radius:6px;background:repeating-linear-gradient(170deg,transparent 0 6px,rgba(127,168,154,.45) 6px 8px)}
+  .last .qh-tile{filter:drop-shadow(0 0 0 #c9a24f) drop-shadow(0 0 8px rgba(240,212,138,.9))}
+</style></head>
+<body>
+<h4>特写 · 设计稿尺寸 ×2</h4>
+<div class="suit" id="hero"></div>
+<div id="sets"></div>
+<h4>三级细节 LOD · 同一张牌在 手牌 52 / 明牌 40 / 弃牌河 34 / 牌墙 22</h4>
+<div class="lod" id="lod"></div>
+<h4>状态</h4>
+<div class="states" id="states"></div>
+<script src="./tiles.js"></script>
+<script>
+(function(){
+  var T=window.QHTiles, out='';
+  var groups=[['万 · 朱漆底 · 象牙金数字 · 黑漆描金徽框','w'],['条 · 翡翠绸底 · 金竹 · 一条为夜鹃','t'],['筒 · 青花瓷盘 · 一筒金蛇绕盘','d'],['字 · 明黄绸底 · 回纹月洞风窗 / 金芒红中 / 牡丹太湖石發 / 巴洛克空镜白板','x'],['花 · 黑漆描金（Vieux-Laque）','h']];
+  document.getElementById('hero').innerHTML=['w8','t1','d1','Z','F','B','h1'].map(function(c){return '<div class="cell">'+T.tile(c,{size:104})+'<span class="cap">'+T.name(c)+'</span></div>';}).join('');
+  groups.forEach(function(g){
+    var codes=T.all.filter(function(c){return g[1]==='x'?/^[ESWNZFB]$/.test(c):c[0]===g[1]&&c.length===2;});
+    out+='<h4>'+g[0]+'</h4><div class="suit">'+codes.map(function(c){return '<div class="cell">'+T.tile(c,{size:52,label:T.name(c)})+'<span class="cap">'+T.name(c)+'</span></div>';}).join('')+'</div>';
+  });
+  document.getElementById('sets').innerHTML=out;
+  var lod='';
+  ['w3','t1','d7','F'].forEach(function(c){lod+='<div class="grp">'+[52,40,34,22].map(function(s){return T.tile(c,{size:s,label:T.name(c)});}).join('')+'</div>';});
+  document.getElementById('lod').innerHTML=lod;
+  var st=[['','d5','常态'],['up','t9','选中'],['win','w6','可胡'],['last','Z','最后打出'],['sealed','d2','封牌']];
+  document.getElementById('states').innerHTML=st.map(function(s){return '<div class="cell '+s[0]+'">'+T.tile(s[1],{size:52})+'<span class="cap">'+s[2]+'</span></div>';}).join('');
+})();
+</script>
+</body></html>

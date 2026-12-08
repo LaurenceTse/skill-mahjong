@@ -55,5 +55,7 @@ export function applyStage(stage: HTMLElement): StageGeo {
   r.setProperty('--H', geo.H + 'px');
   r.setProperty('--S', geo.S + 'px');
   r.setProperty('--B', geo.B + 'px');
+  // Pad：结算 / 标题等覆盖层按手机画幅 844×390 设计，整体等比放大居中
+  r.setProperty('--ps', String(Math.min(geo.W / 844, geo.H / 390)));
   return geo;
 }

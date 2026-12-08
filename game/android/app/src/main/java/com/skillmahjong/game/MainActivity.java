@@ -40,15 +40,21 @@ public class MainActivity extends BridgeActivity {
         String js = String.format(java.util.Locale.US,
             "(function(s){s.setProperty('--sa-l','%.1fpx');s.setProperty('--sa-t','%.1fpx');s.setProperty('--sa-r','%.1fpx');s.setProperty('--sa-b','%.1fpx');window.dispatchEvent(new Event('resize'));})(document.documentElement.style)",
             l / d, t / d, r / d, b / d);
-        if (js.equals(lastInsets) || getBridge() == null || getBridge().getWebView() == null) return;
         lastInsets = js;
-        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
+        sendInsets();
+    }
+
+    /** 文档可能晚于 insets 回调加载：获得焦点 / 恢复时重发 */
+    private void sendInsets() {
+        if (lastInsets.isEmpty() || getBridge() == null || getBridge().getWebView() == null) return;
+        final String js = lastInsets;
+        getBridge().getWebView().postDelayed(() -> getBridge().getWebView().evaluateJavascript(js, null), 300);
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars();
+        if (hasFocus) { hideSystemBars(); sendInsets(); }
     }
 
     // 沉浸式全屏：隐藏状态栏与导航栏，边缘上滑临时呼出

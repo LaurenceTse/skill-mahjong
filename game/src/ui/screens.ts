@@ -195,7 +195,8 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   // 平铺牌宽：按牌数自适应（他人 ≤40，自己 ≤32，留出右侧倍率卡）
   const pl = g.players[seat];
   const units = pl.hand.filter((id) => id !== rec.ctx.tile).length + 1 + pl.melds.reduce((a, m) => a + m.tiles.length, 0) * 0.86 + pl.flowers.length * 0.72 + 1;
-  const stageW = parseFloat(getComputedStyle(document.getElementById('stage')!).getPropertyValue('--W')) || 844;
+  const st = document.getElementById('stage')!;
+  const stageW = st.classList.contains('pad') ? 844 : parseFloat(getComputedStyle(st).getPropertyValue('--W')) || 844;
   const avail = mine ? stageW * 0.62 : stageW - 120;
   const W = Math.max(22, Math.min(mine ? 32 : 40, Math.floor(avail / units)));
   if (!mine && rec.ctx.from === 0) {

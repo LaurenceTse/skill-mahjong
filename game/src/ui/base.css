@@ -61,3 +61,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .neg { color: var(--cinnabar-ink); }
 .tiles-row { display: flex; gap: 1px; justify-content: center; flex-wrap: wrap; }
+
+/* Pad：覆盖层沿用手机画幅（844×390）等比放大，四周压暗留边 */
+#stage.pad #overlay:has(> .screen) { background: radial-gradient(120% 100% at 50% 40%, rgba(58,13,11,.92), rgba(18,4,3,.96)); }
+#stage.pad #overlay > .screen {
+  inset: auto; left: 50%; top: 50%; width: 844px; height: 390px;
+  translate: -50% -50%; scale: var(--ps, 1.4);
+  --W: 844px; --H: 390px; --S: 22px; --B: 8px;
+}

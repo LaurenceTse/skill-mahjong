@@ -167,12 +167,10 @@ class Human implements Controller {
       case 'swap':
         return table.pickSwap(q.max);
       case 'cancelWin': {
-        const body = `<div class="cw-who">${esc(seatName(q.winner))}</div>${tilesRow([g.k(q.tile)], 44, 'win')}` +
-          q.options.map((o, i) => `<div class="cw-opt" data-i="${i}">${tilesRow(o.ids.map((id) => g.k(id)), 34)}</div>`).join('');
-        const v = await sheet(q.options[0]?.skill ?? sk, body, [
-          { v: '-1', label: '过' },
-          ...q.options.map((o, i) => ({ v: String(i), label: q.options.length > 1 ? `${o.skill} ${i + 1}` : o.skill, primary: true })),
-        ]);
+        // 每个可取消的技能：牌组与按钮成对出现（只写技能名，不编号）
+        const body = `<div class="cw-head"><span class="cw-who">${esc(seatName(q.winner))}</span>${tilesRow([g.k(q.tile)], 40, 'win')}</div>
+          <div class="cw-opts">${q.options.map((o, i) => `<div class="cw-opt">${tilesRow(o.ids.map((id) => g.k(id)), 32)}<button class="btn primary" data-v="${i}">${esc(o.skill)}</button></div>`).join('')}</div>`;
+        const v = await sheet(q.options.length === 1 ? q.options[0].skill : '', body, [{ v: '-1', label: '过' }]);
         return Number(v);
       }
       case 'betray':
@@ -381,6 +379,6 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.sus
 
 // 开发调试：?auto=1 让玩家席也由 AI 代打
 if (new URLSearchParams(location.search).get('auto') === '1') table.autoOn = true;
-if (import.meta.env.DEV) (window as any).__sm = { table, personaName, winSequence, finalSettlement, mountWinHands };
+if (import.meta.env.DEV) (window as any).__sm = { table, personaName, winSequence, finalSettlement, mountWinHands, Human };
 
 home();

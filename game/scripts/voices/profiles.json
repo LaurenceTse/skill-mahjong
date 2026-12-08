@@ -1,0 +1,80 @@
+[
+  {
+    "id": "bailu",
+    "voice": "Meijia",
+    "rate": 205,
+    "semitones": 4,
+    "eq": 1.5
+  },
+  {
+    "id": "shen",
+    "voice": "Eddy (中文（中国大陆）)",
+    "rate": 220,
+    "semitones": -3,
+    "eq": -1
+  },
+  {
+    "id": "arong",
+    "voice": "Tingting",
+    "rate": 280,
+    "semitones": 3,
+    "eq": 2
+  },
+  {
+    "id": "laozhou",
+    "voice": "Grandpa (中文（中国大陆）)",
+    "rate": 185,
+    "semitones": -4,
+    "eq": -2
+  },
+  {
+    "id": "kiki",
+    "voice": "Reed (中文（台湾）)",
+    "rate": 285,
+    "semitones": 4,
+    "eq": 1
+  },
+  {
+    "id": "hetai",
+    "voice": "Sinji",
+    "rate": 210,
+    "semitones": -1,
+    "eq": 0.5
+  },
+  {
+    "id": "xiaolin",
+    "voice": "Eddy (中文（台湾）)",
+    "rate": 235,
+    "semitones": 3,
+    "eq": -0.5
+  },
+  {
+    "id": "lu",
+    "voice": "Shelley (中文（中国大陆）)",
+    "rate": 265,
+    "semitones": -4,
+    "eq": -1.5
+  },
+  {
+    "id": "pangge",
+    "voice": "Rocko (中文（中国大陆）)",
+    "rate": 285,
+    "semitones": -5,
+    "eq": 1
+  },
+  {
+    "id": "juan",
+    "voice": "Meijia",
+    "rate": 185,
+    "semitones": -5,
+    "eq": -3,
+    "reverb": true
+  },
+  {
+    "id": "narrator",
+    "voice": "Tingting",
+    "rate": 245,
+    "semitones": 0,
+    "eq": 0
+  }
+]

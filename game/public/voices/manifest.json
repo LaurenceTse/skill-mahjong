@@ -1,0 +1,2920 @@
+{
+  "personas": {
+    "bailu": {
+      "discard": {
+        "0": [
+          "bailu/discard_0_0.m4a"
+        ],
+        "1": [
+          "bailu/discard_1_0.m4a"
+        ],
+        "2": [
+          "bailu/discard_2_0.m4a"
+        ],
+        "3": [
+          "bailu/discard_3_0.m4a"
+        ],
+        "4": [
+          "bailu/discard_4_0.m4a"
+        ],
+        "5": [
+          "bailu/discard_5_0.m4a"
+        ],
+        "6": [
+          "bailu/discard_6_0.m4a"
+        ],
+        "7": [
+          "bailu/discard_7_0.m4a"
+        ],
+        "8": [
+          "bailu/discard_8_0.m4a"
+        ],
+        "9": [
+          "bailu/discard_9_0.m4a",
+          "bailu/discard_9_1.m4a"
+        ],
+        "10": [
+          "bailu/discard_10_0.m4a"
+        ],
+        "11": [
+          "bailu/discard_11_0.m4a"
+        ],
+        "12": [
+          "bailu/discard_12_0.m4a"
+        ],
+        "13": [
+          "bailu/discard_13_0.m4a"
+        ],
+        "14": [
+          "bailu/discard_14_0.m4a"
+        ],
+        "15": [
+          "bailu/discard_15_0.m4a"
+        ],
+        "16": [
+          "bailu/discard_16_0.m4a"
+        ],
+        "17": [
+          "bailu/discard_17_0.m4a"
+        ],
+        "18": [
+          "bailu/discard_18_0.m4a",
+          "bailu/discard_18_1.m4a"
+        ],
+        "19": [
+          "bailu/discard_19_0.m4a",
+          "bailu/discard_19_1.m4a"
+        ],
+        "20": [
+          "bailu/discard_20_0.m4a"
+        ],
+        "21": [
+          "bailu/discard_21_0.m4a"
+        ],
+        "22": [
+          "bailu/discard_22_0.m4a"
+        ],
+        "23": [
+          "bailu/discard_23_0.m4a"
+        ],
+        "24": [
+          "bailu/discard_24_0.m4a"
+        ],
+        "25": [
+          "bailu/discard_25_0.m4a"
+        ],
+        "26": [
+          "bailu/discard_26_0.m4a"
+        ],
+        "27": [
+          "bailu/discard_27_0.m4a",
+          "bailu/discard_27_1.m4a"
+        ],
+        "28": [
+          "bailu/discard_28_0.m4a"
+        ],
+        "29": [
+          "bailu/discard_29_0.m4a"
+        ],
+        "30": [
+          "bailu/discard_30_0.m4a"
+        ],
+        "31": [
+          "bailu/discard_31_0.m4a",
+          "bailu/discard_31_1.m4a"
+        ],
+        "32": [
+          "bailu/discard_32_0.m4a",
+          "bailu/discard_32_1.m4a"
+        ],
+        "33": [
+          "bailu/discard_33_0.m4a",
+          "bailu/discard_33_1.m4a"
+        ],
+        "34": [
+          "bailu/discard_34_0.m4a"
+        ],
+        "35": [
+          "bailu/discard_35_0.m4a"
+        ],
+        "36": [
+          "bailu/discard_36_0.m4a"
+        ],
+        "37": [
+          "bailu/discard_37_0.m4a"
+        ],
+        "38": [
+          "bailu/discard_38_0.m4a"
+        ],
+        "39": [
+          "bailu/discard_39_0.m4a"
+        ],
+        "40": [
+          "bailu/discard_40_0.m4a"
+        ],
+        "41": [
+          "bailu/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "bailu/flower_34_0.m4a"
+        ],
+        "35": [
+          "bailu/flower_35_0.m4a"
+        ],
+        "36": [
+          "bailu/flower_36_0.m4a"
+        ],
+        "37": [
+          "bailu/flower_37_0.m4a"
+        ],
+        "38": [
+          "bailu/flower_38_0.m4a"
+        ],
+        "39": [
+          "bailu/flower_39_0.m4a"
+        ],
+        "40": [
+          "bailu/flower_40_0.m4a"
+        ],
+        "41": [
+          "bailu/flower_41_0.m4a"
+        ],
+        "default": [
+          "bailu/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "bailu/chi_default_0.m4a",
+          "bailu/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "bailu/peng_default_0.m4a",
+          "bailu/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "bailu/gang_default_0.m4a",
+          "bailu/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "bailu/hu_default_0.m4a",
+          "bailu/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "bailu/zimo_default_0.m4a",
+          "bailu/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "bailu/ting_default_0.m4a",
+          "bailu/ting_default_1.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "bailu/gangReaction_default_0.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "bailu/chiReaction_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "bailu/beChi_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "bailu/dealIn_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "bailu/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "bailu/cancel_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "bailu/ally_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "bailu/beCancelled_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "bailu/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "bailu/beBetrayed_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "bailu/praise_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "bailu/concede_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "bailu/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "bailu/start_default_0.m4a"
+        ]
+      }
+    },
+    "shen": {
+      "discard": {
+        "0": [
+          "shen/discard_0_0.m4a"
+        ],
+        "1": [
+          "shen/discard_1_0.m4a"
+        ],
+        "2": [
+          "shen/discard_2_0.m4a"
+        ],
+        "3": [
+          "shen/discard_3_0.m4a"
+        ],
+        "4": [
+          "shen/discard_4_0.m4a"
+        ],
+        "5": [
+          "shen/discard_5_0.m4a"
+        ],
+        "6": [
+          "shen/discard_6_0.m4a"
+        ],
+        "7": [
+          "shen/discard_7_0.m4a"
+        ],
+        "8": [
+          "shen/discard_8_0.m4a",
+          "shen/discard_8_1.m4a"
+        ],
+        "9": [
+          "shen/discard_9_1.m4a",
+          "shen/discard_9_0.m4a"
+        ],
+        "10": [
+          "shen/discard_10_0.m4a"
+        ],
+        "11": [
+          "shen/discard_11_0.m4a"
+        ],
+        "12": [
+          "shen/discard_12_0.m4a"
+        ],
+        "13": [
+          "shen/discard_13_0.m4a"
+        ],
+        "14": [
+          "shen/discard_14_0.m4a"
+        ],
+        "15": [
+          "shen/discard_15_0.m4a"
+        ],
+        "16": [
+          "shen/discard_16_0.m4a"
+        ],
+        "17": [
+          "shen/discard_17_0.m4a"
+        ],
+        "18": [
+          "shen/discard_18_0.m4a",
+          "shen/discard_18_1.m4a"
+        ],
+        "19": [
+          "shen/discard_19_0.m4a",
+          "shen/discard_19_1.m4a"
+        ],
+        "20": [
+          "shen/discard_20_0.m4a"
+        ],
+        "21": [
+          "shen/discard_21_0.m4a"
+        ],
+        "22": [
+          "shen/discard_22_0.m4a"
+        ],
+        "23": [
+          "shen/discard_23_0.m4a"
+        ],
+        "24": [
+          "shen/discard_24_0.m4a"
+        ],
+        "25": [
+          "shen/discard_25_0.m4a"
+        ],
+        "26": [
+          "shen/discard_26_0.m4a"
+        ],
+        "27": [
+          "shen/discard_27_0.m4a",
+          "shen/discard_27_1.m4a"
+        ],
+        "28": [
+          "shen/discard_28_0.m4a"
+        ],
+        "29": [
+          "shen/discard_29_0.m4a"
+        ],
+        "30": [
+          "shen/discard_30_0.m4a"
+        ],
+        "31": [
+          "shen/discard_31_0.m4a",
+          "shen/discard_31_1.m4a"
+        ],
+        "32": [
+          "shen/discard_32_1.m4a",
+          "shen/discard_32_0.m4a"
+        ],
+        "33": [
+          "shen/discard_33_1.m4a",
+          "shen/discard_33_0.m4a"
+        ],
+        "34": [
+          "shen/discard_34_0.m4a"
+        ],
+        "35": [
+          "shen/discard_35_0.m4a"
+        ],
+        "36": [
+          "shen/discard_36_0.m4a"
+        ],
+        "37": [
+          "shen/discard_37_0.m4a"
+        ],
+        "38": [
+          "shen/discard_38_0.m4a"
+        ],
+        "39": [
+          "shen/discard_39_0.m4a"
+        ],
+        "40": [
+          "shen/discard_40_0.m4a"
+        ],
+        "41": [
+          "shen/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "shen/flower_34_0.m4a"
+        ],
+        "35": [
+          "shen/flower_35_0.m4a"
+        ],
+        "36": [
+          "shen/flower_36_0.m4a"
+        ],
+        "37": [
+          "shen/flower_37_0.m4a"
+        ],
+        "38": [
+          "shen/flower_38_0.m4a"
+        ],
+        "39": [
+          "shen/flower_39_0.m4a"
+        ],
+        "40": [
+          "shen/flower_40_0.m4a"
+        ],
+        "41": [
+          "shen/flower_41_0.m4a"
+        ],
+        "default": [
+          "shen/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "shen/chi_default_0.m4a",
+          "shen/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "shen/peng_default_0.m4a",
+          "shen/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "shen/gang_default_0.m4a",
+          "shen/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "shen/hu_default_0.m4a",
+          "shen/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "shen/zimo_default_0.m4a",
+          "shen/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "shen/ting_default_0.m4a",
+          "shen/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "shen/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "shen/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "shen/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "shen/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "shen/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "shen/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "shen/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "shen/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "shen/betray_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "shen/concede_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "shen/beBetrayed_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "shen/gasp_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "shen/praise_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "shen/start_default_0.m4a"
+        ]
+      }
+    },
+    "arong": {
+      "discard": {
+        "0": [
+          "arong/discard_0_0.m4a"
+        ],
+        "1": [
+          "arong/discard_1_0.m4a"
+        ],
+        "2": [
+          "arong/discard_2_0.m4a"
+        ],
+        "3": [
+          "arong/discard_3_0.m4a"
+        ],
+        "4": [
+          "arong/discard_4_0.m4a"
+        ],
+        "5": [
+          "arong/discard_5_0.m4a"
+        ],
+        "6": [
+          "arong/discard_6_0.m4a"
+        ],
+        "7": [
+          "arong/discard_7_0.m4a"
+        ],
+        "8": [
+          "arong/discard_8_0.m4a"
+        ],
+        "9": [
+          "arong/discard_9_0.m4a",
+          "arong/discard_9_1.m4a"
+        ],
+        "10": [
+          "arong/discard_10_0.m4a"
+        ],
+        "11": [
+          "arong/discard_11_0.m4a"
+        ],
+        "12": [
+          "arong/discard_12_0.m4a"
+        ],
+        "13": [
+          "arong/discard_13_0.m4a"
+        ],
+        "14": [
+          "arong/discard_14_0.m4a"
+        ],
+        "15": [
+          "arong/discard_15_0.m4a"
+        ],
+        "16": [
+          "arong/discard_16_0.m4a"
+        ],
+        "17": [
+          "arong/discard_17_0.m4a"
+        ],
+        "18": [
+          "arong/discard_18_0.m4a",
+          "arong/discard_18_1.m4a"
+        ],
+        "19": [
+          "arong/discard_19_0.m4a",
+          "arong/discard_19_1.m4a"
+        ],
+        "20": [
+          "arong/discard_20_0.m4a"
+        ],
+        "21": [
+          "arong/discard_21_0.m4a"
+        ],
+        "22": [
+          "arong/discard_22_0.m4a"
+        ],
+        "23": [
+          "arong/discard_23_0.m4a"
+        ],
+        "24": [
+          "arong/discard_24_0.m4a"
+        ],
+        "25": [
+          "arong/discard_25_0.m4a"
+        ],
+        "26": [
+          "arong/discard_26_0.m4a"
+        ],
+        "27": [
+          "arong/discard_27_0.m4a",
+          "arong/discard_27_1.m4a"
+        ],
+        "28": [
+          "arong/discard_28_0.m4a"
+        ],
+        "29": [
+          "arong/discard_29_0.m4a"
+        ],
+        "30": [
+          "arong/discard_30_0.m4a"
+        ],
+        "31": [
+          "arong/discard_31_1.m4a",
+          "arong/discard_31_0.m4a"
+        ],
+        "32": [
+          "arong/discard_32_1.m4a",
+          "arong/discard_32_0.m4a"
+        ],
+        "33": [
+          "arong/discard_33_1.m4a",
+          "arong/discard_33_0.m4a"
+        ],
+        "34": [
+          "arong/discard_34_0.m4a"
+        ],
+        "35": [
+          "arong/discard_35_0.m4a"
+        ],
+        "36": [
+          "arong/discard_36_0.m4a"
+        ],
+        "37": [
+          "arong/discard_37_0.m4a"
+        ],
+        "38": [
+          "arong/discard_38_0.m4a"
+        ],
+        "39": [
+          "arong/discard_39_0.m4a"
+        ],
+        "40": [
+          "arong/discard_40_0.m4a"
+        ],
+        "41": [
+          "arong/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "arong/flower_34_0.m4a"
+        ],
+        "35": [
+          "arong/flower_35_0.m4a"
+        ],
+        "36": [
+          "arong/flower_36_0.m4a"
+        ],
+        "37": [
+          "arong/flower_37_0.m4a"
+        ],
+        "38": [
+          "arong/flower_38_0.m4a"
+        ],
+        "39": [
+          "arong/flower_39_0.m4a"
+        ],
+        "40": [
+          "arong/flower_40_0.m4a"
+        ],
+        "41": [
+          "arong/flower_41_0.m4a"
+        ],
+        "default": [
+          "arong/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "arong/chi_default_0.m4a",
+          "arong/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "arong/peng_default_0.m4a",
+          "arong/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "arong/gang_default_0.m4a",
+          "arong/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "arong/hu_default_0.m4a",
+          "arong/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "arong/zimo_default_0.m4a",
+          "arong/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "arong/ting_default_0.m4a",
+          "arong/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "arong/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "arong/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "arong/dealIn_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "arong/bePeng_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "arong/beChi_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "arong/beCancelled_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "arong/cancel_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "arong/betray_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "arong/ally_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "arong/concede_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "arong/beBetrayed_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "arong/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "arong/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "arong/start_default_0.m4a"
+        ]
+      }
+    },
+    "laozhou": {
+      "discard": {
+        "0": [
+          "laozhou/discard_0_0.m4a"
+        ],
+        "1": [
+          "laozhou/discard_1_0.m4a"
+        ],
+        "2": [
+          "laozhou/discard_2_0.m4a"
+        ],
+        "3": [
+          "laozhou/discard_3_0.m4a"
+        ],
+        "4": [
+          "laozhou/discard_4_0.m4a"
+        ],
+        "5": [
+          "laozhou/discard_5_0.m4a"
+        ],
+        "6": [
+          "laozhou/discard_6_0.m4a"
+        ],
+        "7": [
+          "laozhou/discard_7_0.m4a"
+        ],
+        "8": [
+          "laozhou/discard_8_0.m4a"
+        ],
+        "9": [
+          "laozhou/discard_9_0.m4a",
+          "laozhou/discard_9_1.m4a"
+        ],
+        "10": [
+          "laozhou/discard_10_0.m4a"
+        ],
+        "11": [
+          "laozhou/discard_11_0.m4a"
+        ],
+        "12": [
+          "laozhou/discard_12_0.m4a"
+        ],
+        "13": [
+          "laozhou/discard_13_0.m4a"
+        ],
+        "14": [
+          "laozhou/discard_14_0.m4a"
+        ],
+        "15": [
+          "laozhou/discard_15_0.m4a"
+        ],
+        "16": [
+          "laozhou/discard_16_0.m4a"
+        ],
+        "17": [
+          "laozhou/discard_17_0.m4a"
+        ],
+        "18": [
+          "laozhou/discard_18_0.m4a",
+          "laozhou/discard_18_1.m4a"
+        ],
+        "19": [
+          "laozhou/discard_19_0.m4a",
+          "laozhou/discard_19_1.m4a"
+        ],
+        "20": [
+          "laozhou/discard_20_0.m4a"
+        ],
+        "21": [
+          "laozhou/discard_21_0.m4a"
+        ],
+        "22": [
+          "laozhou/discard_22_0.m4a"
+        ],
+        "23": [
+          "laozhou/discard_23_0.m4a"
+        ],
+        "24": [
+          "laozhou/discard_24_0.m4a"
+        ],
+        "25": [
+          "laozhou/discard_25_0.m4a"
+        ],
+        "26": [
+          "laozhou/discard_26_0.m4a"
+        ],
+        "27": [
+          "laozhou/discard_27_0.m4a",
+          "laozhou/discard_27_1.m4a"
+        ],
+        "28": [
+          "laozhou/discard_28_0.m4a"
+        ],
+        "29": [
+          "laozhou/discard_29_0.m4a"
+        ],
+        "30": [
+          "laozhou/discard_30_0.m4a"
+        ],
+        "31": [
+          "laozhou/discard_31_0.m4a",
+          "laozhou/discard_31_1.m4a"
+        ],
+        "32": [
+          "laozhou/discard_32_0.m4a",
+          "laozhou/discard_32_1.m4a"
+        ],
+        "33": [
+          "laozhou/discard_33_0.m4a",
+          "laozhou/discard_33_1.m4a"
+        ],
+        "34": [
+          "laozhou/discard_34_0.m4a"
+        ],
+        "35": [
+          "laozhou/discard_35_0.m4a"
+        ],
+        "36": [
+          "laozhou/discard_36_0.m4a"
+        ],
+        "37": [
+          "laozhou/discard_37_0.m4a"
+        ],
+        "38": [
+          "laozhou/discard_38_0.m4a"
+        ],
+        "39": [
+          "laozhou/discard_39_0.m4a"
+        ],
+        "40": [
+          "laozhou/discard_40_0.m4a"
+        ],
+        "41": [
+          "laozhou/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "laozhou/flower_34_0.m4a"
+        ],
+        "35": [
+          "laozhou/flower_35_0.m4a"
+        ],
+        "36": [
+          "laozhou/flower_36_0.m4a"
+        ],
+        "37": [
+          "laozhou/flower_37_0.m4a"
+        ],
+        "38": [
+          "laozhou/flower_38_0.m4a"
+        ],
+        "39": [
+          "laozhou/flower_39_0.m4a"
+        ],
+        "40": [
+          "laozhou/flower_40_0.m4a"
+        ],
+        "41": [
+          "laozhou/flower_41_0.m4a"
+        ],
+        "default": [
+          "laozhou/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "laozhou/chi_default_0.m4a",
+          "laozhou/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "laozhou/peng_default_0.m4a",
+          "laozhou/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "laozhou/gang_default_0.m4a",
+          "laozhou/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "laozhou/hu_default_0.m4a",
+          "laozhou/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "laozhou/zimo_default_0.m4a",
+          "laozhou/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "laozhou/ting_default_0.m4a",
+          "laozhou/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "laozhou/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "laozhou/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "laozhou/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "laozhou/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "laozhou/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "laozhou/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "laozhou/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "laozhou/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "laozhou/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "laozhou/beBetrayed_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "laozhou/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "laozhou/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "laozhou/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "laozhou/start_default_0.m4a"
+        ]
+      }
+    },
+    "kiki": {
+      "discard": {
+        "0": [
+          "kiki/discard_0_0.m4a"
+        ],
+        "1": [
+          "kiki/discard_1_0.m4a"
+        ],
+        "2": [
+          "kiki/discard_2_0.m4a"
+        ],
+        "3": [
+          "kiki/discard_3_0.m4a"
+        ],
+        "4": [
+          "kiki/discard_4_0.m4a"
+        ],
+        "5": [
+          "kiki/discard_5_0.m4a"
+        ],
+        "6": [
+          "kiki/discard_6_0.m4a"
+        ],
+        "7": [
+          "kiki/discard_7_0.m4a"
+        ],
+        "8": [
+          "kiki/discard_8_0.m4a"
+        ],
+        "9": [
+          "kiki/discard_9_0.m4a",
+          "kiki/discard_9_1.m4a"
+        ],
+        "10": [
+          "kiki/discard_10_0.m4a"
+        ],
+        "11": [
+          "kiki/discard_11_0.m4a"
+        ],
+        "12": [
+          "kiki/discard_12_0.m4a"
+        ],
+        "13": [
+          "kiki/discard_13_0.m4a"
+        ],
+        "14": [
+          "kiki/discard_14_0.m4a"
+        ],
+        "15": [
+          "kiki/discard_15_0.m4a"
+        ],
+        "16": [
+          "kiki/discard_16_0.m4a"
+        ],
+        "17": [
+          "kiki/discard_17_0.m4a"
+        ],
+        "18": [
+          "kiki/discard_18_0.m4a",
+          "kiki/discard_18_1.m4a"
+        ],
+        "19": [
+          "kiki/discard_19_0.m4a",
+          "kiki/discard_19_1.m4a"
+        ],
+        "20": [
+          "kiki/discard_20_0.m4a"
+        ],
+        "21": [
+          "kiki/discard_21_0.m4a"
+        ],
+        "22": [
+          "kiki/discard_22_0.m4a"
+        ],
+        "23": [
+          "kiki/discard_23_0.m4a"
+        ],
+        "24": [
+          "kiki/discard_24_0.m4a"
+        ],
+        "25": [
+          "kiki/discard_25_0.m4a"
+        ],
+        "26": [
+          "kiki/discard_26_0.m4a"
+        ],
+        "27": [
+          "kiki/discard_27_0.m4a",
+          "kiki/discard_27_1.m4a"
+        ],
+        "28": [
+          "kiki/discard_28_0.m4a"
+        ],
+        "29": [
+          "kiki/discard_29_0.m4a"
+        ],
+        "30": [
+          "kiki/discard_30_0.m4a"
+        ],
+        "31": [
+          "kiki/discard_31_0.m4a",
+          "kiki/discard_31_1.m4a"
+        ],
+        "32": [
+          "kiki/discard_32_1.m4a",
+          "kiki/discard_32_0.m4a"
+        ],
+        "33": [
+          "kiki/discard_33_0.m4a",
+          "kiki/discard_33_1.m4a"
+        ],
+        "34": [
+          "kiki/discard_34_0.m4a"
+        ],
+        "35": [
+          "kiki/discard_35_0.m4a"
+        ],
+        "36": [
+          "kiki/discard_36_0.m4a"
+        ],
+        "37": [
+          "kiki/discard_37_0.m4a"
+        ],
+        "38": [
+          "kiki/discard_38_0.m4a"
+        ],
+        "39": [
+          "kiki/discard_39_0.m4a"
+        ],
+        "40": [
+          "kiki/discard_40_0.m4a"
+        ],
+        "41": [
+          "kiki/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "kiki/flower_34_0.m4a"
+        ],
+        "35": [
+          "kiki/flower_35_0.m4a"
+        ],
+        "36": [
+          "kiki/flower_36_0.m4a"
+        ],
+        "37": [
+          "kiki/flower_37_0.m4a"
+        ],
+        "38": [
+          "kiki/flower_38_0.m4a"
+        ],
+        "39": [
+          "kiki/flower_39_0.m4a"
+        ],
+        "40": [
+          "kiki/flower_40_0.m4a"
+        ],
+        "41": [
+          "kiki/flower_41_0.m4a"
+        ],
+        "default": [
+          "kiki/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "kiki/chi_default_0.m4a",
+          "kiki/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "kiki/peng_default_0.m4a",
+          "kiki/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "kiki/gang_default_0.m4a",
+          "kiki/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "kiki/hu_default_0.m4a",
+          "kiki/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "kiki/zimo_default_0.m4a",
+          "kiki/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "kiki/ting_default_0.m4a",
+          "kiki/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "kiki/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "kiki/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "kiki/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "kiki/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "kiki/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "kiki/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "kiki/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "kiki/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "kiki/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "kiki/beBetrayed_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "kiki/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "kiki/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "kiki/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "kiki/start_default_0.m4a"
+        ]
+      }
+    },
+    "hetai": {
+      "discard": {
+        "0": [
+          "hetai/discard_0_0.m4a"
+        ],
+        "1": [
+          "hetai/discard_1_0.m4a"
+        ],
+        "2": [
+          "hetai/discard_2_0.m4a"
+        ],
+        "3": [
+          "hetai/discard_3_0.m4a"
+        ],
+        "4": [
+          "hetai/discard_4_0.m4a"
+        ],
+        "5": [
+          "hetai/discard_5_0.m4a"
+        ],
+        "6": [
+          "hetai/discard_6_0.m4a"
+        ],
+        "7": [
+          "hetai/discard_7_0.m4a"
+        ],
+        "8": [
+          "hetai/discard_8_0.m4a"
+        ],
+        "9": [
+          "hetai/discard_9_0.m4a",
+          "hetai/discard_9_1.m4a"
+        ],
+        "10": [
+          "hetai/discard_10_0.m4a"
+        ],
+        "11": [
+          "hetai/discard_11_0.m4a"
+        ],
+        "12": [
+          "hetai/discard_12_0.m4a"
+        ],
+        "13": [
+          "hetai/discard_13_0.m4a"
+        ],
+        "14": [
+          "hetai/discard_14_0.m4a"
+        ],
+        "15": [
+          "hetai/discard_15_0.m4a"
+        ],
+        "16": [
+          "hetai/discard_16_0.m4a"
+        ],
+        "17": [
+          "hetai/discard_17_0.m4a"
+        ],
+        "18": [
+          "hetai/discard_18_0.m4a",
+          "hetai/discard_18_1.m4a"
+        ],
+        "19": [
+          "hetai/discard_19_0.m4a",
+          "hetai/discard_19_1.m4a"
+        ],
+        "20": [
+          "hetai/discard_20_0.m4a"
+        ],
+        "21": [
+          "hetai/discard_21_0.m4a"
+        ],
+        "22": [
+          "hetai/discard_22_0.m4a"
+        ],
+        "23": [
+          "hetai/discard_23_0.m4a"
+        ],
+        "24": [
+          "hetai/discard_24_0.m4a"
+        ],
+        "25": [
+          "hetai/discard_25_0.m4a"
+        ],
+        "26": [
+          "hetai/discard_26_0.m4a"
+        ],
+        "27": [
+          "hetai/discard_27_0.m4a",
+          "hetai/discard_27_1.m4a"
+        ],
+        "28": [
+          "hetai/discard_28_0.m4a"
+        ],
+        "29": [
+          "hetai/discard_29_0.m4a"
+        ],
+        "30": [
+          "hetai/discard_30_0.m4a"
+        ],
+        "31": [
+          "hetai/discard_31_0.m4a",
+          "hetai/discard_31_1.m4a"
+        ],
+        "32": [
+          "hetai/discard_32_0.m4a",
+          "hetai/discard_32_1.m4a"
+        ],
+        "33": [
+          "hetai/discard_33_0.m4a",
+          "hetai/discard_33_1.m4a"
+        ],
+        "34": [
+          "hetai/discard_34_0.m4a"
+        ],
+        "35": [
+          "hetai/discard_35_0.m4a"
+        ],
+        "36": [
+          "hetai/discard_36_0.m4a"
+        ],
+        "37": [
+          "hetai/discard_37_0.m4a"
+        ],
+        "38": [
+          "hetai/discard_38_0.m4a"
+        ],
+        "39": [
+          "hetai/discard_39_0.m4a"
+        ],
+        "40": [
+          "hetai/discard_40_0.m4a"
+        ],
+        "41": [
+          "hetai/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "hetai/flower_34_0.m4a"
+        ],
+        "35": [
+          "hetai/flower_35_0.m4a"
+        ],
+        "36": [
+          "hetai/flower_36_0.m4a"
+        ],
+        "37": [
+          "hetai/flower_37_0.m4a"
+        ],
+        "38": [
+          "hetai/flower_38_0.m4a"
+        ],
+        "39": [
+          "hetai/flower_39_0.m4a"
+        ],
+        "40": [
+          "hetai/flower_40_0.m4a"
+        ],
+        "41": [
+          "hetai/flower_41_0.m4a"
+        ],
+        "default": [
+          "hetai/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "hetai/chi_default_0.m4a",
+          "hetai/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "hetai/peng_default_0.m4a",
+          "hetai/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "hetai/gang_default_0.m4a",
+          "hetai/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "hetai/hu_default_0.m4a",
+          "hetai/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "hetai/zimo_default_0.m4a",
+          "hetai/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "hetai/ting_default_0.m4a",
+          "hetai/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "hetai/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "hetai/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "hetai/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "hetai/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "hetai/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "hetai/cancel_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "hetai/ally_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "hetai/beCancelled_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "hetai/beBetrayed_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "hetai/betray_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "hetai/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "hetai/praise_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "hetai/start_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "hetai/gasp_default_0.m4a"
+        ]
+      }
+    },
+    "xiaolin": {
+      "discard": {
+        "0": [
+          "xiaolin/discard_0_0.m4a"
+        ],
+        "1": [
+          "xiaolin/discard_1_0.m4a"
+        ],
+        "2": [
+          "xiaolin/discard_2_0.m4a"
+        ],
+        "3": [
+          "xiaolin/discard_3_0.m4a"
+        ],
+        "4": [
+          "xiaolin/discard_4_0.m4a"
+        ],
+        "5": [
+          "xiaolin/discard_5_0.m4a"
+        ],
+        "6": [
+          "xiaolin/discard_6_0.m4a"
+        ],
+        "7": [
+          "xiaolin/discard_7_0.m4a"
+        ],
+        "8": [
+          "xiaolin/discard_8_0.m4a"
+        ],
+        "9": [
+          "xiaolin/discard_9_0.m4a",
+          "xiaolin/discard_9_1.m4a"
+        ],
+        "10": [
+          "xiaolin/discard_10_0.m4a"
+        ],
+        "11": [
+          "xiaolin/discard_11_0.m4a"
+        ],
+        "12": [
+          "xiaolin/discard_12_0.m4a"
+        ],
+        "13": [
+          "xiaolin/discard_13_0.m4a"
+        ],
+        "14": [
+          "xiaolin/discard_14_0.m4a"
+        ],
+        "15": [
+          "xiaolin/discard_15_0.m4a"
+        ],
+        "16": [
+          "xiaolin/discard_16_0.m4a"
+        ],
+        "17": [
+          "xiaolin/discard_17_0.m4a"
+        ],
+        "18": [
+          "xiaolin/discard_18_0.m4a",
+          "xiaolin/discard_18_1.m4a"
+        ],
+        "19": [
+          "xiaolin/discard_19_0.m4a",
+          "xiaolin/discard_19_1.m4a"
+        ],
+        "20": [
+          "xiaolin/discard_20_0.m4a"
+        ],
+        "21": [
+          "xiaolin/discard_21_0.m4a"
+        ],
+        "22": [
+          "xiaolin/discard_22_0.m4a"
+        ],
+        "23": [
+          "xiaolin/discard_23_0.m4a"
+        ],
+        "24": [
+          "xiaolin/discard_24_0.m4a"
+        ],
+        "25": [
+          "xiaolin/discard_25_0.m4a"
+        ],
+        "26": [
+          "xiaolin/discard_26_0.m4a"
+        ],
+        "27": [
+          "xiaolin/discard_27_0.m4a",
+          "xiaolin/discard_27_1.m4a"
+        ],
+        "28": [
+          "xiaolin/discard_28_0.m4a"
+        ],
+        "29": [
+          "xiaolin/discard_29_0.m4a"
+        ],
+        "30": [
+          "xiaolin/discard_30_0.m4a"
+        ],
+        "31": [
+          "xiaolin/discard_31_0.m4a",
+          "xiaolin/discard_31_1.m4a"
+        ],
+        "32": [
+          "xiaolin/discard_32_1.m4a",
+          "xiaolin/discard_32_0.m4a"
+        ],
+        "33": [
+          "xiaolin/discard_33_0.m4a",
+          "xiaolin/discard_33_1.m4a"
+        ],
+        "34": [
+          "xiaolin/discard_34_0.m4a"
+        ],
+        "35": [
+          "xiaolin/discard_35_0.m4a"
+        ],
+        "36": [
+          "xiaolin/discard_36_0.m4a"
+        ],
+        "37": [
+          "xiaolin/discard_37_0.m4a"
+        ],
+        "38": [
+          "xiaolin/discard_38_0.m4a"
+        ],
+        "39": [
+          "xiaolin/discard_39_0.m4a"
+        ],
+        "40": [
+          "xiaolin/discard_40_0.m4a"
+        ],
+        "41": [
+          "xiaolin/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "xiaolin/flower_34_0.m4a"
+        ],
+        "35": [
+          "xiaolin/flower_35_0.m4a"
+        ],
+        "36": [
+          "xiaolin/flower_36_0.m4a"
+        ],
+        "37": [
+          "xiaolin/flower_37_0.m4a"
+        ],
+        "38": [
+          "xiaolin/flower_38_0.m4a"
+        ],
+        "39": [
+          "xiaolin/flower_39_0.m4a"
+        ],
+        "40": [
+          "xiaolin/flower_40_0.m4a"
+        ],
+        "41": [
+          "xiaolin/flower_41_0.m4a"
+        ],
+        "default": [
+          "xiaolin/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "xiaolin/chi_default_0.m4a",
+          "xiaolin/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "xiaolin/peng_default_0.m4a",
+          "xiaolin/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "xiaolin/gang_default_0.m4a",
+          "xiaolin/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "xiaolin/hu_default_0.m4a",
+          "xiaolin/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "xiaolin/zimo_default_0.m4a",
+          "xiaolin/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "xiaolin/ting_default_0.m4a",
+          "xiaolin/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "xiaolin/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "xiaolin/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "xiaolin/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "xiaolin/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "xiaolin/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "xiaolin/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "xiaolin/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "xiaolin/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "xiaolin/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "xiaolin/beBetrayed_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "xiaolin/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "xiaolin/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "xiaolin/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "xiaolin/start_default_0.m4a"
+        ]
+      }
+    },
+    "lu": {
+      "discard": {
+        "0": [
+          "lu/discard_0_0.m4a"
+        ],
+        "1": [
+          "lu/discard_1_0.m4a"
+        ],
+        "2": [
+          "lu/discard_2_0.m4a"
+        ],
+        "3": [
+          "lu/discard_3_0.m4a"
+        ],
+        "4": [
+          "lu/discard_4_0.m4a"
+        ],
+        "5": [
+          "lu/discard_5_0.m4a"
+        ],
+        "6": [
+          "lu/discard_6_0.m4a"
+        ],
+        "7": [
+          "lu/discard_7_0.m4a"
+        ],
+        "8": [
+          "lu/discard_8_0.m4a"
+        ],
+        "9": [
+          "lu/discard_9_0.m4a",
+          "lu/discard_9_1.m4a"
+        ],
+        "10": [
+          "lu/discard_10_0.m4a"
+        ],
+        "11": [
+          "lu/discard_11_0.m4a"
+        ],
+        "12": [
+          "lu/discard_12_0.m4a"
+        ],
+        "13": [
+          "lu/discard_13_0.m4a"
+        ],
+        "14": [
+          "lu/discard_14_0.m4a"
+        ],
+        "15": [
+          "lu/discard_15_0.m4a"
+        ],
+        "16": [
+          "lu/discard_16_0.m4a"
+        ],
+        "17": [
+          "lu/discard_17_0.m4a"
+        ],
+        "18": [
+          "lu/discard_18_0.m4a",
+          "lu/discard_18_1.m4a"
+        ],
+        "19": [
+          "lu/discard_19_0.m4a",
+          "lu/discard_19_1.m4a"
+        ],
+        "20": [
+          "lu/discard_20_0.m4a"
+        ],
+        "21": [
+          "lu/discard_21_0.m4a"
+        ],
+        "22": [
+          "lu/discard_22_0.m4a"
+        ],
+        "23": [
+          "lu/discard_23_0.m4a"
+        ],
+        "24": [
+          "lu/discard_24_0.m4a"
+        ],
+        "25": [
+          "lu/discard_25_0.m4a"
+        ],
+        "26": [
+          "lu/discard_26_0.m4a"
+        ],
+        "27": [
+          "lu/discard_27_0.m4a",
+          "lu/discard_27_1.m4a"
+        ],
+        "28": [
+          "lu/discard_28_0.m4a"
+        ],
+        "29": [
+          "lu/discard_29_0.m4a"
+        ],
+        "30": [
+          "lu/discard_30_0.m4a"
+        ],
+        "31": [
+          "lu/discard_31_0.m4a",
+          "lu/discard_31_1.m4a"
+        ],
+        "32": [
+          "lu/discard_32_0.m4a",
+          "lu/discard_32_1.m4a"
+        ],
+        "33": [
+          "lu/discard_33_0.m4a",
+          "lu/discard_33_1.m4a"
+        ],
+        "34": [
+          "lu/discard_34_0.m4a"
+        ],
+        "35": [
+          "lu/discard_35_0.m4a"
+        ],
+        "36": [
+          "lu/discard_36_0.m4a"
+        ],
+        "37": [
+          "lu/discard_37_0.m4a"
+        ],
+        "38": [
+          "lu/discard_38_0.m4a"
+        ],
+        "39": [
+          "lu/discard_39_0.m4a"
+        ],
+        "40": [
+          "lu/discard_40_0.m4a"
+        ],
+        "41": [
+          "lu/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "lu/flower_34_0.m4a"
+        ],
+        "35": [
+          "lu/flower_35_0.m4a"
+        ],
+        "36": [
+          "lu/flower_36_0.m4a"
+        ],
+        "37": [
+          "lu/flower_37_0.m4a"
+        ],
+        "38": [
+          "lu/flower_38_0.m4a"
+        ],
+        "39": [
+          "lu/flower_39_0.m4a"
+        ],
+        "40": [
+          "lu/flower_40_0.m4a"
+        ],
+        "41": [
+          "lu/flower_41_0.m4a"
+        ],
+        "default": [
+          "lu/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "lu/chi_default_0.m4a",
+          "lu/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "lu/peng_default_0.m4a",
+          "lu/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "lu/gang_default_0.m4a",
+          "lu/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "lu/hu_default_0.m4a",
+          "lu/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "lu/zimo_default_0.m4a",
+          "lu/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "lu/ting_default_0.m4a",
+          "lu/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "lu/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "lu/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "lu/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "lu/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "lu/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "lu/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "lu/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "lu/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "lu/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "lu/beBetrayed_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "lu/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "lu/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "lu/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "lu/start_default_0.m4a"
+        ]
+      }
+    },
+    "pangge": {
+      "discard": {
+        "0": [
+          "pangge/discard_0_0.m4a"
+        ],
+        "1": [
+          "pangge/discard_1_0.m4a"
+        ],
+        "2": [
+          "pangge/discard_2_0.m4a"
+        ],
+        "3": [
+          "pangge/discard_3_0.m4a"
+        ],
+        "4": [
+          "pangge/discard_4_0.m4a"
+        ],
+        "5": [
+          "pangge/discard_5_0.m4a"
+        ],
+        "6": [
+          "pangge/discard_6_0.m4a"
+        ],
+        "7": [
+          "pangge/discard_7_0.m4a"
+        ],
+        "8": [
+          "pangge/discard_8_0.m4a"
+        ],
+        "9": [
+          "pangge/discard_9_0.m4a",
+          "pangge/discard_9_1.m4a"
+        ],
+        "10": [
+          "pangge/discard_10_0.m4a"
+        ],
+        "11": [
+          "pangge/discard_11_0.m4a"
+        ],
+        "12": [
+          "pangge/discard_12_0.m4a"
+        ],
+        "13": [
+          "pangge/discard_13_0.m4a"
+        ],
+        "14": [
+          "pangge/discard_14_0.m4a"
+        ],
+        "15": [
+          "pangge/discard_15_0.m4a"
+        ],
+        "16": [
+          "pangge/discard_16_0.m4a"
+        ],
+        "17": [
+          "pangge/discard_17_0.m4a"
+        ],
+        "18": [
+          "pangge/discard_18_0.m4a",
+          "pangge/discard_18_1.m4a"
+        ],
+        "19": [
+          "pangge/discard_19_0.m4a",
+          "pangge/discard_19_1.m4a"
+        ],
+        "20": [
+          "pangge/discard_20_0.m4a"
+        ],
+        "21": [
+          "pangge/discard_21_0.m4a"
+        ],
+        "22": [
+          "pangge/discard_22_0.m4a"
+        ],
+        "23": [
+          "pangge/discard_23_0.m4a"
+        ],
+        "24": [
+          "pangge/discard_24_0.m4a"
+        ],
+        "25": [
+          "pangge/discard_25_0.m4a"
+        ],
+        "26": [
+          "pangge/discard_26_0.m4a"
+        ],
+        "27": [
+          "pangge/discard_27_0.m4a",
+          "pangge/discard_27_1.m4a"
+        ],
+        "28": [
+          "pangge/discard_28_0.m4a"
+        ],
+        "29": [
+          "pangge/discard_29_0.m4a"
+        ],
+        "30": [
+          "pangge/discard_30_0.m4a"
+        ],
+        "31": [
+          "pangge/discard_31_0.m4a",
+          "pangge/discard_31_1.m4a"
+        ],
+        "32": [
+          "pangge/discard_32_0.m4a",
+          "pangge/discard_32_1.m4a"
+        ],
+        "33": [
+          "pangge/discard_33_0.m4a",
+          "pangge/discard_33_1.m4a"
+        ],
+        "34": [
+          "pangge/discard_34_0.m4a"
+        ],
+        "35": [
+          "pangge/discard_35_0.m4a"
+        ],
+        "36": [
+          "pangge/discard_36_0.m4a"
+        ],
+        "37": [
+          "pangge/discard_37_0.m4a"
+        ],
+        "38": [
+          "pangge/discard_38_0.m4a"
+        ],
+        "39": [
+          "pangge/discard_39_0.m4a"
+        ],
+        "40": [
+          "pangge/discard_40_0.m4a"
+        ],
+        "41": [
+          "pangge/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "pangge/flower_34_0.m4a"
+        ],
+        "35": [
+          "pangge/flower_35_0.m4a"
+        ],
+        "36": [
+          "pangge/flower_36_0.m4a"
+        ],
+        "37": [
+          "pangge/flower_37_0.m4a"
+        ],
+        "38": [
+          "pangge/flower_38_0.m4a"
+        ],
+        "39": [
+          "pangge/flower_39_0.m4a"
+        ],
+        "40": [
+          "pangge/flower_40_0.m4a"
+        ],
+        "41": [
+          "pangge/flower_41_0.m4a"
+        ],
+        "default": [
+          "pangge/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "pangge/chi_default_0.m4a",
+          "pangge/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "pangge/peng_default_0.m4a",
+          "pangge/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "pangge/gang_default_0.m4a",
+          "pangge/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "pangge/hu_default_0.m4a",
+          "pangge/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "pangge/zimo_default_0.m4a",
+          "pangge/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "pangge/ting_default_0.m4a",
+          "pangge/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "pangge/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "pangge/gangReaction_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "pangge/dealIn_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "pangge/beChi_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "pangge/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "pangge/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "pangge/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "pangge/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "pangge/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "pangge/beBetrayed_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "pangge/concede_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "pangge/praise_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "pangge/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "pangge/start_default_0.m4a"
+        ]
+      }
+    },
+    "juan": {
+      "discard": {
+        "0": [
+          "juan/discard_0_0.m4a"
+        ],
+        "1": [
+          "juan/discard_1_0.m4a"
+        ],
+        "2": [
+          "juan/discard_2_0.m4a"
+        ],
+        "3": [
+          "juan/discard_3_0.m4a"
+        ],
+        "4": [
+          "juan/discard_4_0.m4a"
+        ],
+        "5": [
+          "juan/discard_5_0.m4a"
+        ],
+        "6": [
+          "juan/discard_6_0.m4a"
+        ],
+        "7": [
+          "juan/discard_7_0.m4a"
+        ],
+        "8": [
+          "juan/discard_8_0.m4a"
+        ],
+        "9": [
+          "juan/discard_9_0.m4a",
+          "juan/discard_9_1.m4a"
+        ],
+        "10": [
+          "juan/discard_10_0.m4a"
+        ],
+        "11": [
+          "juan/discard_11_0.m4a"
+        ],
+        "12": [
+          "juan/discard_12_0.m4a"
+        ],
+        "13": [
+          "juan/discard_13_0.m4a"
+        ],
+        "14": [
+          "juan/discard_14_0.m4a"
+        ],
+        "15": [
+          "juan/discard_15_0.m4a"
+        ],
+        "16": [
+          "juan/discard_16_0.m4a"
+        ],
+        "17": [
+          "juan/discard_17_0.m4a"
+        ],
+        "18": [
+          "juan/discard_18_0.m4a",
+          "juan/discard_18_1.m4a"
+        ],
+        "19": [
+          "juan/discard_19_0.m4a",
+          "juan/discard_19_1.m4a"
+        ],
+        "20": [
+          "juan/discard_20_0.m4a"
+        ],
+        "21": [
+          "juan/discard_21_0.m4a"
+        ],
+        "22": [
+          "juan/discard_22_0.m4a"
+        ],
+        "23": [
+          "juan/discard_23_0.m4a"
+        ],
+        "24": [
+          "juan/discard_24_0.m4a"
+        ],
+        "25": [
+          "juan/discard_25_0.m4a"
+        ],
+        "26": [
+          "juan/discard_26_0.m4a"
+        ],
+        "27": [
+          "juan/discard_27_0.m4a",
+          "juan/discard_27_1.m4a"
+        ],
+        "28": [
+          "juan/discard_28_0.m4a"
+        ],
+        "29": [
+          "juan/discard_29_0.m4a"
+        ],
+        "30": [
+          "juan/discard_30_0.m4a"
+        ],
+        "31": [
+          "juan/discard_31_0.m4a",
+          "juan/discard_31_1.m4a"
+        ],
+        "32": [
+          "juan/discard_32_0.m4a",
+          "juan/discard_32_1.m4a"
+        ],
+        "33": [
+          "juan/discard_33_0.m4a",
+          "juan/discard_33_1.m4a"
+        ],
+        "34": [
+          "juan/discard_34_0.m4a"
+        ],
+        "35": [
+          "juan/discard_35_0.m4a"
+        ],
+        "36": [
+          "juan/discard_36_0.m4a"
+        ],
+        "37": [
+          "juan/discard_37_0.m4a"
+        ],
+        "38": [
+          "juan/discard_38_0.m4a"
+        ],
+        "39": [
+          "juan/discard_39_0.m4a"
+        ],
+        "40": [
+          "juan/discard_40_0.m4a"
+        ],
+        "41": [
+          "juan/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "juan/flower_34_0.m4a"
+        ],
+        "35": [
+          "juan/flower_35_0.m4a"
+        ],
+        "36": [
+          "juan/flower_36_0.m4a"
+        ],
+        "37": [
+          "juan/flower_37_0.m4a"
+        ],
+        "38": [
+          "juan/flower_38_0.m4a"
+        ],
+        "39": [
+          "juan/flower_39_0.m4a"
+        ],
+        "40": [
+          "juan/flower_40_0.m4a"
+        ],
+        "41": [
+          "juan/flower_41_0.m4a"
+        ],
+        "default": [
+          "juan/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "juan/chi_default_0.m4a",
+          "juan/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "juan/peng_default_0.m4a",
+          "juan/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "juan/gang_default_0.m4a",
+          "juan/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "juan/hu_default_0.m4a",
+          "juan/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "juan/zimo_default_0.m4a",
+          "juan/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "juan/ting_default_0.m4a",
+          "juan/ting_default_1.m4a"
+        ]
+      },
+      "chiReaction": {
+        "default": [
+          "juan/chiReaction_default_0.m4a"
+        ]
+      },
+      "gangReaction": {
+        "default": [
+          "juan/gangReaction_default_0.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "juan/beChi_default_0.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "juan/dealIn_default_0.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "juan/bePeng_default_0.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "juan/cancel_default_0.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "juan/beCancelled_default_0.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "juan/ally_default_0.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "juan/betray_default_0.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "juan/beBetrayed_default_0.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "juan/praise_default_0.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "juan/concede_default_0.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "juan/gasp_default_0.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "juan/start_default_0.m4a"
+        ]
+      }
+    },
+    "narrator": {
+      "discard": {
+        "0": [
+          "narrator/discard_0_0.m4a"
+        ],
+        "1": [
+          "narrator/discard_1_0.m4a"
+        ],
+        "2": [
+          "narrator/discard_2_0.m4a"
+        ],
+        "3": [
+          "narrator/discard_3_0.m4a"
+        ],
+        "4": [
+          "narrator/discard_4_0.m4a"
+        ],
+        "5": [
+          "narrator/discard_5_0.m4a"
+        ],
+        "6": [
+          "narrator/discard_6_0.m4a"
+        ],
+        "7": [
+          "narrator/discard_7_0.m4a"
+        ],
+        "8": [
+          "narrator/discard_8_0.m4a"
+        ],
+        "9": [
+          "narrator/discard_9_0.m4a"
+        ],
+        "10": [
+          "narrator/discard_10_0.m4a"
+        ],
+        "11": [
+          "narrator/discard_11_0.m4a"
+        ],
+        "12": [
+          "narrator/discard_12_0.m4a"
+        ],
+        "13": [
+          "narrator/discard_13_0.m4a"
+        ],
+        "14": [
+          "narrator/discard_14_0.m4a"
+        ],
+        "15": [
+          "narrator/discard_15_0.m4a"
+        ],
+        "16": [
+          "narrator/discard_16_0.m4a"
+        ],
+        "17": [
+          "narrator/discard_17_0.m4a"
+        ],
+        "18": [
+          "narrator/discard_18_0.m4a"
+        ],
+        "19": [
+          "narrator/discard_19_0.m4a"
+        ],
+        "20": [
+          "narrator/discard_20_0.m4a"
+        ],
+        "21": [
+          "narrator/discard_21_0.m4a"
+        ],
+        "22": [
+          "narrator/discard_22_0.m4a"
+        ],
+        "23": [
+          "narrator/discard_23_0.m4a"
+        ],
+        "24": [
+          "narrator/discard_24_0.m4a"
+        ],
+        "25": [
+          "narrator/discard_25_0.m4a"
+        ],
+        "26": [
+          "narrator/discard_26_0.m4a"
+        ],
+        "27": [
+          "narrator/discard_27_0.m4a"
+        ],
+        "28": [
+          "narrator/discard_28_0.m4a"
+        ],
+        "29": [
+          "narrator/discard_29_0.m4a"
+        ],
+        "30": [
+          "narrator/discard_30_0.m4a"
+        ],
+        "31": [
+          "narrator/discard_31_0.m4a"
+        ],
+        "32": [
+          "narrator/discard_32_0.m4a"
+        ],
+        "33": [
+          "narrator/discard_33_0.m4a"
+        ],
+        "34": [
+          "narrator/discard_34_0.m4a"
+        ],
+        "35": [
+          "narrator/discard_35_0.m4a"
+        ],
+        "36": [
+          "narrator/discard_36_0.m4a"
+        ],
+        "37": [
+          "narrator/discard_37_0.m4a"
+        ],
+        "38": [
+          "narrator/discard_38_0.m4a"
+        ],
+        "39": [
+          "narrator/discard_39_0.m4a"
+        ],
+        "40": [
+          "narrator/discard_40_0.m4a"
+        ],
+        "41": [
+          "narrator/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "narrator/flower_34_0.m4a"
+        ],
+        "35": [
+          "narrator/flower_35_0.m4a"
+        ],
+        "36": [
+          "narrator/flower_36_0.m4a"
+        ],
+        "37": [
+          "narrator/flower_37_0.m4a"
+        ],
+        "38": [
+          "narrator/flower_38_0.m4a"
+        ],
+        "39": [
+          "narrator/flower_39_0.m4a"
+        ],
+        "40": [
+          "narrator/flower_40_0.m4a"
+        ],
+        "41": [
+          "narrator/flower_41_0.m4a"
+        ],
+        "default": [
+          "narrator/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "narrator/chi_default_0.m4a",
+          "narrator/chi_default_1.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "narrator/peng_default_0.m4a",
+          "narrator/peng_default_1.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "narrator/gang_default_0.m4a",
+          "narrator/gang_default_1.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "narrator/hu_default_0.m4a",
+          "narrator/hu_default_1.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "narrator/zimo_default_0.m4a",
+          "narrator/zimo_default_1.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "narrator/ting_default_0.m4a",
+          "narrator/ting_default_1.m4a"
+        ]
+      }
+    }
+  }
+}

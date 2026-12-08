@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#123533;color:#f4ead6;font:12px sans-serif;padding:12px}
+.row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;align-items:flex-end}
+img{display:block}
+</style></head><body><div id="out"></div>
+<script type="module">
+import { tileUri } from '/src/ui/tileart.ts';
+const out = document.getElementById('out');
+const row = (ks, w, lv, v) => { const d = document.createElement('div'); d.className='row'; for (const k of ks) { const i = new Image(); i.src = tileUri(k, lv, v); i.width = w; d.appendChild(i);} out.appendChild(d); };
+const all = [...Array(42).keys()];
+row(all.slice(0,21), 52, 1, 'face'); row(all.slice(21), 52, 1, 'face');
+row(all, 34, 2, 'face'); row(all, 22, 3, 'face');
+row(all.slice(0,14), 52, 1, 'laid'); row([null,null,null], 52, 1, 'back'); row([null,null], 22, 3, 'back'); row([null,null,null], 20, 3, 'wallSide');
+</script></body></html>

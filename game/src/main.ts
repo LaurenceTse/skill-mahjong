@@ -89,6 +89,7 @@ let nails: NailsMod | null = null;
 const nailsReady = (async () => {
   const l = nailLoaders['./nails/index.ts'];
   if (l) nails = await l();
+  fit(); // 美甲模块就位后重挂桌面指尖
 })();
 
 // ---------- 舞台与牌桌 ----------
@@ -105,19 +106,38 @@ function fit() {
 window.addEventListener('resize', fit);
 fit();
 
+// 桌面指尖：只放在手牌两侧的空隙里，绝不遮挡牌；空隙不足时不显示
+let handObs: MutationObserver | null = null;
 table.decorate = (el, L) => {
   el.innerHTML = '';
+  handObs?.disconnect();
   if (!nails) return;
-  const z = L.fingerZone;
-  const w = Math.round(L.W * 0.22), hh = Math.round(L.H * 0.3);
-  const left = nails.fingertips({ pose: 'table-left', width: w, height: hh });
-  const right = nails.fingertips({ pose: 'table-right', width: w, height: hh });
-  left.classList.add('hands-l');
-  right.classList.add('hands-r');
-  left.style.cssText += `;position:absolute;left:${L.S - 6}px;bottom:0;width:${w}px;height:${hh}px`;
-  right.style.cssText += `;position:absolute;right:${L.S - 6}px;bottom:0;width:${w}px;height:${hh}px`;
-  void z;
+  const hh = Math.round(L.H * (L.pad ? 0.2 : 0.3));
+  const left = nails.fingertips({ pose: 'table-left', width: 10, height: hh });
+  const right = nails.fingertips({ pose: 'table-right', width: 10, height: hh });
+  left.style.cssText += `;position:absolute;left:${L.S - 6}px;bottom:0;height:${hh}px`;
+  right.style.cssText += `;position:absolute;right:${L.S - 6}px;bottom:0;height:${hh}px`;
   el.append(left, right);
+  const handEl = document.querySelector('#table .r-hand') as HTMLElement | null;
+  const fitHands = () => {
+    const tiles = handEl ? (Array.from(handEl.querySelectorAll('.ht, img')) as HTMLElement[]) : [];
+    if (!tiles.length) return;
+    const k = L.geo.scale || 1;
+    const stageLeft = (document.getElementById('stage') as HTMLElement).getBoundingClientRect().left;
+    const xs = tiles.map((t) => t.getBoundingClientRect()).filter((r) => r.width > 0);
+    const minX = (Math.min(...xs.map((r) => r.left)) - stageLeft) / k;
+    const maxX = (Math.max(...xs.map((r) => r.right)) - stageLeft) / k;
+    const gl = minX - (L.S - 6) - 4, gr = L.W - (L.S - 6) - maxX - 4;
+    for (const [svg, gap] of [[left, gl], [right, gr]] as const) {
+      svg.style.display = gap < 34 ? 'none' : '';
+      svg.style.width = Math.min(gap, Math.round(L.W * 0.22)) + 'px';
+    }
+  };
+  if (handEl) {
+    handObs = new MutationObserver(() => requestAnimationFrame(fitHands));
+    handObs.observe(handEl, { childList: true, subtree: true });
+  }
+  requestAnimationFrame(fitHands);
 };
 
 const seatName = (s: number) => table.seatName(s);
@@ -334,7 +354,7 @@ async function home() {
       save ? `第 ${save.handNo + 1} / ${TOTAL_HANDS} 局` : null,
       () => (nails ? nails.NAIL_STYLES.slice(0, 4).map((s) => `<i>${nails!.nailThumb(s.id, 18, 24)}</i>`).join('') : ''),
       (el) => {
-        if (nails && el) el.appendChild(nails.fingertips({ pose: 'title', width: 180, height: 150 }));
+        if (nails && el) el.appendChild(nails.fingertips({ pose: 'tryon', width: 224, height: 172 }));
       },
     );
     sound.init();

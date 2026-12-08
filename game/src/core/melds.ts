@@ -177,8 +177,14 @@ export function decompositions(c0: number[], needMelds: number, cr: Compiled, li
   return out;
 }
 
+// Bounded memoization shares exact hand evaluations across AI discard candidates.
+const shantenCache = new Map<string, number>();
+
 // 向听数：-1 = 已胡，0 = 听牌
 export function shanten(c0: number[], needMelds: number, cr: Compiled, sevenPairs = true): number {
+  const cacheKey = `${cr.key}:${needMelds}:${+sevenPairs}:${String.fromCharCode(...c0)}`;
+  const cached = shantenCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const c = c0.slice();
   let best = needMelds * 2;
   const seen = new Set<string>();
@@ -187,7 +193,7 @@ export function shanten(c0: number[], needMelds: number, cr: Compiled, sevenPair
     if (best === -1) return;
     // 同一剩余牌 + 同一 (m,t,p) 的子树只搜一次
     const tt0 = Math.min(t, needMelds - m);
-    const key = c.join('') + m + tt0 + p;
+    const key = String.fromCharCode(...c) + m + tt0 + p;
     if (seen.has(key)) return;
     seen.add(key);
     // 乐观下界：剩余牌全部成面子/搭子也无法更优则剪枝
@@ -241,6 +247,8 @@ export function shanten(c0: number[], needMelds: number, cr: Compiled, sevenPair
     const sp = 6 - Math.min(pairs, 7) + Math.max(0, 7 - kinds);
     if (sp < best) best = sp;
   }
+  if (shantenCache.size >= 200_000) shantenCache.clear();
+  shantenCache.set(cacheKey, best);
   return best;
 }
 

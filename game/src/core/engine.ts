@@ -21,7 +21,10 @@ export type Question =
   | { type: 'wallIndex'; count: number } // 返回下标
   | { type: 'dye'; id: number; toKind: number } // 0/1
   | { type: 'redeal' } // 0 保留 / 1 重发
-  | { type: 'swap'; max: number }; // 返回 id[]
+  | { type: 'swap'; max: number } // 返回 id[]
+  | { type: 'cancelWin'; winner: number; tile: number; options: { skill: string; ids: number[] }[] }
+  | { type: 'betray' }
+  | { type: 'sacrifice'; winner: number }; // 0/1
 
 export interface Controller {
   selfAction(g: Engine, seat: number, opts: SelfOpt[]): Promise<SelfOpt | null>;
@@ -31,6 +34,13 @@ export interface Controller {
 }
 
 export type GameEvent =
+  | { t: 'window'; from: number; id: number; seats: number[] }
+  | { t: 'team'; teams: (number | null)[]; roles: (string | null)[] }
+  | { t: 'cancel'; seat: number; winner: number; tile: number; skill: string; ids: number[] }
+  | { t: 'betray'; seat: number }
+  | { t: 'ting'; seat: number }
+  | { t: 'exit'; seat: number }
+  | { t: 'rascal'; seat: number; rascal: number }
   | { t: 'deal' }
   | { t: 'turn'; seat: number }
   | { t: 'draw'; seat: number; id: number; source: 'top' | 'tail' | 'any'; public: boolean }
@@ -109,6 +119,7 @@ export class Engine {
     for (let s = 0; s < 4; s++) {
       this.players.push({
         seat: s,
+        role: null,
         hand: [],
         melds: [],
         flowers: [],
@@ -133,6 +144,16 @@ export class Engine {
   // ---------- 基础工具 ----------
   get hooks() {
     return this.skill?.hooks || {};
+  }
+  teamOf(seat: number): number | null {
+    return this.hooks.teamOf?.(this, seat) ?? null;
+  }
+  allies(seat: number): number[] {
+    const team = this.teamOf(seat);
+    return team === null ? [] : [0, 1, 2, 3].filter(s => s !== seat && this.teamOf(s) === team);
+  }
+  async emitTeams() {
+    await this.emit({ t: 'team', teams: this.players.map(p => this.teamOf(p.seat)), roles: this.players.map(p => p.role) });
   }
   k(id: number): number {
     return this.kindOverride.get(id) ?? kindOf(id);
@@ -252,9 +273,10 @@ export class Engine {
   }
 
   // 摸到花牌自动补花（牌尾），返回最终入手的牌
-  private async drawResolved(seat: number, source: 'top' | 'tail' | 'any', normal: boolean): Promise<number | null> {
+  async drawResolved(seat: number, source: 'top' | 'tail' | 'any', normal: boolean, substitute = true): Promise<number | null> {
     const p = this.players[seat];
     let id: number | null;
+    if (normal && substitute && this.hooks.normalDraw) return this.hooks.normalDraw(this, seat);
     if (normal && this.hooks.pickDraw && this.wall.length >= 2) {
       const n = this.hooks.pickDraw(this, seat);
       if (n > 1) {
@@ -267,7 +289,7 @@ export class Engine {
     } else id = await this.takeFromWall(seat, source);
     let src = source;
     while (id !== null) {
-      const pub = !!this.hooks.publicDraw?.(this, seat);
+      const pub = !!this.hooks.publicDraw?.(this, seat, normal);
       p.hand.push(id);
       await this.emit({ t: 'draw', seat, id, source: src, public: pub });
       if (!isFlowerKind(this.k(id))) return id;
@@ -303,7 +325,7 @@ export class Engine {
       wins: this.wins,
       deltas: this.deltas,
       drawGame: this.wins.length === 0,
-      dealerWon: !!first && first.ctx.seat === this.dealer,
+      dealerWon: !!first && (first.ctx.seat === this.dealer || this.allies(first.ctx.seat).includes(this.dealer)),
       firstWinner: first ? first.ctx.seat : null,
     };
   }
@@ -334,9 +356,11 @@ export class Engine {
         const r = await this.hooks.onTurnStart(this, seat);
         if (r === 'end') return END;
       }
-      const n = isFirstDealerTurn ? 0 : this.normalDrawCount(seat);
+      const replacement = !isFirstDealerTurn && await this.hooks.beforeNormalDraw?.(this, seat) === 'replacement';
+      const n = isFirstDealerTurn ? 0 : replacement ? 1 : this.normalDrawCount(seat);
+      gangFlower = replacement;
       for (let i = 0; i < n; i++) {
-        const id = await this.drawResolved(seat, this.hooks.drawSource?.(this, seat) || 'top', true);
+        const id = await this.drawResolved(seat, replacement ? 'tail' : this.hooks.drawSource?.(this, seat) || 'top', !replacement);
         if (id === null) return this.exhaust();
         fresh.add(id);
         lastDrawn = id;
@@ -359,7 +383,7 @@ export class Engine {
 
     // 自身行动：自摸 / 暗杠 / 加杠 / 宣告
     for (let loop = 0; loop < 12; loop++) {
-      const opts = this.selfOptions(seat, next.mode === 'normal' || next.mode === 'gang' || next.draw > 0);
+      const opts = this.selfOptions(seat, next.mode === 'normal' || next.mode === 'gang' || next.draw > 0, next.mode === 'normal');
       if (!opts.length) break;
       const choice = await this.ctrl[seat].selfAction(this, seat, opts);
       if (!choice) break;
@@ -377,7 +401,7 @@ export class Engine {
         };
         const r = await this.declareWin(ctx);
         if (r === 'end') return END;
-        if (r === 'sealed') {
+        if (r === 'sealed' || r === 'cancelled') {
           return this.afterTurnNext(seat, next);
         }
         // 续战：胡牌后继续
@@ -494,7 +518,7 @@ export class Engine {
     return keep;
   }
 
-  selfOptions(seat: number, drew: boolean): SelfOpt[] {
+  selfOptions(seat: number, drew: boolean, normal = true): SelfOpt[] {
     const p = this.players[seat];
     const opts: SelfOpt[] = [];
     if (drew && this.winSubset(seat) && (this.hooks.canHu?.(this, seat, null) ?? true)) opts.push({ type: 'zimo' });
@@ -509,7 +533,7 @@ export class Engine {
         }
       });
     }
-    if (this.hooks.declareOptions) opts.push(...this.hooks.declareOptions(this, seat));
+    if (this.hooks.declareOptions && !this.hooks.beforeNormalDraw) opts.push(...this.hooks.declareOptions(this, seat, normal));
     return opts;
   }
 
@@ -562,7 +586,7 @@ export class Engine {
         });
         if (r === 'end') return END;
         // 续战 / 封牌：加杠作废，从抢杠者下家继续
-        const ns = this.nextSeat(r === 'sealed' ? seat : s);
+        const ns = this.nextSeat((r === 'sealed' || r === 'cancelled') ? seat : s);
         return { seat: ns, draw: this.normalDrawCount(ns), mode: 'normal' };
       }
     }
@@ -575,6 +599,7 @@ export class Engine {
       const opts = this.claimOptions(s, from, id, huOnly);
       if (opts.length) cands.push({ seat: s, opts });
     }
+    await this.emit({ t: 'window', from, id, seats: cands.map(c => c.seat) });
     if (!cands.length) {
       this.players[from].uncalledDiscards++;
       return null;
@@ -612,7 +637,7 @@ export class Engine {
         earth: false,
       });
       if (r === 'end') return END;
-      if (r === 'sealed') return { seat: this.nextSeat(from), draw: this.normalDrawCount(this.nextSeat(from)), mode: 'normal' };
+      if (r === 'sealed' || r === 'cancelled') return { seat: this.nextSeat(from), draw: this.normalDrawCount(this.nextSeat(from)), mode: 'normal' };
       const ns = this.nextSeat(seat);
       return { seat: ns, draw: this.normalDrawCount(ns), mode: 'normal' };
     }
@@ -648,6 +673,7 @@ export class Engine {
     this.anyCall = true;
     await this.emit({ t: 'call', seat, meld, from, label });
     if (this.hooks.onClaim) await this.hooks.onClaim(this, seat, from, meld);
+    await this.hooks.onContestedClaim?.(this, seat, cands.filter((c, i) => c.seat !== seat && answers[i] && answers[i]!.type !== 'hu').map(c => c.seat));
     if (a.type === 'gang') return { seat, draw: 0, mode: 'gang', calledFrom: from };
     const extra = this.hooks.afterCallDraw?.(this, seat) ?? 0;
     return { seat, draw: extra, mode: 'call', calledFrom: from };
@@ -699,12 +725,13 @@ export class Engine {
 
   applyPayments(pays: Payment[]) {
     for (const pm of pays) {
+      if (!Number.isSafeInteger(pm.amount)) throw new Error('non-integer payment');
       this.deltas[pm.from] -= pm.amount;
       this.deltas[pm.to] += pm.amount;
     }
   }
 
-  async declareWin(ctx: WinCtx): Promise<'end' | 'sealed' | 'continue'> {
+  async declareWin(ctx: WinCtx): Promise<'end' | 'sealed' | 'cancelled' | 'continue'> {
     const p = this.players[ctx.seat];
     // 镜花水月：第一次能胡必须封牌
     if (this.hooks.mustSeal?.(this, ctx.seat)) {
@@ -722,17 +749,26 @@ export class Engine {
       this.hooks.onSeal?.(this, ctx.seat);
       return 'sealed';
     }
-    let handIds: number[];
-    if (ctx.selfDraw) {
-      handIds = this.winSubset(ctx.seat)!;
-      if (!handIds.includes(ctx.tile)) ctx.tile = handIds[handIds.length - 1];
-    } else {
-      const fp = this.players[ctx.from!];
-      fp.discards = fp.discards.filter((d) => d.id !== ctx.tile);
-      p.hand.push(ctx.tile);
-      handIds = p.hand.slice();
-    }
+    const handIds = ctx.selfDraw ? this.winSubset(ctx.seat)! : [...p.hand, ctx.tile];
+    if (ctx.selfDraw && !handIds.includes(ctx.tile)) ctx.tile = handIds[handIds.length - 1];
     const breakdown = this.evaluate(ctx, handIds);
+    const cancellation = await this.hooks.cancelWin?.(this, ctx, breakdown);
+    if (cancellation) {
+      if (ctx.selfDraw) {
+        p.hand.splice(p.hand.indexOf(ctx.tile), 1);
+        p.revealed = p.revealed.filter(id => id !== ctx.tile);
+      } else {
+        this.players[ctx.from!].discards = this.players[ctx.from!].discards.filter(d => d.id !== ctx.tile);
+      }
+      this.removed.push(ctx.tile);
+      await this.emit({ t: 'cancel', seat: cancellation.seat, winner: ctx.seat, tile: ctx.tile, skill: cancellation.skill, ids: cancellation.ids });
+      for (let i = 0; i < (cancellation.draws || 0); i++) await this.drawResolved(cancellation.seat, 'top', false);
+      return 'cancelled';
+    }
+    if (!ctx.selfDraw) {
+      this.players[ctx.from!].discards = this.players[ctx.from!].discards.filter(d => d.id !== ctx.tile);
+      p.hand.push(ctx.tile);
+    }
     let payments = this.basicPayments(ctx, breakdown.value);
     if (this.hooks.payments) payments = this.hooks.payments(this, ctx, breakdown, payments);
     const record: WinRecord = { ctx, breakdown, payments };
@@ -752,7 +788,11 @@ export class Engine {
     this.mem.wonTiles = this.mem.wonTiles || [];
     p.hand.splice(p.hand.indexOf(ctx.tile), 1);
     this.mem.wonTiles.push(ctx.tile);
-    if (mode === 'exit') p.out = true;
+    if (mode === 'exit') {
+      p.out = true;
+      await this.emit({ t: 'exit', seat: ctx.seat });
+      await this.emitTeams();
+    }
     if (this.activeSeats().length <= 1 || this.hooks.isOver?.(this)) {
       this.over = true;
       return 'end';

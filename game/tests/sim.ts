@@ -1,12 +1,13 @@
 // 无界面全 AI 对局：检查牌数守恒、无死循环、每盘合法结束
 import { AIController } from '../src/core/ai';
 import { Engine } from '../src/core/engine';
-import { IMPLEMENTED, SkillDef } from '../src/core/skills';
+import { SKILLS, SkillDef } from '../src/core/skills';
 import { TOTAL_TILES } from '../src/core/tiles';
 
-const hands = +(process.argv[2] || 40);
+const hands = +(process.argv[2] || 30);
 const only = process.argv[3];
-const skills: (SkillDef | null)[] = only ? IMPLEMENTED.filter((s) => s.id === only) : [null, ...IMPLEMENTED];
+const skills: (SkillDef | null)[] = only ? SKILLS.filter((s) => s.id === only) : [null, ...SKILLS];
+if (skills.some(s => s && !s.implemented)) throw new Error('unimplemented skill');
 let total = 0;
 const t0 = Date.now();
 for (const sk of skills) {
@@ -16,6 +17,9 @@ for (const sk of skills) {
     const ai = new AIController(0);
     const view = {
       emit: async () => {
+        if (g.deltas.some(d => !Number.isSafeInteger(d)) || g.deltas.reduce((a, b) => a + b, 0) !== 0) throw new Error('event zero-sum broken');
+        const ids = [...g.wall, ...g.removed, ...(g.mem.wonTiles || []), ...g.players.flatMap(p => [...p.hand, ...p.flowers, ...p.sealed, ...p.discards.map(d => d.id), ...p.melds.flatMap(m => m.tiles)])];
+        if (new Set(ids).size !== TOTAL_TILES) throw new Error(`duplicate or missing tile skill=${sk?.id}`);
         if (g.tileConservation() !== TOTAL_TILES) throw new Error(`conservation ${g.tileConservation()} skill=${sk?.id}`);
       },
     };

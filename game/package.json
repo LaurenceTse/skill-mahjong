@@ -4,10 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx tests/melds.test.ts && tsx tests/shanten.check.ts",
+    "test": "node --import tsx tests/melds.test.ts && node --import tsx tests/shanten.check.ts && node --import tsx tests/skills.test.ts",
     "dev": "vite --host",
     "build": "tsc && vite build",
-    "sim": "tsx tests/sim.ts",
+    "sim": "node --import tsx tests/sim.ts",
     "android": "npm run build && npx cap sync android"
   },
   "keywords": [],

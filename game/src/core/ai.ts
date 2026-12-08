@@ -1,5 +1,6 @@
 // AI：向听数 + 有效牌（与胡牌判定共用一套面子模式，技能改规则时 AI 自动适应）
 import type { Controller, Engine, Question } from './engine';
+import { BASE_SETTLE } from './scoring';
 import { shanten } from './melds';
 import { N_PLAY, isSuited, isWind, rankOf, suitOf } from './tiles';
 import type { ClaimOpt, SelfOpt } from './types';
@@ -87,6 +88,9 @@ export class AIController implements Controller {
       }
       if (o.type === 'bgang') return o;
       if (o.type === 'declare') {
+        if (o.what === 'ting' && (g.allies(seat).some(s => g.mem['ting' + s]) || g.rng.int(2) === 0)) return o;
+        // Upgrading an existing pung without consuming a hand tile preserves shanten.
+        if (o.what === 'kumu') return o;
         if (o.what === 'duixian') return o;
         if (o.what === 'ranshi') return o;
       }
@@ -133,6 +137,15 @@ export class AIController implements Controller {
   async ask(g: Engine, seat: number, q: Question): Promise<any> {
     await this.wait();
     switch (q.type) {
+      case 'cancelWin':
+        return g.allies(seat).includes(q.winner) ? -1 : 0;
+      case 'sacrifice':
+        return !g.allies(seat).includes(q.winner) && g.mem.pendingWinValue >= 2 * BASE_SETTLE ? 1 : 0;
+      case 'betray': {
+        const p = g.players[seat];
+        const s = p.hand.length > g.need(seat) * 3 + 1 ? this.bestDiscard(g, seat, new Set()).s : g.shantenOf(seat);
+        return s <= 1 && s < g.mem.betrayBefore ? 1 : 0;
+      }
       case 'pickDraw': {
         let bi = 0,
           bs = Infinity;

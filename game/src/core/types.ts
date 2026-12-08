@@ -8,6 +8,7 @@ export interface Meld {
   tiles: number[]; // 实体牌 id
   from: number | null; // 被吃碰杠的座位
   claimed: number | null; // 接来的那张牌 id
+  faceDown?: number[]; // 枯木逢春的实体替代牌，背面朝上
 }
 
 export interface DiscardEntry {
@@ -26,6 +27,7 @@ export interface Countdown {
 
 export interface PlayerState {
   seat: number;
+  role: string | null;
   hand: number[];
   melds: Meld[];
   flowers: number[];
@@ -49,7 +51,8 @@ export type SelfOpt =
   | { type: 'zimo' }
   | { type: 'angang'; kind: number }
   | { type: 'bgang'; meldIndex: number; id: number }
-  | { type: 'declare'; what: 'duixian' | 'ranshi'; suit?: number };
+  | { type: 'declare'; what: 'duixian' | 'ranshi' | 'ting'; suit?: number; meldIndex?: never }
+  | { type: 'declare'; what: 'kumu'; meldIndex: number; suit?: never };
 
 export type ClaimOpt =
   | { type: 'hu'; seal?: boolean }
@@ -100,6 +103,13 @@ export interface WinCtx {
   robbing: boolean;
   heaven: boolean;
   earth: boolean;
+}
+
+export interface WinCancellation {
+  seat: number;
+  skill: string;
+  ids: number[];
+  draws?: number;
 }
 
 export interface Payment {

@@ -23,6 +23,7 @@ export class Skipper {
   }
 }
 
+/** 带符号、千分位的分数：+12,480 / -8 */
 export function fmt(n: number) {
-  return (n > 0 ? '+' : '') + n;
+  return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US');
 }

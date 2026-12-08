@@ -1,13 +1,17 @@
-// 牌桌渲染 + 事件节奏 + 玩家输入
-import { audio, vibrate } from '../audio/audio';
-import type { Engine, GameEvent, View } from '../core/engine';
+// 牌桌：分区渲染（签名比对，只重绘变化的区域）+ 节奏导演 + 机器人节拍 + 玩家输入。
+// 规则：出牌与吃碰杠胡不出文字，只靠唱牌语音、音效、座位匾 glow 与弃牌 catchup-glow。
+import { AIController } from '../core/ai';
+import type { Controller, Engine, GameEvent, Question, View } from '../core/engine';
 import { canWin } from '../core/melds';
 import type { SkillDef } from '../core/skills';
-import { N_PLAY, kindName, sortIds } from '../core/tiles';
+import { N_PLAY, sortIds } from '../core/tiles';
 import type { ClaimOpt, Meld, SelfOpt } from '../core/types';
-import { $, SEAT_AVATAR, SEAT_LABEL, WIND, esc, h, sleep } from './dom';
-import { fx } from './fx';
-import { tileHTML } from './tiles';
+import { DUR } from '../design/tokens';
+import { esc, fmt, sleep } from './dom';
+import { Layout, computeLayout } from './layout';
+import { personaName, sound, vibrate, VoiceEvent } from './sound';
+import type { StageGeo } from './stage';
+import { tileH, tileHTML } from './tiles';
 
 export interface MatchInfo {
   handNo: number;
@@ -15,344 +19,675 @@ export interface MatchInfo {
   scores: number[];
   skill: SkillDef | null;
   streak: number;
+  cast: (string | null)[]; // 座位 → 角色 id（0 号位为玩家）
+}
+
+const WIND = ['东', '南', '西', '北'];
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const PAN = [0, 0.3, 0, -0.3];
+
+/** 节奏导演：所有表演等待都走这里，点按跳过当前一拍，长按快进 */
+export class Director {
+  speed = 1;
+  ff = false;
+  private cur: (() => void) | null = null;
+  sleep(ms: number): Promise<void> {
+    const t = ms * this.speed * (this.ff ? 0.25 : 1);
+    if (t <= 0) return Promise.resolve();
+    return new Promise((res) => {
+      const done = () => {
+        clearTimeout(timer);
+        if (this.cur === done) this.cur = null;
+        res();
+      };
+      const timer = setTimeout(done, t);
+      this.cur = done;
+    });
+  }
+  skip() {
+    this.cur?.();
+  }
+}
+
+/** 机器人：思考 600–1200ms 只放在出牌前；认领一律零延迟（等待由 400ms 固定窗口统一承担，不泄露信息） */
+export class BotController implements Controller {
+  private ai = new AIController(0);
+  constructor(private dir: Director) {}
+  selfAction(g: Engine, seat: number, opts: SelfOpt[]) {
+    return this.ai.selfAction(g, seat, opts);
+  }
+  async discard(g: Engine, seat: number, banned: Set<number>) {
+    await this.dir.sleep(rand(DUR['bot-think-min'], DUR['bot-think-max']));
+    return this.ai.discard(g, seat, banned);
+  }
+  respond(g: Engine, seat: number, tile: number, from: number, opts: ClaimOpt[]) {
+    return this.ai.respond(g, seat, tile, from, opts);
+  }
+  ask(g: Engine, seat: number, q: Question) {
+    return this.ai.ask(g, seat, q);
+  }
 }
 
 type Resolver<T> = (v: T) => void;
+interface Btn { kind: 'chi' | 'peng' | 'gang' | 'hu' | 'skill' | 'pass'; label: string; on: () => void; ring?: boolean; sub?: number[][] }
+
+const callKind = (label: string): 'chi' | 'peng' | 'gang' | null =>
+  label.includes('杠') ? 'gang' : label.includes('碰') ? 'peng' : label.includes('吃') ? 'chi' : null;
 
 export class TableUI implements View {
   g!: Engine;
   info!: MatchInfo;
-  root: HTMLElement;
-  layer: HTMLElement;
-  speed = 1; // AI 节奏倍率
-  stageW = 900;
+  L!: Layout;
+  dir = new Director();
   autoOn = false;
-  toggleAuto?: () => void;
-  private freshDiscard: number | null = null;
-  private freshDraw: number | null = null;
+  root: HTMLElement;
+  private regions = new Map<string, HTMLElement>();
+  private sigs = new Map<string, string>();
+  private wall0 = 1;
+  private lastDiscard: { seat: number; id: number } | null = null;
+  private drawn: number | null = null;
   private selected: number | null = null;
-  private discardResolve: Resolver<number> | null = null;
   private banned = new Set<number>();
+  private discardResolve: Resolver<number> | null = null;
   private selfResolve: Resolver<SelfOpt | null> | null = null;
+  private selfOpts: SelfOpt[] | null = null;
   private pendingDiscard: number | null = null;
-  private swapMode: { max: number; picked: Set<number>; resolve: Resolver<number[]> } | null = null;
-  private selfPending: { opts: SelfOpt[] } | null = null;
   private respondPending: { tile: number; from: number; opts: ClaimOpt[]; resolve: Resolver<ClaimOpt | null> } | null = null;
+  private swapMode: { max: number; picked: Set<number>; resolve: Resolver<number[]> } | null = null;
+  private claimTimer: number | null = null;
+  private glowSeat: number | null = null;
   onWin?: (e: Extract<GameEvent, { t: 'win' }>, g: Engine) => Promise<void>;
   onMenu?: () => void;
   onSkillInfo?: () => void;
+  toggleAuto?: () => void;
+  onRiverRecord?: () => void;
+  decorate?: (root: HTMLElement, L: Layout) => void; // 手部层等装饰挂载点
 
   constructor(root: HTMLElement) {
     this.root = root;
-    root.innerHTML = '<div class="tlayer"></div><div class="actions" id="actions"></div><div class="wait-hint" id="wait-hint"></div>';
-    this.layer = root.firstElementChild as HTMLElement;
-    root.addEventListener('click', (ev) => this.onClick(ev));
+    root.innerHTML = `<div class="fence"></div><div class="band"><div class="felt"></div></div>
+      <div class="r-walls"></div><div class="r-rivers"></div><div class="r-compass"></div><div class="r-omelds"></div>
+      <div class="r-plaques"></div><div class="r-hud"></div><div class="r-skillpanel"></div><div class="r-hand"></div>
+      <div class="r-hands"></div><div class="r-ting"></div><div class="r-scrim"></div><div class="r-actions"></div><div class="r-fx"></div>`;
+    for (const el of Array.from(root.children) as HTMLElement[]) {
+      const c = [...el.classList].find((x) => x.startsWith('r-'));
+      if (c) this.regions.set(c.slice(2), el);
+    }
+    this.bindInput();
+  }
+
+  setGeo(geo: StageGeo) {
+    this.L = computeLayout(geo);
+    const { band } = this.L;
+    const b = this.root.querySelector('.band') as HTMLElement;
+    Object.assign(b.style, { left: band.x + 'px', top: band.y + 'px', width: band.w + 'px', height: band.h + 'px' });
+    this.sigs.clear();
+    if (this.g) this.render();
+    this.decorate?.(this.region('hands'), this.L);
   }
 
   attach(g: Engine, info: MatchInfo) {
     this.g = g;
     this.info = info;
-    this.freshDiscard = this.freshDraw = this.selected = null;
-    this.pendingDiscard = null;
+    this.lastDiscard = null;
+    this.drawn = this.selected = this.pendingDiscard = null;
+    this.glowSeat = null;
+    this.sigs.clear();
+    sound.setCast(info.cast);
     this.render();
   }
 
-  // ---------- View：事件节奏 ----------
+  private region(k: string) {
+    return this.regions.get(k)!;
+  }
+  /** 仅在签名变化时重绘区域 */
+  private paint(k: string, sig: string, html: () => string) {
+    if (this.sigs.get(k) === sig) return false;
+    this.sigs.set(k, sig);
+    this.region(k).innerHTML = html();
+    return true;
+  }
+
+  seatName(s: number) {
+    return s === 0 ? '你' : personaName(this.info.cast[s]) || ['你', '下家', '对家', '上家'][s];
+  }
+  private seatGlyph(s: number) {
+    if (s === 0) return '我';
+    const n = this.seatName(s);
+    return /^[A-Za-z]/.test(n) ? n[0].toUpperCase() : n[0];
+  }
+
+  // ================= 渲染 =================
+  render() {
+    if (!this.g || !this.L) return;
+    this.renderHud();
+    this.renderWalls();
+    this.renderCompass();
+    this.renderRivers();
+    this.renderPlaques();
+    this.renderOppMelds();
+    this.renderHand();
+    this.renderTing();
+    this.renderSkillPanel();
+  }
+
+  private renderHud() {
+    const { hud } = this.L;
+    const sk = this.info.skill;
+    this.paint('hud', `${this.info.handNo}|${sk?.id}|${this.autoOn}|${this.L.W}`, () =>
+      `<div class="round-pill" style="left:${hud.pillX}px;top:${hud.pillY}px;height:${hud.pillH}px">第 <b>${this.info.handNo + 1}</b> / ${this.info.totalHands} 局</div>
+       <button class="skill-plaque ${sk ? '' : 'none'}" data-act="skill" style="top:${hud.plaqueY}px;height:${hud.plaqueH}px">${sk ? esc(sk.name) : '素局'}</button>
+       <button class="hud-btn ${this.autoOn ? 'on' : ''}" data-act="auto" style="left:${hud.autoX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px">托管</button>
+       <button class="hud-btn menu" data-act="menu" style="left:${hud.menuX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px"><i></i><i></i><i></i></button>`);
+  }
+
+  private renderWalls() {
+    const L = this.L, g = this.g;
+    const f = Math.max(0, Math.min(1, g.wallLeft / this.wall0));
+    const nTop = Math.round(L.wallTop.n * f), nSide = Math.round(L.wallSide.n * f);
+    this.paint('walls', `${nTop}|${nSide}|${L.W}`, () => {
+      const ws = L.wallSide;
+      const top = Array.from({ length: nTop }, (_, i) => `<span style="left:${L.wallTop.x + i * (L.wall + 0.5)}px;top:${L.wallTop.y}px">${tileHTML(null, L.wall, '', '', 'back')}</span>`).join('');
+      const side = (x: number) =>
+        Array.from({ length: nSide }, (_, i) => `<span style="left:${x}px;top:${ws.y + i * ws.step}px">${tileHTML(null, ws.w, '', '', 'wallSide')}</span>`).join('');
+      return `<div class="wall">${top}${side(ws.xL)}${side(ws.xR)}</div>`;
+    });
+  }
+
+  private renderCompass() {
+    const L = this.L, g = this.g;
+    const cur = g.over ? -1 : g.current;
+    const low = g.wallLeft <= 8;
+    this.paint('compass', `${g.wallLeft}|${cur}|${g.dealer}|${g.dir}|${L.W}`, () => {
+      // 方位盘：下=我，右=下家，上=对家，左=上家；写本局门风
+      const pos = ['s', 'e', 'n', 'w'];
+      const segs = [0, 1, 2, 3]
+        .map((s) => `<i class="cw ${pos[s]} ${s === cur ? 'on' : ''}">${WIND[(s - g.dealer + 4) % 4]}</i>`)
+        .join('');
+      return `<div class="compass ${low ? 'low' : ''}" style="left:${L.compassAt.x}px;top:${L.compassAt.y}px;width:${L.compass}px;height:${L.compass}px">
+        <div class="ring"></div>${segs}<div class="hub"><b>${g.wallLeft}</b><small>余牌</small></div></div>`;
+    });
+  }
+
+  /** 弃牌河三档：34 → 全桌降到 28 → 旧行垫底（露 3px，最多 3 层）+N 计数 */
+  private riverTier() {
+    const L = this.L;
+    const fits = this.g.players.every((p, s) => p.discards.length + p.sealed.length <= L.rivers[s].per * L.rivers[s].rows);
+    return fits ? L.river : L.riverCompact;
+  }
+  private renderRivers() {
+    const g = this.g, L = this.L;
+    const tw = this.riverTier();
+    const last = this.lastDiscard?.id ?? -1;
+    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${tw}|${L.W}`;
+    this.paint('rivers', sig, () => [0, 1, 2, 3].map((s) => this.riverHTML(s, tw)).join(''));
+  }
+  private riverHTML(s: number, tw: number) {
+    const g = this.g, L = this.L, box = L.rivers[s], p = g.players[s];
+    const items = [...p.discards.map((d) => ({ id: d.id, k: d.flipped ? null : g.k(d.id), sealed: false })), ...p.sealed.map((id) => ({ id, k: g.k(id), sealed: true }))];
+    const per = box.per, gap = 1, rowStep = Math.round(tw * 0.86);
+    const th = tileH(tw);
+    const capacity = per * box.rows;
+    const tile = (it: { id: number; k: number | null; sealed: boolean }, x: number, y: number, z: number) =>
+      `<span class="rv ${it.id === this.lastDiscard?.id ? 'fresh' : ''} ${it.sealed ? 'sealed' : ''}" data-id="${it.id}" style="left:${x}px;top:${y}px;z-index:${z}">${tileHTML(it.k, tw)}</span>`;
+    const xOf = (i: number, n: number) => (box.align === 'r' ? box.w - (n - i) * (tw + gap) : i * (tw + gap));
+    let html = '';
+    let extra = 0;
+    if (items.length <= capacity) {
+      items.forEach((it, i) => {
+        const r = Math.floor(i / per), c = i % per;
+        const n = Math.min(per, items.length - r * per);
+        html += tile(it, xOf(c, box.align === 'r' ? n : per) + (box.align === 'r' ? 0 : 0), r * rowStep, r + 1);
+      });
+    } else {
+      // 压叠：最新一行完整，旧行垫在下面每层露 3px
+      const rows: (typeof items)[] = [];
+      for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per));
+      const newest = rows.pop()!;
+      const under = rows.slice(-3);
+      const baseY = (box.rows - 1) * rowStep;
+      under.forEach((row, li) => {
+        const depth = under.length - li; // 越旧越靠上
+        row.forEach((it, i) => (html += tile(it, xOf(i, box.align === 'r' ? row.length : per), baseY - depth * 3, 1 + li)));
+      });
+      newest.forEach((it, i) => (html += tile(it, xOf(i, box.align === 'r' ? newest.length : per), baseY, 10)));
+      extra = items.length - newest.length;
+    }
+    const badgeX = box.align === 'r' ? -30 : Math.min(box.w, per * (tw + gap)) + 4;
+    return `<div class="river s${s}" data-river="${s}" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${(box.rows - 1) * rowStep + th}px">${html}${
+      extra ? `<em class="more" style="left:${badgeX}px;top:${(box.rows - 1) * rowStep + th / 2 - 12}px">+${extra}</em>` : ''
+    }</div>`;
+  }
+
+  private renderPlaques() {
+    const g = this.g, L = this.L;
+    const teams = g.mem.teams as (number | null)[] | undefined;
+    const sig = [0, 1, 2, 3]
+      .map((s) => {
+        const p = g.players[s];
+        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.length, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], g.mem['ting' + s], this.glowSeat].join(',');
+      })
+      .join('|') + this.info.cast.join(',') + L.W;
+    this.paint('plaques', sig, () => [0, 1, 2, 3].map((s) => this.plaqueHTML(s)).join(''));
+  }
+  private plaqueHTML(s: number) {
+    const g = this.g, L = this.L, p = g.players[s], box = L.plaques[s];
+    const score = this.info.scores[s] + g.deltas[s];
+    const teams = g.mem.teams as (number | null)[] | undefined;
+    const chips: string[] = [];
+    if (teams && teams[s] !== null && teams[s] !== undefined) chips.push(`<i class="chip team t${teams[s]}"></i>`);
+    if (p.role) chips.push(`<i class="chip">${esc(p.role)}</i>`);
+    if (p.countdown) chips.push(`<i class="chip ${p.countdown.failed ? 'dead' : 'hot'}">${{ huaxian: '花仙', duixian: '对仙', ranshi: '染师' }[p.countdown.type]}${p.countdown.failed ? '' : ' ' + p.countdown.left}</i>`);
+    if (g.mem.tree === s) chips.push('<i class="chip">大树</i>');
+    if (g.mem['ting' + s]) chips.push('<i class="chip">听</i>');
+    if (p.wins) chips.push(`<i class="chip">胡 ${p.wins}</i>`);
+    const flowers = p.flowers.length
+      ? `<span class="fl">${tileHTML(g.k(p.flowers[p.flowers.length - 1]), 14, '', '', 'face', 3)}<b>×${p.flowers.length}</b></span>`
+      : '';
+    const on = g.current === s && !g.over;
+    const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
+    return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${this.glowSeat === s ? 'burst' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
+      <div class="av"><span>${esc(this.seatGlyph(s))}</span><i>${WIND[(s - g.dealer + 4) % 4]}</i></div>
+      <div class="pb"><div class="nm">${esc(this.seatName(s))}${s === g.dealer ? '<em>庄</em>' : ''}</div><div class="sc">${fmt(score)}</div></div>
+      ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
+  }
+
+  private meldTiles(m: Meld, w: number, cls: string) {
+    const g = this.g;
+    return m.tiles
+      .map((id, i) => {
+        const down = (m.type === 'agang' && (i === 0 || i === 3)) || m.faceDown?.includes(id);
+        return tileHTML(down ? null : g.k(id), w, `${cls} ${id === m.claimed ? 'claimed' : ''}`);
+      })
+      .join('');
+  }
+  private renderOppMelds() {
+    const g = this.g, L = this.L;
+    const sig = [1, 2, 3].map((s) => g.players[s].melds.map((m) => m.tiles.join('.') + m.type).join(';') + '/' + g.players[s].revealed.join('.')).join('|') + L.W;
+    this.paint('omelds', sig, () =>
+      [1, 2, 3]
+        .map((s) => {
+          const p = g.players[s], box = L.omeld[s];
+          const melds = p.melds.map((m) => `<span class="om">${this.meldTiles(m, L.oppMeld, '')}</span>`).join('');
+          const shown = p.revealed.filter((id) => p.hand.includes(id)).map((id) => tileHTML(g.k(id), L.oppMeld, 'shown')).join('');
+          if (!melds && !shown) return '';
+          const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
+          return `<div class="omeld ${box.align} s${s}" style="${style}">${melds}${shown ? `<span class="om">${shown}</span>` : ''}</div>`;
+        })
+        .join(''),
+    );
+  }
+
+  private handTiles() {
+    const p = this.g.players[0];
+    let ids = sortIds(p.hand);
+    const drawn = this.drawn !== null && ids.includes(this.drawn) && p.hand.length % 3 === 2 ? this.drawn : null;
+    if (drawn !== null) ids = [...ids.filter((x) => x !== drawn), drawn];
+    return { ids, drawn };
+  }
+  private handWidth() {
+    const L = this.L, p = this.g.players[0];
+    const n = p.hand.length + p.melds.reduce((a, m) => a + m.tiles.length * 0.77, 0) + 0.6;
+    return Math.max(L.tileHandMin, Math.min(L.tileHandMax, Math.floor((L.W - 2 * L.handSide - 16 - p.melds.length * 8) / n)));
+  }
+  renderHand() {
+    const g = this.g, L = this.L, p = g.players[0];
+    const { ids, drawn } = this.handTiles();
+    const tw = this.handWidth();
+    const active = !!(this.discardResolve || this.selfResolve || this.swapMode);
+    const sig = `${ids.join(',')}|${drawn}|${this.selected}|${[...this.banned].join(',')}|${active}|${this.swapMode ? [...this.swapMode.picked].join(',') : ''}|${p.melds.map((m) => m.tiles.join('.')).join(';')}|${p.revealed.join(',')}|${tw}|${L.W}|${[...g.kindOverride.keys()].filter((id) => p.hand.includes(id)).join(',')}`;
+    this.paint('hand', sig, () => {
+      const mw = Math.round(tw * 0.77);
+      const tiles = ids
+        .map((id) => {
+          const cls = [
+            'ht',
+            id === drawn ? 'drawn' : '',
+            id === this.selected ? 'sel' : '',
+            active && this.banned.has(id) && this.discardResolve ? 'banned' : '',
+            this.swapMode?.picked.has(id) ? 'picked' : '',
+            p.revealed.includes(id) ? 'shown' : '',
+          ].join(' ');
+          return `<span class="${cls}" data-id="${id}">${tileHTML(g.k(id), tw)}</span>`;
+        })
+        .join('');
+      const melds = p.melds.map((m) => `<span class="mm">${this.meldTiles(m, mw, '')}</span>`).join('');
+      return `<div class="myhand ${active ? 'active' : ''}" style="bottom:${L.H - L.handBottom}px;--tw:${tw}px">
+        <div class="hts">${tiles}</div>${melds ? `<div class="mms">${melds}</div>` : ''}</div>`;
+    });
+  }
+
+  /** 听牌提示：选中一张时显示打掉它后的听张；13 张时显示当前听张。数字 = 场上未现张数 */
+  private renderTing() {
+    const g = this.g, L = this.L, p = g.players[0];
+    let rest: number[] | null = null;
+    if (p.hand.length % 3 === 2 && this.selected !== null && p.hand.includes(this.selected)) rest = p.hand.filter((x) => x !== this.selected);
+    else if (p.hand.length % 3 === 1) rest = p.hand;
+    let waits: number[][] = [];
+    if (rest && !g.over && !p.out) {
+      const c = g.counts(rest);
+      const vis = g.visibleCounts(0);
+      for (let k = 0; k < N_PLAY; k++) {
+        c[k]++;
+        if (canWin(c, g.need(0), g.cr, g.sevenPairsOk(0))) waits.push([k, Math.max(0, 4 - vis[k] - (this.selected !== null && g.k(this.selected) === k ? 1 : 0))]);
+        c[k]--;
+      }
+    }
+    if (waits.length > 6) waits = waits.slice(0, 6);
+    this.paint('ting', JSON.stringify(waits) + L.W, () => {
+      if (!waits.length) return '';
+      const w = L.pad ? 34 : 22;
+      return `<div class="ting ${L.pad ? 'pad' : ''}" style="right:${L.W - L.ting.x}px;top:${L.ting.y}px"><b>听</b>${waits.map(([k, n]) => `<span>${tileHTML(k, w, '', '', 'face', 2)}<em>${n}</em></span>`).join('')}</div>`;
+    });
+  }
+
+  private renderSkillPanel() {
+    const L = this.L, sk = this.info.skill;
+    this.paint('skillpanel', `${sk?.id}|${L.W}|${L.pad}`, () => {
+      if (!L.skillPanel || !sk) return '';
+      return `<div class="skillpanel" data-act="skill" style="left:${L.skillPanel.x}px;top:${L.skillPanel.y}px;width:${L.skillPanel.w}px"><small>本局技能</small><h4>${esc(sk.name)}</h4><p>${esc(sk.rule)}</p></div>`;
+    });
+  }
+
+  // ================= 动效 =================
+  private rectIn(el: Element) {
+    const r = el.getBoundingClientRect(), s = this.root.getBoundingClientRect();
+    const k = s.width / this.L.W;
+    return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
+  }
+  seatAnchor(seat: number) {
+    const el = this.root.querySelector(`.plaque[data-seat="${seat}"]`);
+    if (!el) return { x: this.L.cx, y: this.L.H / 2, w: 0, h: 0 };
+    return this.rectIn(el);
+  }
+  /** 出牌飞行：从手牌 / 座位匾飞向弃牌河槽位 */
+  private async flyDiscard(seat: number, id: number, from: { x: number; y: number; w: number } | null) {
+    const target = this.root.querySelector(`.river .rv[data-id="${id}"]`) as HTMLElement | null;
+    if (!target) return;
+    const to = this.rectIn(target);
+    const src = from ?? (() => { const a = this.seatAnchor(seat); return { x: a.x + a.w / 2 - to.w / 2, y: a.y + a.h / 2 - to.h / 2, w: to.w }; })();
+    const fly = document.createElement('div');
+    fly.className = 'flyer';
+    fly.innerHTML = target.innerHTML;
+    fly.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px`;
+    target.style.visibility = 'hidden';
+    this.region('fx').appendChild(fly);
+    const sc = src.w / to.w;
+    const anim = fly.animate(
+      [
+        { transform: `translate(${src.x - to.x}px, ${src.y - to.y}px) scale(${sc})`, opacity: seat === 0 ? 1 : 0.2 },
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      ],
+      { duration: DUR['dur-discard'] * this.dir.speed, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' },
+    );
+    await anim.finished.catch(() => {});
+    target.style.visibility = '';
+    fly.remove();
+  }
+  private pulseSeat(seat: number, ms: number) {
+    this.glowSeat = seat;
+    this.renderPlaques();
+    setTimeout(() => {
+      if (this.glowSeat === seat) {
+        this.glowSeat = null;
+        this.renderPlaques();
+      }
+    }, ms);
+  }
+  /** 技能 / 流局等事件匾（只写名称） */
+  private async burst(text: string, tone = 'gold', ms = 1100) {
+    const el = document.createElement('div');
+    el.className = `burst ${tone}`;
+    el.innerHTML = `<span>${esc(text)}</span>`;
+    this.region('fx').appendChild(el);
+    await this.dir.sleep(ms);
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 300);
+  }
+  private async dice(d: [number, number], ok: boolean) {
+    const el = document.createElement('div');
+    el.className = 'dice';
+    const face = (n: number) => `<i class="die">${Array.from({ length: n }, () => '<b></b>').join('')}</i>`;
+    el.innerHTML = face(1 + Math.floor(Math.random() * 6)) + face(1 + Math.floor(Math.random() * 6));
+    this.region('fx').appendChild(el);
+    sound.sfx('dice');
+    for (let i = 0; i < 6; i++) {
+      await this.dir.sleep(80);
+      el.innerHTML = face(1 + Math.floor(Math.random() * 6)) + face(1 + Math.floor(Math.random() * 6));
+    }
+    el.innerHTML = face(d[0]) + face(d[1]);
+    el.classList.add(ok ? 'ok' : 'fail');
+    if (!ok) sound.sfx('fail');
+    await this.dir.sleep(DUR.beat * 2);
+    el.remove();
+  }
+
+  // ================= View：事件节奏 =================
   async emit(e: GameEvent) {
     const g = this.g;
-    const T = (ms: number) => sleep(ms * this.speed);
+    const T = (ms: number) => this.dir.sleep(ms);
     switch (e.t) {
       case 'deal':
+        this.wall0 = Math.max(1, g.wallLeft);
         this.render();
-        audio.clack(0.6);
+        sound.sfx('shuffle');
         await T(500);
         break;
       case 'turn':
-        this.render();
+        this.renderPlaques();
+        this.renderCompass();
         break;
       case 'draw':
-        this.freshDraw = e.seat === 0 ? e.id : null;
-        if (e.seat === 0) audio.draw();
+        if (e.seat === 0) {
+          this.drawn = e.id;
+          sound.sfx('draw');
+        }
         this.render();
         if (e.public && e.seat !== 0) {
-          fx.floatTile(this.seatAnchor(e.seat), g.k(e.id), '公开摸牌');
-          await T(500);
+          const a = this.seatAnchor(e.seat);
+          const el = document.createElement('div');
+          el.className = 'peek';
+          el.style.cssText = `left:${a.x + a.w / 2 - 17}px;top:${a.y + a.h + 4}px`;
+          el.innerHTML = tileHTML(g.k(e.id), 34);
+          this.region('fx').appendChild(el);
+          await T(600);
+          el.remove();
         }
-        await T(e.seat === 0 ? 120 : 60);
         break;
       case 'flower':
         this.render();
-        audio.flower();
-        fx.floatTile(this.seatAnchor(e.seat), g.k(e.id), '补花');
+        sound.sfx('flower', { pan: PAN[e.seat] });
+        sound.say(e.seat, 'flower', g.k(e.id));
         await T(380);
         break;
-      case 'discard':
-        this.freshDiscard = e.id;
-        this.freshDraw = null;
-        this.selected = null;
+      case 'discard': {
+        const handEl = e.seat === 0 ? this.root.querySelector(`.myhand .ht[data-id="${e.id}"]`) : null;
+        const from = handEl ? this.rectIn(handEl) : null;
+        this.lastDiscard = { seat: e.seat, id: e.id };
+        if (e.seat === 0) {
+          this.drawn = null;
+          this.selected = null;
+        }
+        sound.say(e.seat, 'discard', g.k(e.id));
         this.render();
-        audio.clack();
-        await T(e.seat === 0 ? 220 : 420);
+        sound.sfx('discard', { pan: PAN[e.seat] });
+        await this.flyDiscard(e.seat, e.id, from);
+        break;
+      }
+      case 'window':
+        // 无论有无人可认领，只要玩家不在可操作名单里，固定等 400ms，不泄露信息
+        if (!e.seats.includes(0) || this.autoOn) await T(DUR['claim-pass']);
         break;
       case 'call': {
-        this.freshDiscard = null;
+        if (e.from !== null && this.lastDiscard && e.meld.claimed === this.lastDiscard.id) this.lastDiscard = null;
+        if (e.seat === 0) this.drawn = null;
         this.render();
-        audio.call(e.label);
-        vibrate(30);
-        fx.stamp(this.seatAnchor(e.seat), e.label + '！', e.label.includes('杠') ? 'gold' : 'jade');
-        fx.shake(4);
-        await T(700);
+        const k = callKind(e.label);
+        vibrate(k === 'gang' ? 40 : 25);
+        sound.sfx(k ?? 'skill', { pan: PAN[e.seat] });
+        sound.say(e.seat, (k ?? 'gang') as VoiceEvent);
+        if (e.from !== null && e.from !== e.seat) sound.react(k === 'chi' ? 'beChi' : 'bePeng', { initiator: e.seat, target: e.from });
+        this.pulseSeat(e.seat, 1200);
+        if (!k) this.burst(e.label, 'jade');
+        await T(k === 'gang' ? DUR['dur-gang'] : k === 'peng' ? DUR['dur-peng'] : DUR['dur-chi']);
         break;
       }
-      case 'dice': {
-        audio.dice();
-        await fx.dice(e.dice, e.ok, `${SEAT_LABEL[e.seat]} 想${e.action}`);
-        if (!e.ok) audio.fail();
-        await T(300);
+      case 'dice':
+        await this.dice(e.dice, e.ok);
         break;
-      }
       case 'seal':
         this.render();
-        audio.announce();
-        fx.stamp(this.seatAnchor(e.seat), '封牌', 'jade');
-        await T(900);
+        sound.sfx('stamp');
+        this.pulseSeat(e.seat, 900);
+        await T(700);
         break;
       case 'announce':
-        audio.announce();
-        await fx.banner(e.text, e.sub, e.tone, e.seat === null ? null : SEAT_LABEL[e.seat]);
+        sound.sfx('skill');
+        if (e.seat !== null) this.pulseSeat(e.seat, 1200);
+        await this.burst(e.text, e.tone ?? 'gold');
         break;
-      case 'flip':
+      case 'cancel': {
+        this.render();
+        sound.sfx('cancel');
+        sound.say(e.seat, 'cancel');
+        sound.react('beCancelled', { initiator: e.seat, target: e.winner });
+        this.pulseSeat(e.seat, 1400);
+        await this.burst(e.skill, 'red', DUR['dur-cancel'] + 400);
+        break;
+      }
+      case 'betray':
+        sound.say(e.seat, 'betray');
+        this.pulseSeat(e.seat, 1200);
+        this.render();
+        await this.burst('背刺', 'red');
+        break;
+      case 'team':
+        this.render();
+        break;
+      case 'ting':
+        sound.say(e.seat, 'ting');
+        this.pulseSeat(e.seat, 1200);
         this.render();
         await T(500);
         break;
+      case 'exit':
+      case 'rascal':
+      case 'flip':
       case 'reveal':
       case 'dye':
         this.render();
-        audio.flower();
-        await T(500);
+        if (e.t !== 'exit' && e.t !== 'rascal') sound.sfx('reveal');
+        await T(450);
         break;
       case 'win':
-        this.render(true);
+        this.render();
         if (this.onWin) await this.onWin(e, g);
+        this.sigs.clear();
         this.render();
         break;
       case 'exhaust':
         this.render();
-        await fx.banner('流局', '牌墙摸完，无人胡牌', 'jade');
+        await this.burst('流局', 'jade', 1400);
         break;
       case 'update':
         this.render();
         break;
     }
-    audio.setIntensity(g.wallLeft < 20 ? 1 : 0);
+    sound.music(g.wallLeft < 16 ? 'tense' : 'table');
   }
 
-  seatAnchor(seat: number): { x: number; y: number } {
-    const el = $(`.seat-card[data-seat="${seat}"]`, this.root);
-    const stage = $('#stage');
-    if (!el) return { x: 400, y: 240 };
-    const r = el.getBoundingClientRect();
-    const s = stage.getBoundingClientRect();
-    const scale = s.height / 480;
-    return { x: (r.left + r.width / 2 - s.left) / scale, y: (r.top + r.height / 2 - s.top) / scale };
-  }
-
-  // ---------- 渲染 ----------
-  render(showdown = false) {
-    const g = this.g;
-    if (!g) return;
-    const info = this.info;
-    const parts: string[] = [];
-    // 顶栏
-    const skill = info.skill;
-    parts.push(`<div class="topbar">
-      <div class="tb-left"><span class="pill">第 <b>${info.handNo + 1}</b>/${info.totalHands} 局</span>
-      ${info.streak > 0 ? `<span class="pill hot">连庄 ×${info.streak}</span>` : ''}</div>
-      <button class="skill-badge ${skill ? '' : 'none'}" data-act="skill">${skill ? `<i>${skill.code}</i>${esc(skill.name)}` : '无技能'}</button>
-      <div class="tb-right"><button class="icon-btn" data-act="auto">${this.autoOn ? '托管中' : '托管'}</button><button class="icon-btn" data-act="menu">☰</button></div>
-    </div>`);
-    // 中央罗盘
-    parts.push(this.compassHTML());
-    // 牌河
-    for (let s = 0; s < 4; s++) parts.push(this.riverHTML(s));
-    // 对手
-    for (let s = 1; s < 4; s++) parts.push(this.opponentHTML(s, showdown));
-    // 座位卡
-    for (let s = 0; s < 4; s++) parts.push(this.seatCardHTML(s));
-    // 我的手牌
-    parts.push(this.myHandHTML());
-    this.layer.innerHTML = parts.join('');
-    this.updateWaitHint();
-  }
-
-  private compassHTML() {
-    const g = this.g;
-    const segs = [0, 1, 2, 3]
-      .map((s) => {
-        const w = WIND[(s - g.dealer + 4) % 4];
-        const on = g.current === s && !g.over ? 'on' : '';
-        const out = g.players[s].out ? 'out' : '';
-        return `<div class="cseg s${s} ${on} ${out} ${s === g.dealer ? 'dealer' : ''}">${w}</div>`;
-      })
-      .join('');
-    const dirArrow = g.dir > 0 ? '⟲' : '⟳';
-    return `<div class="compass">${segs}<div class="cmid"><b>${g.wallLeft}</b><small>余牌 ${dirArrow}</small></div></div>`;
-  }
-
-  private riverHTML(s: number) {
-    const g = this.g;
-    const p = g.players[s];
-    const tiles = p.discards
-      .map((d) => {
-        const fresh = d.id === this.freshDiscard ? 'fresh' : '';
-        if (d.flipped) return tileHTML(null, `rv ${fresh}`);
-        return tileHTML(g.k(d.id), `rv ${fresh} ${g.kindOverride.has(d.id) ? 'dyed' : ''}`);
-      })
-      .join('');
-    const sealed = p.sealed.map((id) => tileHTML(g.k(id), 'rv sealed')).join('');
-    return `<div class="river r${s}">${tiles}${sealed}</div>`;
-  }
-
-  private meldHTML(m: Meld, cls: string) {
-    const g = this.g;
-    const ids = m.tiles;
-    const parts = ids.map((id, i) => {
-      if (m.type === 'agang' && (i === 0 || i === 3)) return tileHTML(null, cls);
-      return tileHTML(g.k(id), `${cls} ${id === m.claimed ? 'claimed' : ''}`);
+  // ================= 输入 =================
+  private bindInput() {
+    let pressT = 0, timer: number | null = null, startY = 0, startId: number | null = null;
+    this.root.addEventListener('pointerdown', (ev) => {
+      const t = ev.target as HTMLElement;
+      const ht = t.closest('.myhand .ht') as HTMLElement | null;
+      if (ht) {
+        startY = ev.clientY;
+        startId = Number(ht.dataset.id);
+        return;
+      }
+      if (t.closest('button,[data-act],.actions,.river,.sheet')) return;
+      pressT = performance.now();
+      timer = window.setTimeout(() => (this.dir.ff = true), 350);
     });
-    return `<div class="meld">${parts.join('')}</div>`;
+    const end = (ev: PointerEvent) => {
+      if (startId !== null) {
+        const id = startId;
+        startId = null;
+        // 上滑直接出牌
+        if (startY - ev.clientY > 30 * (this.root.getBoundingClientRect().height / this.L.H)) this.tryDiscard(id, true);
+        return;
+      }
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+        if (this.dir.ff) this.dir.ff = false;
+        else if (performance.now() - pressT < 350) this.dir.skip();
+      }
+    };
+    this.root.addEventListener('pointerup', end);
+    this.root.addEventListener('pointercancel', () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      this.dir.ff = false;
+      startId = null;
+    });
+    this.root.addEventListener('click', (ev) => {
+      const t = ev.target as HTMLElement;
+      const act = t.closest('[data-act]') as HTMLElement | null;
+      if (act) {
+        sound.sfx('tap');
+        const a = act.dataset.act;
+        if (a === 'menu') this.onMenu?.();
+        else if (a === 'skill') this.onSkillInfo?.();
+        else if (a === 'auto') this.toggleAuto?.();
+        return;
+      }
+      if (t.closest('.river')) {
+        this.onRiverRecord?.();
+        return;
+      }
+      const ht = t.closest('.myhand .ht') as HTMLElement | null;
+      if (ht) this.tapTile(Number(ht.dataset.id));
+    });
   }
 
-  private opponentHTML(s: number, showdown: boolean) {
-    const g = this.g;
-    const p = g.players[s];
-    const reveal = showdown || g.over;
-    const hand = sortIds(p.hand)
-      .map((id) => (reveal || p.revealed.includes(id) ? tileHTML(g.k(id), 'opp face') : tileHTML(null, 'opp')))
-      .join('');
-    const melds = p.melds.map((m) => this.meldHTML(m, 'mini')).join('');
-    return `<div class="opp-area o${s} ${p.out ? 'is-out' : ''}"><div class="opp-hand">${hand}</div><div class="opp-melds">${melds}</div></div>`;
-  }
-
-  private seatCardHTML(s: number) {
-    const g = this.g;
-    const p = g.players[s];
-    const wind = WIND[(s - g.dealer + 4) % 4];
-    const chips: string[] = [];
-    if (s === g.dealer) chips.push('<i class="chip dealer">庄</i>');
-    if (p.countdown) {
-      const name = { huaxian: '花仙', duixian: '对仙', ranshi: '染师' }[p.countdown.type];
-      chips.push(`<i class="chip ${p.countdown.failed ? 'dead' : 'hot'}">${name}${p.countdown.failed ? '·失效' : ` ${p.countdown.left}`}</i>`);
-    }
-    if (g.mem.tree === s) chips.push('<i class="chip gold">大树</i>');
-    if (p.lockTarget !== null) chips.push(`<i class="chip">锁${SEAT_AVATAR[p.lockTarget]}</i>`);
-    if (p.wins) chips.push(`<i class="chip gold">已胡${p.wins}</i>`);
-    if (p.out) chips.push('<i class="chip dead">离场</i>');
-    if (g.mem['sealed' + s]) chips.push('<i class="chip jade">已封</i>');
-    const flowers = p.flowers.map((id) => tileHTML(g.k(id), `fl ${p.flowersVoid ? 'void' : ''}`)).join('');
-    const score = this.info.scores[s] + g.deltas[s];
-    return `<div class="seat-card c${s} ${g.current === s && !g.over ? 'turn' : ''}" data-seat="${s}">
-      <div class="avatar">${SEAT_AVATAR[s]}<span class="wind">${wind}</span></div>
-      <div class="sc-body"><div class="sc-name">${SEAT_LABEL[s]}</div><div class="sc-score ${score < 0 ? 'neg' : ''}">${score}</div></div>
-      <div class="sc-chips">${chips.join('')}</div>
-      <div class="sc-flowers">${flowers}</div>
-    </div>`;
-  }
-
-  private myHandHTML() {
-    const g = this.g;
-    const p = g.players[0];
-    let ids = sortIds(p.hand);
-    const drawn = this.freshDraw !== null && ids.includes(this.freshDraw) && p.hand.length % 3 === 2 ? this.freshDraw : null;
-    if (drawn !== null) ids = [...ids.filter((x) => x !== drawn), drawn];
-    const n = ids.length + p.melds.reduce((a, m) => a + m.tiles.length * 0.74, 0);
-    const avail = this.stageW - 40;
-    const tw = Math.max(34, Math.min(56, Math.floor(avail / (n + 1))));
-    const tiles = ids
-      .map((id) => {
-        const cls = [
-          'hand',
-          id === drawn ? 'drawn' : '',
-          id === this.selected ? 'sel' : '',
-          this.banned.has(id) && this.discardResolve ? 'banned' : '',
-          this.swapMode?.picked.has(id) ? 'picked' : '',
-          p.revealed.includes(id) ? 'shown' : '',
-          g.kindOverride.has(id) ? 'dyed' : '',
-        ].join(' ');
-        return tileHTML(g.k(id), cls, `data-id="${id}"`);
-      })
-      .join('');
-    const melds = p.melds.map((m) => this.meldHTML(m, 'mymeld')).join('');
-    const active = this.discardResolve || this.selfResolve || this.swapMode ? 'active' : '';
-    return `<div class="my-hand ${active}" style="--tw:${tw}px"><div class="mh-tiles">${tiles}</div><div class="mh-melds">${melds}</div></div>`;
-  }
-
-  // 选中一张牌时，提示打掉它后听哪些牌
-  private updateWaitHint() {
-    const el = $('#wait-hint', this.root);
-    if (!el) return;
-    const g = this.g;
-    const p = g.players[0];
-    if (this.selected === null || !p.hand.includes(this.selected) || p.hand.length % 3 !== 2) {
-      el.innerHTML = '';
-      return;
-    }
-    const rest = p.hand.filter((x) => x !== this.selected);
-    const c = g.counts(rest);
-    const vis = g.visibleCounts(0);
-    const waits: string[] = [];
-    for (let k = 0; k < N_PLAY; k++) {
-      c[k]++;
-      if (canWin(c, g.need(0), g.cr, g.sevenPairsOk(0))) waits.push(`${tileHTML(k, 'wt')}<em>${Math.max(0, 4 - vis[k] - (this.g.k(this.selected) === k ? 1 : 0))}</em>`);
-      c[k]--;
-    }
-    el.innerHTML = waits.length ? `<span>听</span>${waits.join('')}` : '';
-  }
-
-  // ---------- 输入 ----------
-  private onClick(ev: Event) {
-    const target = ev.target as HTMLElement;
-    const act = target.closest('[data-act]') as HTMLElement | null;
-    if (act) {
-      const a = act.dataset.act!;
-      audio.tap();
-      if (a === 'menu') this.onMenu?.();
-      else if (a === 'skill') this.onSkillInfo?.();
-      else if (a === 'auto') this.toggleAuto?.();
-      return;
-    }
-    const tile = target.closest('.tile.hand') as HTMLElement | null;
-    if (!tile) return;
-    const id = Number(tile.dataset.id);
+  private tapTile(id: number) {
     if (this.swapMode) {
       const sm = this.swapMode;
       if (sm.picked.has(id)) sm.picked.delete(id);
       else if (sm.picked.size < sm.max) sm.picked.add(id);
-      audio.select();
-      this.render();
-      this.renderSwapBar();
+      sound.sfx('select');
+      this.renderHand();
+      this.showSwapBar();
       return;
     }
     if (!this.discardResolve && !this.selfResolve) return;
-    if (this.banned.has(id) && this.discardResolve) {
-      fx.toast('这张本回合不能打');
-      audio.fail();
-      return;
-    }
-    if (this.selected === id) {
-      this.confirmDiscard(id);
-    } else {
+    if (this.selected === id) this.tryDiscard(id, false);
+    else {
       this.selected = id;
-      audio.select();
-      this.render();
+      sound.sfx('select');
+      this.renderHand();
+      this.renderTing();
     }
   }
-
+  private tryDiscard(id: number, swipe: boolean) {
+    if (!this.discardResolve && !this.selfResolve) return;
+    if (this.discardResolve && this.banned.has(id)) {
+      sound.sfx('fail');
+      const el = this.root.querySelector(`.myhand .ht[data-id="${id}"]`);
+      el?.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 220 });
+      return;
+    }
+    if (swipe) this.selected = id;
+    this.confirmDiscard(id);
+  }
   private confirmDiscard(id: number) {
-    this.selected = null;
     if (this.selfResolve) {
       const r = this.selfResolve;
       this.selfResolve = null;
+      this.selfOpts = null;
       this.pendingDiscard = id;
       this.clearActions();
       r(null);
@@ -361,51 +696,104 @@ export class TableUI implements View {
     if (this.discardResolve) {
       const r = this.discardResolve;
       this.discardResolve = null;
-      this.banned.clear();
+      this.banned = new Set();
       r(id);
     }
   }
 
   clearActions() {
-    const a = $('#actions', this.root);
-    if (a) a.innerHTML = '';
+    if (this.claimTimer !== null) clearTimeout(this.claimTimer);
+    this.claimTimer = null;
+    this.region('actions').innerHTML = '';
+    this.region('scrim').innerHTML = '';
+    sound.humanDeciding = false;
   }
 
-  private setActions(btns: { label: string; cls: string; tiles?: number[]; on: () => void }[]) {
-    const a = $('#actions', this.root);
-    a.innerHTML = '';
-    for (const b of btns) {
-      const el = h(`<button class="act ${b.cls}">${b.tiles ? `<span class="act-tiles">${b.tiles.map((k) => tileHTML(k, 'at')).join('')}</span>` : ''}<span>${b.label}</span></button>`);
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        audio.tap();
+  /** ActionBar：右对齐到安全边，纵向居中于 y 130–230；「过」永远最右 */
+  private setActions(btns: Btn[], scrim: boolean, timeoutMs = 0, onTimeout?: () => void) {
+    const L = this.L;
+    const bar = this.region('actions');
+    bar.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = `actions ${L.pad ? 'pad' : ''}`;
+    wrap.style.cssText = `right:${L.W - L.actions.right}px;top:${L.actions.cy}px`;
+    const order = [...btns.filter((b) => b.kind !== 'pass' && b.kind !== 'hu'), ...btns.filter((b) => b.kind === 'hu'), ...btns.filter((b) => b.kind === 'pass')];
+    for (const b of order) {
+      const el = document.createElement('button');
+      el.className = `act ${b.kind} ${b.ring ? 'ring' : ''}`;
+      el.innerHTML = b.kind === 'hu' ? `<svg class="rim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span>${esc(b.label)}</span>` : `<span>${esc(b.label)}</span>`;
+      if (b.ring && timeoutMs) el.style.setProperty('--ring', timeoutMs + 'ms');
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        sound.sfx(b.kind === 'pass' ? 'pass' : 'tap');
+        if (b.kind !== 'pass') {
+          el.classList.add('pressed');
+          const r = el.getBoundingClientRect();
+          void r;
+        }
+        if (b.sub && b.sub.length > 1) return this.showSubChoices(el, b);
         b.on();
       });
-      a.appendChild(el);
+      wrap.appendChild(el);
     }
+    bar.appendChild(wrap);
+    if (scrim) this.region('scrim').innerHTML = '<div class="scrim"></div>';
+    if (timeoutMs && onTimeout) this.claimTimer = window.setTimeout(onTimeout, timeoutMs);
+  }
+  /** 多种吃法 / 杠法：二级浮层只显示牌 */
+  private showSubChoices(anchor: HTMLElement, b: Btn) {
+    const old = this.region('actions').querySelector('.subpick');
+    old?.remove();
+    const pop = document.createElement('div');
+    pop.className = 'subpick';
+    const w = this.L.pad ? 40 : 30;
+    pop.innerHTML = b.sub!.map((ks, i) => `<button data-i="${i}">${ks.map((k) => tileHTML(k, w, '', '', 'face', 2)).join('')}</button>`).join('');
+    pop.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = (ev.target as HTMLElement).closest('button')?.dataset.i;
+      if (i === undefined) return;
+      sound.sfx('tap');
+      (b as any).pick(Number(i));
+    });
+    const a = this.rectIn(anchor);
+    pop.style.cssText = `right:${this.L.W - a.x - a.w}px;top:${a.y - 8}px`;
+    this.region('actions').appendChild(pop);
   }
 
-  // 人类：自身行动
+  // ================= 人类控制器接口 =================
   selfAction(opts: SelfOpt[]): Promise<SelfOpt | null> {
     return new Promise((resolve) => {
-      this.selfResolve = resolve;
-      this.selfPending = { opts };
       const done = (v: SelfOpt | null) => {
         this.selfResolve = null;
-        this.selfPending = null;
+        this.selfOpts = null;
         this.clearActions();
         resolve(v);
+        this.renderHand();
       };
-      const btns = opts.map((o) => {
-        if (o.type === 'zimo') return { label: '自摸', cls: 'hu', on: () => done(o) };
-        if (o.type === 'angang') return { label: '暗杠', cls: 'gang', tiles: [o.kind], on: () => done(o) };
-        if (o.type === 'bgang') return { label: '加杠', cls: 'gang', tiles: [this.g.k(o.id)], on: () => done(o) };
-        return { label: o.what === 'duixian' ? '亮对·成为对仙' : `亮${['万', '筒', '条'][o.suit!]}·成为染师`, cls: 'skill', on: () => done(o) };
-      });
-      btns.push({ label: '过', cls: 'pass', on: () => done(null) } as any);
-      this.setActions(btns);
-      if (opts.some((o) => o.type === 'zimo')) vibrate([20, 40, 20]);
-      this.render();
+      this.selfResolve = resolve;
+      this.selfOpts = opts;
+      const btns: Btn[] = [];
+      const zimo = opts.find((o) => o.type === 'zimo');
+      if (zimo) btns.push({ kind: 'hu', label: '胡', on: () => done(zimo) });
+      const gangs = opts.filter((o) => o.type === 'angang' || o.type === 'bgang');
+      if (gangs.length) {
+        const b: Btn & { pick?: (i: number) => void } = {
+          kind: 'gang', label: '杠', on: () => done(gangs[0]),
+          sub: gangs.map((o) => { const k = o.type === 'angang' ? o.kind : this.g.k((o as any).id); return [k, k, k, k]; }),
+        };
+        b.pick = (i) => done(gangs[i]);
+        btns.push(b);
+      }
+      for (const o of opts) {
+        if (o.type !== 'declare') continue;
+        const label = o.what === 'duixian' ? '对仙' : o.what === 'ranshi' ? `染${['万', '筒', '条'][o.suit!]}` : o.what === 'ting' ? '听' : '枯木逢春';
+        btns.push({ kind: 'skill', label, on: () => done(o) });
+      }
+      if (!btns.length) return done(null);
+      btns.push({ kind: 'pass', label: '过', on: () => done(null) });
+      if (zimo) vibrate([20, 40, 20]);
+      this.setActions(btns, false);
+      this.renderHand();
     });
   }
 
@@ -419,85 +807,99 @@ export class TableUI implements View {
     return new Promise((resolve) => {
       this.banned = banned;
       this.discardResolve = resolve;
-      this.render();
+      if (this.selected !== null && banned.has(this.selected)) this.selected = null;
+      this.renderHand();
     });
   }
 
+  /** 认领窗口：scrim 28%，胡印外环 5s 倒计时；超时 = 过 */
   respond(tile: number, from: number, opts: ClaimOpt[]): Promise<ClaimOpt | null> {
     return new Promise((resolve) => {
+      sound.humanDeciding = true;
       const done = (v: ClaimOpt | null) => {
+        if (!this.respondPending) return;
         this.respondPending = null;
         this.clearActions();
         resolve(v);
       };
       this.respondPending = { tile, from, opts, resolve: done };
-      const k = this.g.k(tile);
-      const btns = opts.map((o) => {
-        if (o.type === 'hu') return { label: o.seal ? '封牌' : '胡', cls: 'hu', tiles: [k], on: () => done(o) };
-        if (o.type === 'gang') return { label: '杠', cls: 'gang', tiles: [k, k, k, k], on: () => done(o) };
-        if (o.type === 'peng') return { label: o.pattern.type === 'pung' ? '碰' : o.pattern.type === 'tri' ? '三色碰' : '归一碰', cls: 'peng', tiles: o.pattern.kinds, on: () => done(o) };
-        return { label: '吃', cls: 'chi', tiles: o.pattern.kinds, on: () => done(o) };
-      });
-      btns.push({ label: '过', cls: 'pass', on: () => done(null) } as any);
-      this.setActions(btns);
-      if (opts.some((o) => o.type === 'hu')) vibrate([20, 40, 20]);
-      fx.pointAt(this.freshDiscard);
+      const btns: Btn[] = [];
+      const hu = opts.find((o) => o.type === 'hu');
+      if (hu) btns.push({ kind: 'hu', label: hu.type === 'hu' && hu.seal ? '封' : '胡', on: () => done(hu), ring: true });
+      const gang = opts.find((o) => o.type === 'gang');
+      if (gang) btns.push({ kind: 'gang', label: '杠', on: () => done(gang) });
+      const pengs = opts.filter((o) => o.type === 'peng') as Extract<ClaimOpt, { type: 'peng' }>[];
+      for (const p of pengs) btns.push({ kind: 'peng', label: p.pattern.type === 'pung' ? '碰' : p.pattern.type === 'tri' ? '三色' : '归一', on: () => done(p) });
+      const chis = opts.filter((o) => o.type === 'chi') as Extract<ClaimOpt, { type: 'chi' }>[];
+      if (chis.length) {
+        const b: Btn & { pick?: (i: number) => void } = { kind: 'chi', label: '吃', on: () => done(chis[0]), sub: chis.map((c) => c.pattern.kinds) };
+        b.pick = (i) => done(chis[i]);
+        btns.push(b);
+      }
+      if (!hu && btns.length) btns[btns.length - 1].ring = true;
+      btns.push({ kind: 'pass', label: '过', on: () => done(null) });
+      if (hu) vibrate([20, 40, 20]);
+      sound.sfx('claimOpen');
+      this.setActions(btns, true, DUR['claim-human'], () => done(null));
     });
   }
 
   pickSwap(max: number): Promise<number[]> {
     return new Promise((resolve) => {
       this.swapMode = { max, picked: new Set(), resolve };
-      this.render();
-      this.renderSwapBar();
+      this.renderHand();
+      this.showSwapBar();
     });
   }
-  private renderSwapBar() {
+  private showSwapBar() {
     const sm = this.swapMode!;
-    this.setActions([
-      {
-        label: `洗回 ${sm.picked.size} 张`,
-        cls: 'skill',
-        on: () => {
-          const ids = [...sm.picked];
-          this.swapMode = null;
-          this.clearActions();
-          sm.resolve(ids);
-          this.render();
-        },
-      },
-      {
-        label: '不换',
-        cls: 'pass',
-        on: () => {
-          this.swapMode = null;
-          this.clearActions();
-          sm.resolve([]);
-          this.render();
-        },
-      },
-    ]);
-    fx.toast(`局部整容：点选至多 ${sm.max} 张洗回牌墙`);
+    const finish = (ids: number[]) => {
+      this.swapMode = null;
+      this.clearActions();
+      sm.resolve(ids);
+      this.renderHand();
+    };
+    this.setActions(
+      [
+        { kind: 'skill', label: sm.picked.size ? `换 ${sm.picked.size}` : '换', on: () => finish([...sm.picked]) },
+        { kind: 'pass', label: '过', on: () => finish([]) },
+      ],
+      false,
+    );
   }
 
-  // 托管接管时取出所有等待中的输入，交给 AI 处理
+  /** 托管接管时取出所有等待中的输入，交给 AI */
   cancelPending() {
     const r = {
-      self: this.selfResolve && this.selfPending ? { resolve: this.selfResolve, opts: this.selfPending.opts } : null,
+      self: this.selfResolve && this.selfOpts ? { resolve: this.selfResolve, opts: this.selfOpts } : null,
       discard: this.discardResolve ? { resolve: this.discardResolve, banned: this.banned } : null,
       respond: this.respondPending,
       swap: this.swapMode ? { resolve: this.swapMode.resolve, max: this.swapMode.max } : null,
     };
     this.selfResolve = null;
-    this.selfPending = null;
+    this.selfOpts = null;
     this.discardResolve = null;
     this.respondPending = null;
     this.swapMode = null;
     this.selected = null;
     this.banned = new Set();
     this.clearActions();
+    this.renderHand();
     return r;
   }
-}
 
-export { kindName };
+  /** 河牌记录（x3）：四行按座次，最后打出的那张 catchup-glow；点浮层外关闭 */
+  riverRecordHTML(): string {
+    const g = this.g;
+    const order = [2, 1, 0, 3];
+    const w = this.L.pad ? 30 : 22;
+    const rows = order
+      .map((s) => {
+        const p = g.players[s];
+        const tiles = p.discards.map((d) => tileHTML(d.flipped ? null : g.k(d.id), w, d.id === this.lastDiscard?.id ? 'fresh' : '', '', undefined, 2)).join('');
+        return `<div class="rr"><div class="av sm"><span>${esc(this.seatGlyph(s))}</span></div><b>${WIND[(s - g.dealer + 4) % 4]}</b><div class="rt">${tiles}</div></div>`;
+      })
+      .join('');
+    return `<div class="sheet riverrec"><header><h3>河牌</h3><span>余牌 <b>${g.wallLeft}</b></span></header>${rows}</div>`;
+  }
+}

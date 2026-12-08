@@ -1,0 +1,63 @@
+/* 字体：APK 内随包分发子集化字体（OFL），不走网络 */
+@font-face { font-family: 'ZCOOL XiaoWei'; src: url('../assets/fonts/zcool-xiaowei.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Noto Serif SC'; font-weight: 700 900; src: url('../assets/fonts/noto-serif-sc-700.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Bodoni Moda'; font-weight: 600 800; src: url('../assets/fonts/bodoni-moda-700.woff2') format('woff2'); font-display: block; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--surface-0); color: var(--ink); font-family: var(--font-sans); }
+button { font: inherit; color: inherit; cursor: pointer; }
+#bg { position: fixed; inset: 0; background: radial-gradient(120% 100% at 50% 30%, #3a0d0b, #120403); }
+#stage { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; overflow: hidden; background: #120403; }
+#overlay { position: absolute; inset: 0; z-index: var(--z-modal); pointer-events: none; }
+#overlay > * { pointer-events: auto; }
+
+.screen { position: absolute; inset: 0; opacity: 0; transition: opacity .22s var(--ease-silk); }
+.screen.in { opacity: 1; }
+.screen.leaving { opacity: 0; pointer-events: none; }
+.screen.modal { display: flex; align-items: center; justify-content: center; background: var(--scrim); }
+.screen.modal.dim { background: rgba(4,3,2,.82); }
+.screen.modal > .card { transform: translateY(10px) scale(.98); transition: transform .3s var(--ease-spring); }
+.screen.modal.in > .card { transform: none; }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 26px; border: 0; border-radius: 12px;
+  font: 700 16px/1 var(--font-sans); letter-spacing: .3em; text-indent: .3em; white-space: nowrap; transition: transform var(--dur-tap) var(--ease-spring), filter .15s;
+}
+.btn:active { transform: translateY(2px); filter: brightness(1.1); }
+.btn.primary {
+  color: var(--on-fill); background: linear-gradient(#4a70d4, var(--cobalt) 55%, #2c4aa0);
+  box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.75), inset 0 2px 0 rgba(255,255,255,.25), 0 4px 12px rgba(0,0,0,.45);
+}
+.btn.ghost { color: var(--gilt-ink); background: linear-gradient(rgba(40,10,8,.85), rgba(20,5,4,.85)); box-shadow: inset 0 0 0 1.5px rgba(201,162,79,.7), 0 3px 10px rgba(0,0,0,.35); }
+.btn.gold { color: var(--ink-on-gilt); background: linear-gradient(var(--gilt-light), var(--gilt) 60%, #9a7632); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 6px 16px rgba(0,0,0,.45); }
+.btn.big { height: 52px; font-size: 18px; }
+.row { display: flex; gap: 12px; align-items: center; }
+.row.end { justify-content: flex-end; }
+
+/* 卡片（夜鹃 surface-1 + 描金角括） */
+.card {
+  position: relative; padding: 24px 28px; border-radius: 14px; background: linear-gradient(#1f1916, #15110f);
+  box-shadow: inset 0 0 0 1.5px rgba(122,90,28,.9), var(--shadow-card); color: var(--ink);
+}
+.cn { position: absolute; width: 18px; height: 18px; border: 2.5px solid var(--gilt); pointer-events: none; }
+.cn.tl { left: 9px; top: 9px; border-right: 0; border-bottom: 0; }
+.cn.br { right: 9px; bottom: 9px; border-left: 0; border-top: 0; }
+
+/* 朱漆回纹页（标题 / 抽签 / 大结算） */
+.frame {
+  position: absolute; inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23f0d48a' stroke-width='.7' opacity='.12'%3E%3Cpath d='M24 8c5 5 5 11 0 16c-5-5-5-11 0-16zM24 40c5-5 5-11 0-16c-5 5-5 11 0 16zM8 24c5-5 11-5 16 0c-5 5-11 5-16 0zM40 24c-5-5-11-5-16 0c5 5 11 5 16 0z'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(80% 90% at 35% 45%, #7a1f1b, #4a0f0d 55%, #2a0806);
+}
+.frame::before {
+  content: ''; position: absolute; left: calc(var(--S) + 2px); right: calc(var(--S) + 2px); top: 10px; bottom: 10px; border-radius: 8px; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--gilt), inset 0 0 0 6px transparent, inset 0 0 0 7px rgba(201,162,79,.55);
+}
+.av.sm {
+  width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background: radial-gradient(circle at 40% 35%, #7d1c16, #3b0a08); box-shadow: inset 0 0 0 1.5px var(--gilt); color: var(--gilt-light); font: 400 16px/1 var(--font-display);
+}
+.neg { color: var(--cinnabar-ink); }
+.tiles-row { display: flex; gap: 1px; justify-content: center; flex-wrap: wrap; }

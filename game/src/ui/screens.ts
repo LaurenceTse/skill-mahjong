@@ -1,17 +1,27 @@
-import { audio, vibrate } from '../audio/audio';
+// 全屏画面与弹层（视觉稿 s3–s11、w1、w2）。只写名称与数字，不用文字教操作。
 import type { Engine } from '../core/engine';
 import { RULE_TABLE } from '../core/scoring';
 import { SKILLS, SkillDef } from '../core/skills';
 import { sortIds } from '../core/tiles';
 import type { HandResult, WinRecord } from '../core/types';
-import { $, SEAT_AVATAR, SEAT_LABEL, Skipper, esc, fmt, h, sleep } from './dom';
-import { fx } from './fx';
+import { DUR } from '../design/tokens';
+import { esc, fmt, h, sleep } from './dom';
+import { sound } from './sound';
 import { tileHTML } from './tiles';
 
-const overlay = () => $('#overlay');
-const SPECIAL_HANDS = ['清一色', '字一色', '碰碰胡', '混一色', '七对子', '大吊车', '杠上开花', '海底捞月', '抢杠胡', '天胡', '地胡'];
-const BIG_VALUE = 240;
-const HUGE_VALUE = 960;
+const overlay = () => document.getElementById('overlay')!;
+/** 托管 / 自动演示时，结算按钮自动继续 */
+let autoFn: () => boolean = () => false;
+export function setAutoAdvance(fn: () => boolean) {
+  autoFn = fn;
+}
+/** 角色名查询（由 main 注入：座位 → 名称 / 头像字） */
+let nameOf: (s: number) => string = (s) => ['你', '下家', '对家', '上家'][s];
+let glyphOf: (s: number) => string = (s) => ['我', '下', '对', '上'][s];
+export function setSeatNames(n: (s: number) => string, gl: (s: number) => string) {
+  nameOf = n;
+  glyphOf = gl;
+}
 
 function open(html: string, cls = ''): HTMLElement {
   const el = h(`<div class="screen ${cls}">${html}</div>`);
@@ -22,446 +32,423 @@ function open(html: string, cls = ''): HTMLElement {
 async function close(el: HTMLElement) {
   el.classList.remove('in');
   el.classList.add('leaving');
-  await sleep(220);
+  await sleep(200);
   el.remove();
 }
-function waitClick(el: HTMLElement, sel: string): Promise<string> {
+function waitClick(el: HTMLElement, sel: string, autoAfter = 0, autoValue?: string): Promise<string> {
   return new Promise((resolve) => {
+    let done = false;
+    const fin = (v: string) => {
+      if (done) return;
+      done = true;
+      resolve(v);
+    };
     el.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest(sel) as HTMLElement | null;
-      if (b) {
-        audio.tap();
-        resolve(b.dataset.v || '');
+      if (b && !b.hasAttribute('disabled')) {
+        sound.sfx('tap');
+        fin(b.dataset.v ?? '');
       }
     });
+    if (autoAfter && autoValue !== undefined) {
+      const tick = () => {
+        if (done) return;
+        if (autoFn()) fin(autoValue);
+        else setTimeout(tick, 400);
+      };
+      setTimeout(tick, autoAfter);
+    }
   });
 }
+const avatar = (s: number, cls = '') => `<span class="av sm ${cls}"><span>${esc(glyphOf(s))}</span></span>`;
+const corners = '<i class="cn tl"></i><i class="cn br"></i>';
 
-// ---------- 标题 ----------
-export async function titleScreen(canContinue: string | null): Promise<string> {
+// ================= 标题（s9） =================
+export async function titleScreen(canContinue: string | null, nailPreview: () => string, mountHands?: (el: HTMLElement) => void): Promise<string> {
   const el = open(
-    `<div class="title-wrap">
-      <div class="logo"><span class="logo-sub">SKILL · MAHJONG</span><h1>技能麻将</h1><p>上海敲麻 × 每局一个离谱技能</p></div>
-      <div class="title-tiles">${[0, 13, 22, 27, 31, 32, 34].map((k, i) => tileHTML(k, 'deco', `style="--i:${i}"`)).join('')}</div>
-      <div class="menu-col">
-        ${canContinue ? `<button class="btn primary" data-v="continue">继续 · ${esc(canContinue)}</button>` : ''}
-        <button class="btn ${canContinue ? '' : 'primary'}" data-v="new">开始新一轮（8 局）</button>
-        <div class="row"><button class="btn small" data-v="rules">规则与计分</button><button class="btn small" data-v="codex">技能图鉴</button><button class="btn small" data-v="settings">设置</button></div>
-      </div>
+    `<div class="frame title-frame">
+      <section class="t-left">
+        <div class="eyebrow">一局一技 · 指尖生花</div>
+        <h1 class="t-hero-title">技能麻将</h1>
+        <div class="t-sub">上海敲麻 × 每局一条离谱技能</div>
+        ${canContinue ? `<button class="btn primary big" data-v="continue">继续 · ${esc(canContinue)}</button>` : ''}
+        <button class="btn ghost big" data-v="new">开始新一轮（8 局）</button>
+        <div class="t-row"><button class="btn ghost" data-v="rules">规则</button><button class="btn ghost" data-v="codex">技能图鉴</button><button class="btn ghost" data-v="settings">设置</button></div>
+      </section>
+      <section class="t-right">
+        <div class="moon"><div class="moon-felt"><div class="moon-tiles">${'<i></i>'.repeat(5)}</div><div class="moon-hands"></div></div></div>
+        <div class="t-band"></div>
+        <button class="nail-pill" data-v="nails"><span>美甲库</span><span class="np-thumbs">${nailPreview()}</span></button>
+      </section>
     </div>`,
     'title',
   );
+  mountHands?.(el.querySelector('.moon-hands') as HTMLElement);
   const v = await waitClick(el, '[data-v]');
   await close(el);
   return v;
 }
 
-// ---------- 技能抽取 ----------
+// ================= 抽技能（s3a / s3b） =================
 export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number, total: number): Promise<void> {
+  const names = pool.map((s) => s.name);
   const el = open(
-    `<div class="lot-wrap">
-      <div class="lot-head">第 ${handNo + 1} / ${total} 局 · 本局技能</div>
-      <div class="lot-card rolling"><div class="lot-code"></div><div class="lot-name"></div><div class="lot-group"></div><div class="lot-rule"></div></div>
-      <button class="btn primary lot-go" data-v="go" disabled>开局</button>
-      <div class="lot-tip">点击任意处加速</div>
+    `<div class="frame lottery">
+      <div class="round-label">第 ${handNo + 1} / ${total} 局</div>
+      <div class="moon big"><div class="moon-felt">
+        <div class="reel"><div class="strip"></div><div class="win-band"><i class="tri l"></i><i class="tri r"></i></div></div>
+        <div class="reveal-card">${corners}<h2>${esc(chosen.name)}</h2><p>${ruleHTML(chosen.rule)}</p></div>
+      </div></div>
+      <button class="btn gold side" data-v="stop">停止</button>
+      <button class="btn primary side go" data-v="go">开局</button>
     </div>`,
-    'lottery',
+    'lottery-screen',
   );
-  const card = $('.lot-card', el);
-  const code = $('.lot-code', el);
-  const name = $('.lot-name', el);
-  const group = $('.lot-group', el);
-  let fast = false;
-  el.addEventListener('click', () => (fast = true));
-  const steps = 26;
-  for (let i = 0; i < steps; i++) {
-    const s = i === steps - 1 ? chosen : pool[Math.floor(Math.random() * pool.length)];
-    code.textContent = s.code;
-    name.textContent = s.name;
-    group.textContent = s.group;
-    audio.rollTick(i);
-    card.classList.remove('tick');
-    void card.offsetWidth;
-    card.classList.add('tick');
-    await sleep(fast ? 12 : 40 + Math.pow(i / steps, 3) * 260);
-  }
-  card.classList.remove('rolling');
-  card.classList.add('landed');
-  $('.lot-rule', el).innerHTML = `<p>${esc(chosen.rule).replace(/\n+/g, '<br>')}</p>${chosen.details ? `<small>${esc(chosen.details).replace(/\n+/g, '<br>')}</small>` : ''}`;
-  audio.reveal();
-  vibrate(40);
-  fx.burst(el.offsetWidth / 2, 200, 30);
-  fx.shake(5);
-  const go = $('.lot-go', el) as HTMLButtonElement;
-  go.disabled = false;
-  await waitClick(el, '[data-v=go]');
+  const strip = el.querySelector('.strip') as HTMLElement;
+  const ROW = 62;
+  const fill = (center: string) => {
+    const list: string[] = [];
+    for (let i = -3; i <= 3; i++) list.push(i === 0 ? center : names[Math.floor(Math.random() * names.length)]);
+    strip.innerHTML = list.map((n, i) => `<div class="cell d${Math.abs(i - 3)}">${esc(n)}</div>`).join('');
+    strip.style.transform = `translateY(${-ROW * 3 + 0}px)`;
+  };
+  let spinning = true;
+  let speed = 50;
+  const spin = async () => {
+    while (spinning || speed < 260) {
+      fill(names[Math.floor(Math.random() * names.length)]);
+      sound.sfx('lottery');
+      strip.animate([{ transform: `translateY(${-ROW * 3 + ROW}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: speed, easing: 'linear' });
+      await sleep(speed);
+      if (!spinning) speed *= 1.35;
+    }
+    fill(chosen.name);
+    strip.animate([{ transform: `translateY(${-ROW * 3 + ROW * 0.6}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+  };
+  const spun = spin();
+  const stopAt = waitClick(el, '[data-v=stop]', 1600, 'stop');
+  const autoStop = sleep(4200);
+  await Promise.race([stopAt, autoStop]);
+  spinning = false;
+  await spun;
+  sound.sfx('skill');
+  await sleep(500);
+  el.classList.add('revealed');
+  await waitClick(el, '[data-v=go]', 1400, 'go');
+  await close(el);
+}
+/** 规则里的 ×N 用数字字体 */
+function ruleHTML(s: string) {
+  return esc(s)
+    .replace(/×\s?(\d+)/g, '<span class="x">×<b>$1</b></span>')
+    .replace(/\n+/g, '<br>');
+}
+
+// ================= 技能卡（s4） =================
+export async function skillInfo(skill: SkillDef | null) {
+  const el = open(
+    `<div class="card skill-card">${corners}
+      <span class="chip-label">本局技能</span>
+      <h2>${skill ? esc(skill.name) : '素局'}</h2>
+      ${skill ? `<p class="rule">${ruleHTML(skill.rule)}</p>` : ''}
+      ${skill?.details ? `<hr><h5>细则</h5><p class="details">${ruleHTML(skill.details)}</p>` : ''}
+      <div class="row end"><button class="btn primary" data-v="x">知道了</button></div>
+    </div>`,
+    'modal',
+  );
+  await waitClick(el, '[data-v]');
   await close(el);
 }
 
-// ---------- 胡牌结算演出（核心爽感） ----------
-export async function winSequence(g: Engine, rec: WinRecord): Promise<void> {
+// ================= 胡牌演出（s6 他人 / w1 自己） =================
+function laidRow(g: Engine, rec: WinRecord, w: number) {
+  const p = g.players[rec.ctx.seat];
+  const win = rec.ctx.tile;
+  const hand = sortIds(p.hand.filter((id) => id !== win));
+  const melds = p.melds.map((m) => `<span class="lg">${m.tiles.map((id, i) => tileHTML((m.type === 'agang' && (i === 0 || i === 3)) || m.faceDown?.includes(id) ? null : g.k(id), Math.round(w * 0.86), '', '', m.type === 'agang' && (i === 0 || i === 3) ? 'laidBack' : 'laid')).join('')}</span>`).join('');
+  const flowers = p.flowers.map((id) => tileHTML(g.k(id), Math.round(w * 0.72), '', '', 'laid')).join('');
+  return `<div class="laid-row">
+    <span class="lg">${hand.map((id) => tileHTML(g.k(id), w, '', '', 'laid')).join('')}</span>
+    ${melds}
+    <span class="lg win">${p.hand.includes(win) || true ? tileHTML(g.k(win), w, 'win-tile', '', 'laid') : ''}</span>
+    ${flowers ? `<span class="lg fl">${flowers}</span>` : ''}
+  </div>`;
+}
+const huSeal = (cls = '') => `<div class="hu-seal ${cls}"><span>胡</span></div>`;
+const inkDots = () => Array.from({ length: 5 }, (_, i) => `<i class="ink d${i}"></i>`).join('');
+
+export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: HTMLElement) => void): Promise<void> {
   const seat = rec.ctx.seat;
-  const p = g.players[seat];
   const bd = rec.breakdown;
-  const skip = new Skipper();
-  const handTiles = rec.special
-    ? ''
-    : sortIds(p.hand)
-        .map((id) => tileHTML(g.k(id), `wh ${id === rec.ctx.tile ? 'win-tile' : ''}`))
-        .join('') +
-      '<span class="gap"></span>' +
-      p.melds.map((m) => `<span class="wmeld">${m.tiles.map((id) => tileHTML(g.k(id), 'wh small')).join('')}</span>`).join('');
-  const flowers = p.flowers.map((id) => tileHTML(g.k(id), 'wf')).join('');
-  const who = seat === 0 ? '你' : SEAT_LABEL[seat];
-  const how = rec.special ? rec.special : rec.ctx.selfDraw ? '自摸' : `胡 · ${SEAT_LABEL[rec.ctx.from!]}点炮`;
-  const el = open(
-    `<div class="win-wrap ${seat === 0 ? 'mine' : 'theirs'}">
-      <div class="win-title"><small>${esc(who)}</small><b>${esc(how)}</b></div>
-      <div class="win-hand">${handTiles}</div>
-      <div class="win-flowers">${flowers}</div>
-      <div class="score-row">
-        <div class="steps"></div>
-        <div class="calc">
-          <div class="box hua"><small>花</small><b>0</b></div>
-          <div class="times">×</div>
-          <div class="box mult"><small>倍</small><b>1</b><div class="flames"></div></div>
-        </div>
-      </div>
-      <div class="total"><small>牌值</small><b>0</b><em class="hand-title"></em></div>
-      <div class="pays"></div>
-      <button class="btn primary win-next" data-v="next" style="visibility:hidden">继续</button>
-    </div>`,
-    'win',
-  );
-  el.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('[data-v]')) skip.skipping = true;
-  });
-  // 特殊牌型 / 技能加倍：先盖一个大章
-  const specials = bd.steps.filter((s) => s.kind === 'mult' && (SPECIAL_HANDS.includes(s.label) || s.skill)).map((s) => s.label);
-  audio.hu(specials.length > 0 || bd.value >= BIG_VALUE);
-  vibrate([30, 60, 60]);
-  fx.flash();
-  fx.shake(8, 420);
-  await skip.wait(700);
-  if (specials.length) {
-    const cx = el.offsetWidth / 2;
-    for (let i = 0; i < Math.min(specials.length, 3); i++) {
-      fx.stamp({ x: cx + (i - (Math.min(specials.length, 3) - 1) / 2) * 170, y: 200 }, specials[i] + '！', i === 0 ? 'red' : 'gold');
-      audio.mult(i + 2);
-      fx.shake(6 + i * 3, 300);
-      vibrate(30);
-      await skip.wait(420);
-    }
-    await skip.wait(500);
+  const mine = seat === 0;
+  const how = rec.special ? rec.special : rec.ctx.selfDraw ? '自摸' : '胡';
+  const huaSteps = bd.steps.filter((s) => s.kind === 'hua');
+  const multSteps = bd.steps.filter((s) => s.kind === 'mult');
+  const payers = new Map<number, number>();
+  for (const p of rec.payments) payers.set(p.from, (payers.get(p.from) ?? 0) + p.amount);
+  const gain = rec.payments.filter((p) => p.to === seat).reduce((a, p) => a + p.amount, 0);
+  const stepRows = huaSteps.map((s) => `<li><span>${esc(s.label)}</span><b>${s.value}</b></li>`).join('');
+  const multNote = multSteps.map((s) => esc(s.label) + (s.value !== 2 ? ` ×${s.value}` : '')).join(' · ');
+  const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
+  const payList = [...payers.entries()].map(([s, v]) => `<li><span>${esc(nameOf(s))}</span><b class="neg">${fmt(-v)}</b></li>`).join('');
+  const sameAll = new Set(payers.values()).size === 1 && payers.size === 3;
+  const W = mine ? 30 : 38;
+  if (!mine && rec.ctx.from === 0) {
+    // 我点炮：牌桌褪色下沉
+    document.getElementById('table')?.classList.add('lose-veil');
+    sound.sfx('lose');
+    sound.music('lose');
+    await sleep(DUR['dur-lose']);
+    document.getElementById('table')?.classList.remove('lose-veil');
   }
-
-  const stepsEl = $('.steps', el);
-  const huaB = $('.box.hua b', el);
-  const multB = $('.box.mult b', el);
-  const huaBox = $('.box.hua', el);
-  const multBox = $('.box.mult', el);
-  let hua = 0;
-  let mult = 1;
-  let ti = 0;
-  let mi = 0;
-  for (const s of bd.steps) {
-    const row = h(`<div class="step ${s.kind} ${s.skill ? 'skill' : ''}"><span>${esc(s.label)}</span><b>${s.kind === 'hua' ? '+' + s.value : '×' + s.value}</b></div>`);
-    stepsEl.appendChild(row);
-    stepsEl.scrollTop = stepsEl.scrollHeight;
-    if (s.kind === 'hua') {
-      const from = hua;
-      hua += s.value;
-      const n = Math.min(s.value, 8);
-      for (let i = 1; i <= n; i++) {
-        huaB.textContent = String(Math.round(from + ((hua - from) * i) / n));
-        audio.tick(ti++);
-        await skip.wait(55);
-      }
-      bump(huaBox);
-      await skip.wait(220);
-    } else {
-      mult *= s.value;
-      multB.textContent = String(mult);
-      mi++;
-      audio.mult(mi);
-      bump(multBox, 1.25 + Math.min(mi, 6) * 0.06);
-      multBox.style.setProperty('--heat', String(Math.min(1, mi / 5)));
-      el.style.setProperty('--heat', String(Math.min(1, Math.log2(mult) / 6)));
-      const r = multBox.getBoundingClientRect();
-      const st = $('#stage').getBoundingClientRect();
-      const sc = st.height / 480;
-      fx.burst((r.left + r.width / 2 - st.left) / sc, (r.top + r.height / 2 - st.top) / sc, 10 + mi * 6, '#ff7a4d', 0.6 + mi * 0.15);
-      fx.shake(3 + mi * 2.5, 260);
-      if (mi >= 3) vibrate(25);
-      await skip.wait(420 + mi * 40);
-    }
-  }
-  // 最终相乘
-  await skip.wait(250);
-  const totalB = $('.total b', el);
-  const target = bd.value;
-  // 档位按模拟分布校准：中位数约 80，前 10% 约 ≥ 240
-  const big = target >= BIG_VALUE || mult >= 8;
-  const huge = target >= HUGE_VALUE || mult >= 32;
-  const dur = Math.min(1200, 300 + target * 6);
-  const t0 = performance.now();
-  await new Promise<void>((resolve) => {
-    const tick = () => {
-      const k = Math.min(1, (performance.now() - t0) / (skip.skipping ? 1 : dur));
-      totalB.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) requestAnimationFrame(tick);
-      else resolve();
-    };
-    tick();
-  });
-  $('.total', el).classList.add('slam');
-  $('.hand-title', el).textContent = bd.title;
-  audio.slam(big);
-  fx.shake(big ? 14 : 8, 500);
-  fx.flash(big ? 'rgba(255,120,60,.45)' : 'rgba(255,220,140,.35)');
-  const tb = $('.total', el).getBoundingClientRect();
-  const st = $('#stage').getBoundingClientRect();
-  const sc = st.height / 480;
-  fx.burst((tb.left + tb.width / 2 - st.left) / sc, (tb.top + tb.height / 2 - st.top) / sc, big ? 70 : 34, '#f3d27a', big ? 2 : 1.2);
-  if (big) {
-    fx.confetti(60);
-    vibrate([60, 40, 120]);
-    await skip.wait(250);
-    fx.stamp({ x: el.offsetWidth / 2, y: 170 }, huge ? '天崩地裂！' : '大牌！', 'red');
-    if (huge) {
-      await skip.wait(300);
-      fx.confetti(120);
-      audio.fanfare();
-      fx.shake(18, 600);
-    }
-  }
-  await skip.wait(600);
-  // 付款
-  const pays = $('.pays', el);
-  let ci = 0;
-  for (const pm of rec.payments) {
-    const row = h(
-      `<div class="pay"><span class="pa">${SEAT_AVATAR[pm.from]}</span><span class="arrow">→</span><span class="pa">${SEAT_AVATAR[pm.to]}</span><b>${pm.amount}</b><small>${esc(pm.notes.join(' · '))}</small></div>`,
-    );
-    pays.appendChild(row);
-    audio.coin(ci++);
-    await skip.wait(260);
-  }
-  if (seat !== 0 && rec.payments.some((p) => p.from === 0)) audio.lose();
-  const next = $('.win-next', el);
-  next.style.visibility = 'visible';
-  await waitClick(el, '[data-v=next]');
+  sound.music(mine ? 'win' : 'settle');
+  const el = mine
+    ? open(
+        `<div class="win-felt mine">
+          ${huSeal('tl')}${inkDots()}
+          <div class="win-who"><small>你 · ${esc(how)}</small><h2>${esc(bd.title || '胡')}</h2></div>
+          ${laidRow(g, rec, W)}
+          <div class="win-hands"></div>
+          <aside class="card mult-card">${corners}
+            <div class="mc-top"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="mc-note">${multNote}</div></div>
+            <ul class="steps">${stepRows}</ul>
+            <div class="mc-total"><span>${bd.hua} 花 × ${bd.mult}</span><b>+${(bd.value).toLocaleString('en-US')}</b></div>
+            <div class="mc-pay">${sameAll ? `三家各付 <b class="neg">${fmt(-[...payers.values()][0])}</b>` : `<ul>${payList}</ul>`}</div>
+          </aside>
+          <button class="btn primary br" data-v="next">继续</button>
+        </div>`,
+        'win-screen',
+      )
+    : open(
+        `<div class="win-felt theirs">
+          ${huSeal('top')}${inkDots()}
+          <div class="win-label">${esc(nameOf(seat))} · ${esc(how)}${rec.ctx.from !== null && !rec.ctx.selfDraw ? ` <span class="from">${esc(nameOf(rec.ctx.from))}</span>` : ''}</div>
+          ${laidRow(g, rec, W)}
+          <div class="pay-col"><h5>${rec.ctx.selfDraw ? '每家支付' : '支付'}</h5><ul>${payList}</ul></div>
+          <div class="fan"><div class="fan-in"><ul class="steps">${stepRows}</ul><div class="fan-total"><span>${bd.hua} 花 × ${bd.mult}</span><b>+${gain.toLocaleString('en-US')}</b></div></div></div>
+          <div class="mult-col"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="stack">${chips}</div><p>${multNote}</p></div>
+          <button class="btn primary bl" data-v="next">继续</button>
+        </div>`,
+        'win-screen',
+      );
+  if (mine) mountHands?.(el.querySelector('.win-hands') as HTMLElement);
+  sound.sfx(rec.ctx.selfDraw ? 'zimo' : 'hu');
+  sound.say(seat, rec.ctx.selfDraw ? 'zimo' : 'hu');
+  if (!mine && rec.ctx.from !== null && !rec.ctx.selfDraw) sound.react('dealIn', { initiator: seat, target: rec.ctx.from });
+  if (mine && rec.ctx.from !== null && !rec.ctx.selfDraw) sound.react('dealIn', { initiator: 0, target: rec.ctx.from });
+  // 倍率逐层叠上
+  el.querySelectorAll('.chip-disc').forEach((c, i) => setTimeout(() => { c.classList.add('on'); sound.sfx('mult'); }, 900 + i * DUR['dur-mult-chip']));
+  setTimeout(() => sound.sfx('coin'), 1200);
+  await waitClick(el, '[data-v=next]', 2600, 'next');
   await close(el);
 }
 
-function bump(el: HTMLElement, s = 1.2) {
-  el.style.setProperty('--bump', String(s));
-  el.classList.remove('bump');
-  void el.offsetWidth;
-  el.classList.add('bump');
-}
-
-// ---------- 本局小结 ----------
-export async function handSummary(res: HandResult, scores: number[], handNo: number, total: number, dealerNext: number, streak: number): Promise<void> {
+// ================= 每局小结（s10） =================
+export async function handSummary(res: HandResult, scores: number[], handNo: number, total: number, dealerNext: number, streak: number, skillName: string | null): Promise<void> {
+  const winners = [...new Set(res.wins.map((w) => w.ctx.seat))];
+  const title = res.drawGame
+    ? '流局'
+    : winners.length > 1
+      ? winners.map((s) => nameOf(s)).join(' · ') + ' 胡'
+      : `${nameOf(winners[0])} ${res.wins[0].ctx.selfDraw ? '自摸' : '胡'}`;
   const rows = [0, 1, 2, 3]
     .map((s) => {
       const d = res.deltas[s];
-      return `<div class="sum-row ${s === 0 ? 'me' : ''}"><span class="pa">${SEAT_AVATAR[s]}</span><span class="nm">${SEAT_LABEL[s]}</span><b class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${fmt(d)}</b><em>${scores[s]}</em></div>`;
+      return `<div class="sr ${winners.includes(s) ? 'hi' : ''}">${avatar(s)}<span class="nm">${esc(nameOf(s))}</span><b class="${d < 0 ? 'neg' : d > 0 ? 'pos' : ''}">${d ? fmt(d) : '0'}</b><em>${fmt(scores[s])}</em></div>`;
     })
     .join('');
-  const title = res.drawGame ? '流局' : res.wins.length > 1 ? `本局共胡 ${res.wins.length} 次` : `${SEAT_LABEL[res.wins[0].ctx.seat]} 胡了`;
   const last = handNo + 1 >= total;
   const el = open(
-    `<div class="sum-wrap"><div class="sum-title">第 ${handNo + 1} 局 · ${esc(title)}</div>
-    <div class="sum-head"><span></span><span></span><span>本局</span><span>累计</span></div>${rows}
-    <div class="sum-foot">${last ? '八局已满，进入大结算' : `下一局庄家：${SEAT_LABEL[dealerNext]}${streak > 0 ? `（连庄 ×${streak}）` : ''}`}</div>
-    <button class="btn primary" data-v="next">${last ? '大结算' : '下一局'}</button></div>`,
-    'summary',
+    `<div class="card summary">${corners}
+      <div class="eyebrow">第 ${handNo + 1} / ${total} 局${skillName ? ` · ${esc(skillName)}` : ''}</div>
+      <h2>${esc(title)}</h2>
+      <div class="sh"><span></span><span>本局</span><span>累计</span></div>${rows}
+      <div class="sf"><span>${last ? '' : `下一局庄家：${esc(nameOf(dealerNext))}${streak > 0 ? `（连庄 ×${streak}）` : ''}`}</span><button class="btn primary" data-v="next">${last ? '大结算' : '下一局'}</button></div>
+    </div>`,
+    'modal dim',
   );
-  if (res.deltas[0] > 0) audio.coin(3);
-  await waitClick(el, '[data-v=next]');
+  if (res.deltas[0] > 0) sound.sfx('coin');
+  await waitClick(el, '[data-v=next]', 2200, 'next');
   await close(el);
 }
 
-// ---------- 八局大结算 ----------
+// ================= 八局大结算（s11 / w2） =================
 export interface MatchStats {
   wins: number[];
   zimo: number[];
   dealIn: number[];
-  best: { seat: number; value: number; title: string; skill: string } | null;
+  best: { seat: number; value: number; title: string; skill: string; hand?: number[]; handNo?: number } | null;
+  myBest?: { value: number; title: string; kinds: number[]; handNo: number } | null;
   skills: string[];
 }
-
-export async function finalSettlement(scores: number[], stats: MatchStats): Promise<string> {
+export async function finalSettlement(scores: number[], stats: MatchStats, mountHands?: (el: HTMLElement) => void): Promise<string> {
   const order = [0, 1, 2, 3].sort((a, b) => scores[b] - scores[a]);
-  const myRank = order.indexOf(0);
+  const champ = order[0] === 0;
   const titles = (s: number) => {
     const t: string[] = [];
     if (order[0] === s) t.push('雀神');
-    if (stats.dealIn[s] === Math.max(...stats.dealIn) && stats.dealIn[s] > 0) t.push('散财童子');
-    if (stats.zimo[s] === Math.max(...stats.zimo) && stats.zimo[s] > 0) t.push('自摸狂魔');
-    if (stats.best && stats.best.seat === s) t.push('一手封神');
-    if (order[3] === s) t.push('明天再来');
-    return t;
+    if (stats.zimo[s] > 0 && stats.zimo[s] === Math.max(...stats.zimo)) t.push('自摸狂魔');
+    if (stats.best?.seat === s && order[0] !== s) t.push('一手封神');
+    if (stats.dealIn[s] > 0 && stats.dealIn[s] === Math.max(...stats.dealIn) && !t.length) t.push('散财童子');
+    if (order[3] === s && !t.length) t.push('明天再来');
+    return t.slice(0, 2);
   };
   const rows = order
-    .map(
-      (s, i) => `<div class="fin-row rank${i + 1} ${s === 0 ? 'me' : ''}" style="--d:${i}">
-      <span class="rk">${i + 1}</span><span class="pa">${SEAT_AVATAR[s]}</span><span class="nm">${SEAT_LABEL[s]}<small>${titles(s)
-        .map((t) => `<i>${t}</i>`)
-        .join('')}</small></span>
-      <span class="st">胡 ${stats.wins[s]} · 自摸 ${stats.zimo[s]} · 点炮 ${stats.dealIn[s]}</span>
-      <b data-to="${scores[s]}">0</b></div>`,
-    )
+    .map((s, i) => `<div class="fr ${i === 0 ? 'first' : ''}"><b class="rank">${i + 1}</b>${avatar(s)}<span class="nm">${esc(nameOf(s))}</span>${titles(s).map((t) => `<em>${t}</em>`).join('')}
+      ${champ ? '' : `<span class="st">胡 ${stats.wins[s]} · 自摸 ${stats.zimo[s]} · 点炮 ${stats.dealIn[s]}</span>`}<b class="sc ${scores[s] < 0 ? 'neg' : ''}">${fmt(scores[s])}</b></div>`)
     .join('');
-  const best = stats.best
-    ? `<div class="fin-best">本轮最大一手：<b>${SEAT_LABEL[stats.best.seat]}</b> ${esc(stats.best.title)} <em>${stats.best.value}</em> <small>（${esc(stats.best.skill)}）</small></div>`
-    : '';
+  const best = stats.best ? `本轮最大一手：<b>${esc(nameOf(stats.best.seat))}</b> ${esc(stats.best.title)} <b class="num">${stats.best.value.toLocaleString('en-US')}</b>（${esc(stats.best.skill)}）` : '';
+  const btns = `<div class="row end"><button class="btn ghost" data-v="title">回到标题</button><button class="btn primary" data-v="again">再来一轮</button></div>`;
+  const mb = stats.myBest;
+  const el = champ
+    ? open(
+        `<div class="frame final champ">
+          <section class="champ-felt"><h1>冠 军</h1><small>八局大结算</small>
+            ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, 30, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'laid')).join('')}</div>` : ''}
+            <div class="champ-hands"></div>
+            <div class="champ-meta">${mb ? `<small>你的最大一手 · 第 ${mb.handNo + 1} 局</small><h3>${esc(mb.title)} <b>${mb.value.toLocaleString('en-US')}</b></h3>` : ''}<small>八局总分</small><b class="total">${fmt(scores[0])}</b></div>
+          </section>
+          <section class="champ-side"><div class="card ranks">${corners}${rows}</div><div class="mystat">胡 ${stats.wins[0]} · 自摸 ${stats.zimo[0]} · 点炮 ${stats.dealIn[0]}</div>${btns}</section>
+        </div>`,
+        'final-screen',
+      )
+    : open(
+        `<div class="frame final"><h1>冠 军</h1><small class="sub">八局大结算</small>
+          <div class="card ranks">${corners}${rows}</div><div class="best">${best}</div>${btns}</div>`,
+        'final-screen',
+      );
+  if (champ) mountHands?.(el.querySelector('.champ-hands') as HTMLElement);
+  sound.music(champ ? 'win' : 'settle');
+  sound.sfx('fanfare');
+  const v = await waitClick(el, '[data-v]', 6000, 'again');
+  await close(el);
+  return v;
+}
+
+// ================= 菜单 / 规则 / 图鉴 / 设置 =================
+export async function menuScreen(): Promise<string> {
   const el = open(
-    `<div class="fin-wrap"><div class="fin-title">${['冠 军', '第 二', '第 三', '垫 底'][myRank]}</div><div class="fin-sub">八局大结算</div>
-    <div class="fin-list">${rows}</div>${best}
-    <div class="row"><button class="btn primary" data-v="again">再来一轮</button><button class="btn" data-v="home">回到标题</button></div></div>`,
-    'final',
+    `<div class="card menu">${corners}<h2>暂停</h2>
+      <button class="btn primary" data-v="resume">继续</button><button class="btn ghost" data-v="rules">规则</button>
+      <button class="btn ghost" data-v="settings">设置</button><button class="btn ghost" data-v="quit">回到标题</button></div>`,
+    'modal',
   );
-  await sleep(300);
-  if (myRank === 0) {
-    audio.fanfare();
-    fx.confetti(140);
-  } else audio.slam(false);
-  for (const b of Array.from(el.querySelectorAll('.fin-row b')) as HTMLElement[]) {
-    const to = Number(b.dataset.to);
-    for (let i = 1; i <= 20; i++) {
-      b.textContent = String(Math.round((to * i) / 20));
-      await sleep(18);
-    }
-    audio.coin();
-  }
   const v = await waitClick(el, '[data-v]');
   await close(el);
   return v;
 }
 
-// ---------- 规则 / 图鉴 / 设置 / 菜单 ----------
 export async function rulesScreen() {
-  const tbl = (rows: string[][]) => rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
+  const tbl = (rows: string[][]) => rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('');
   const el = open(
-    `<div class="doc"><h2>规则与计分</h2>
-    <p>以上海敲麻为基础：144 张牌（含春夏秋冬梅兰竹菊 8 张花），<b>中、发、白</b>也算花牌，摸到即放入花牌区并从牌尾补牌。可吃、碰、杠；四副面子 + 一对将，或七对子即可胡牌。</p>
-    <p>每局开局前抽取 1 个技能，改变本局规则。<b>8 局为一轮</b>，结束后大结算。庄家胡牌连庄，否则下家坐庄。</p>
-    <h3>花（基础分）</h3><table>${tbl(RULE_TABLE.hua)}</table>
-    <h3>倍（全部相乘）</h3><table>${tbl(RULE_TABLE.mult)}</table>
-    <h3>付分</h3><table>${tbl(RULE_TABLE.pay)}</table>
-    <p class="muted">牌值 = 花 × 倍。技能带来的加花、加倍会在胡牌演出中单独亮出。</p>
-    <p class="muted">基础结算 = 底花 20 × 庄家 2 = 40（部分技能会用到）。每 1 花计 10 分，倍率不变。</p>
-    <button class="btn primary" data-v="x">返回</button></div>`,
-    'doc-screen',
+    `<div class="card doc">${corners}<h2>规则</h2><div class="doc-body">
+      <p>上海敲麻：144 张牌，中、發、白与春夏秋冬梅兰竹菊都是花牌。四副面子加一对将，或七对子，即可胡牌。每局抽取一条技能改变规则，八局为一轮。</p>
+      <h4>花</h4><table>${tbl(RULE_TABLE.hua)}</table>
+      <h4>倍</h4><table>${tbl(RULE_TABLE.mult)}</table>
+      <h4>付分</h4><table>${tbl(RULE_TABLE.pay)}</table>
+      <p class="muted">牌值 = 花 × 倍，每花 10 分。</p></div>
+      <div class="row end"><button class="btn primary" data-v="x">返回</button></div></div>`,
+    'modal wide',
   );
   await waitClick(el, '[data-v]');
   await close(el);
 }
 
+/** 技能图鉴：只显示名称；点按切换是否进入抽取池，长按看规则 */
 export async function codexScreen(enabled: Set<string>): Promise<Set<string>> {
-  const groups = [...new Set(SKILLS.map((s) => s.group))];
+  const list = SKILLS.filter((s) => s.implemented);
+  const on = new Set([...enabled].filter((id) => list.some((s) => s.id === id)));
   const el = open(
-    `<div class="doc codex"><h2>技能图鉴 <small>勾选的技能进入抽取池</small></h2>
-    ${groups
-      .map(
-        (gname) => `<h3>${gname}</h3><div class="cx-grid">${SKILLS.filter((s) => s.group === gname)
-          .map(
-            (s) => `<label class="cx ${s.implemented ? '' : 'soon'}"><input type="checkbox" data-id="${s.id}" ${enabled.has(s.id) && s.implemented ? 'checked' : ''} ${s.implemented ? '' : 'disabled'}>
-          <div><b><i>${s.code}</i>${esc(s.name)}${s.implemented ? '' : '<em>即将开放</em>'}</b><p>${esc(s.rule).replace(/\n+/g, ' ')}</p></div></label>`,
-          )
-          .join('')}</div>`,
-      )
-      .join('')}
-    <div class="row sticky"><button class="btn small" data-v="all">全选</button><button class="btn small" data-v="none">全不选</button><button class="btn primary" data-v="x">保存并返回</button></div></div>`,
-    'doc-screen',
+    `<div class="card doc codex">${corners}<header><h2>技能图鉴</h2><span class="cnt"><b>${on.size}</b> / ${list.length}</span></header>
+      <div class="cx-grid">${list.map((s) => `<button class="cx ${on.has(s.id) ? 'on' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+      <div class="cx-rule"></div>
+      <div class="row end"><button class="btn ghost" data-v="all">全选</button><button class="btn primary" data-v="x">完成</button></div></div>`,
+    'modal wide',
   );
-  const boxes = () => Array.from(el.querySelectorAll('input[type=checkbox]:not([disabled])')) as HTMLInputElement[];
+  const rule = el.querySelector('.cx-rule') as HTMLElement;
+  const cnt = el.querySelector('.cnt b') as HTMLElement;
+  el.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('.cx') as HTMLElement | null;
+    if (!b) return;
+    const id = b.dataset.id!;
+    const s = list.find((x) => x.id === id)!;
+    if (on.has(id) && on.size > 1) on.delete(id);
+    else on.add(id);
+    b.classList.toggle('on', on.has(id));
+    cnt.textContent = String(on.size);
+    rule.innerHTML = `<b>${esc(s.name)}</b>${ruleHTML(s.rule)}`;
+    sound.sfx('select');
+  });
   for (;;) {
     const v = await waitClick(el, '[data-v]');
-    if (v === 'all') boxes().forEach((b) => (b.checked = true));
-    else if (v === 'none') boxes().forEach((b) => (b.checked = false));
-    else break;
+    if (v === 'all') {
+      list.forEach((s) => on.add(s.id));
+      el.querySelectorAll('.cx').forEach((b) => b.classList.add('on'));
+      cnt.textContent = String(on.size);
+    } else break;
   }
-  const res = new Set(boxes().filter((b) => b.checked).map((b) => b.dataset.id!));
   await close(el);
-  return res;
+  return on;
 }
 
 export interface Settings {
-  music: boolean;
-  sfx: boolean;
-  speed: number; // 1 正常 0.5 快
+  music: number;
+  sfx: number;
+  voice: number;
+  speed: number; // 1.4 慢 / 1 标准 / 0.6 快
   noSkillChance: number;
 }
-
 export async function settingsScreen(s: Settings): Promise<Settings> {
+  const out = { ...s };
+  const slider = (k: 'music' | 'sfx' | 'voice', label: string) =>
+    `<label class="set"><span>${label}</span><input type="range" min="0" max="100" value="${Math.round(out[k] * 100)}" data-k="${k}"></label>`;
+  const sp = (v: number, l: string) => `<button class="seg ${Math.abs(out.speed - v) < 0.01 ? 'on' : ''}" data-sp="${v}">${l}</button>`;
   const el = open(
-    `<div class="doc settings"><h2>设置</h2>
-    <label class="set"><span>背景音乐</span><input type="checkbox" data-k="music" ${s.music ? 'checked' : ''}></label>
-    <label class="set"><span>音效</span><input type="checkbox" data-k="sfx" ${s.sfx ? 'checked' : ''}></label>
-    <label class="set"><span>AI 出牌速度</span><select data-k="speed"><option value="1.4" ${s.speed > 1 ? 'selected' : ''}>慢</option><option value="1" ${s.speed === 1 ? 'selected' : ''}>正常</option><option value="0.5" ${s.speed < 1 ? 'selected' : ''}>快</option></select></label>
-    <button class="btn primary" data-v="x">完成</button></div>`,
-    'doc-screen',
+    `<div class="card settings">${corners}<h2>设置</h2>
+      ${slider('music', '配乐')}${slider('voice', '唱牌')}${slider('sfx', '音效')}
+      <div class="set"><span>节奏</span><div class="segs">${sp(1.4, '慢')}${sp(1, '标准')}${sp(0.6, '快')}</div></div>
+      <div class="row end"><button class="btn primary" data-v="x">完成</button></div></div>`,
+    'modal',
   );
+  el.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    const k = t.dataset.k as 'music' | 'sfx' | 'voice';
+    if (k) {
+      out[k] = Number(t.value) / 100;
+      sound.setVolumes({ [k]: out[k] });
+    }
+  });
+  el.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-sp]') as HTMLElement | null;
+    if (!b) return;
+    out.speed = Number(b.dataset.sp);
+    el.querySelectorAll('[data-sp]').forEach((x) => x.classList.toggle('on', x === b));
+    sound.sfx('select');
+  });
   await waitClick(el, '[data-v]');
-  const out: Settings = {
-    ...s,
-    music: ($('[data-k=music]', el) as HTMLInputElement).checked,
-    sfx: ($('[data-k=sfx]', el) as HTMLInputElement).checked,
-    speed: Number(($('[data-k=speed]', el) as HTMLSelectElement).value),
-  };
   await close(el);
   return out;
 }
 
-export async function skillInfo(skill: SkillDef | null) {
+// ================= 技能提问（只放牌、技能名与按钮） =================
+export async function sheet(title: string, body: string, options: { v: string; label: string; primary?: boolean }[], autoValue?: string): Promise<string> {
   const el = open(
-    `<div class="doc skill-info">${
-      skill
-        ? `<div class="si-code">${skill.code} · ${esc(skill.group)}</div><h2>${esc(skill.name)}</h2><p>${esc(skill.rule).replace(/\n+/g, '<br>')}</p>${skill.details ? `<p class="muted">${esc(skill.details).replace(/\n+/g, '<br>')}</p>` : ''}`
-        : '<h2>无技能局</h2><p>本局按标准规则进行。</p>'
-    }<button class="btn primary" data-v="x">知道了</button></div>`,
-    'doc-screen modal',
+    `<div class="card ask">${corners}${title ? `<h3>${esc(title)}</h3>` : ''}<div class="ask-body">${body}</div>
+      <div class="row end">${options.map((o) => `<button class="btn ${o.primary ? 'primary' : 'ghost'}" data-v="${o.v}">${esc(o.label)}</button>`).join('')}</div></div>`,
+    'modal',
   );
-  await waitClick(el, '[data-v]');
-  await close(el);
-}
-
-export async function menuScreen(): Promise<string> {
-  const el = open(
-    `<div class="doc menu"><h2>暂停</h2><div class="menu-col">
-    <button class="btn primary" data-v="resume">继续游戏</button>
-    <button class="btn" data-v="rules">规则与计分</button>
-    <button class="btn" data-v="settings">设置</button>
-    <button class="btn danger" data-v="quit">回到标题（本局进度保留到局首）</button></div></div>`,
-    'doc-screen modal',
-  );
-  const v = await waitClick(el, '[data-v]');
+  const v = await waitClick(el, '[data-v]', autoValue !== undefined ? 1500 : 0, autoValue);
   await close(el);
   return v;
 }
-
-// ---------- 技能提问弹窗 ----------
-export async function choiceModal(title: string, body: string, options: { v: string; label: string; primary?: boolean }[]): Promise<string> {
+/** 牌可点选的提问：返回所点牌的下标 */
+export async function pickTiles(title: string, ks: (number | null)[], w = 44): Promise<number> {
   const el = open(
-    `<div class="doc modal-box"><h2>${esc(title)}</h2><div class="mb-body">${body}</div><div class="row">${options
-      .map((o) => `<button class="btn ${o.primary ? 'primary' : ''}" data-v="${o.v}">${esc(o.label)}</button>`)
-      .join('')}</div></div>`,
-    'doc-screen modal',
+    `<div class="card ask">${corners}${title ? `<h3>${esc(title)}</h3>` : ''}<div class="ask-body pick">${ks.map((k, i) => `<button class="pt" data-v="${i}">${tileHTML(k, w)}</button>`).join('')}</div></div>`,
+    'modal',
   );
-  const v = await waitClick(el, '[data-v]');
-  await close(el);
-  return v;
-}
-
-export async function wallPicker(count: number): Promise<number> {
-  const el = open(
-    `<div class="doc modal-box"><h2>到处乱摸 <small>从 ${count} 张里随手摸一张</small></h2><div class="wall-grid">${Array.from({ length: count }, (_, i) => `<button class="wb" data-v="${i}"></button>`).join('')}</div></div>`,
-    'doc-screen modal',
-  );
-  const v = await waitClick(el, '[data-v]');
+  const v = await waitClick(el, '[data-v]', 1500, '0');
   await close(el);
   return Number(v);
 }
+export const tilesRow = (ks: (number | null)[], w = 36, cls = '') => `<div class="tiles-row ${cls}">${ks.map((k) => tileHTML(k, w)).join('')}</div>`;

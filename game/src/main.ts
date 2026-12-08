@@ -1,50 +1,41 @@
-import './style.css';
-import { audio } from './audio/audio';
+import './design/tokens.css';
+import './ui/base.css';
+import './ui/table.css';
+import './ui/screens.css';
 import { AIController } from './core/ai';
 import { Controller, Engine, Question } from './core/engine';
 import { IMPLEMENTED, SkillDef, skillById } from './core/skills';
+import { sortIds } from './core/tiles';
 import type { ClaimOpt, SelfOpt } from './core/types';
-import { $, SEAT_LABEL } from './ui/dom';
-import { fx } from './ui/fx';
+import { esc, h } from './ui/dom';
 import {
   MatchStats,
   Settings,
-  choiceModal,
   codexScreen,
   finalSettlement,
   handSummary,
   lottery,
   menuScreen,
+  pickTiles,
   rulesScreen,
+  setAutoAdvance,
+  setSeatNames,
   settingsScreen,
+  sheet,
   skillInfo,
+  tilesRow,
   titleScreen,
-  wallPicker,
   winSequence,
 } from './ui/screens';
-import { TableUI } from './ui/table';
-import { tileHTML } from './ui/tiles';
+import { personaName, sound } from './ui/sound';
+import { applyStage } from './ui/stage';
+import { BotController, TableUI } from './ui/table';
+import { warmTiles } from './ui/tiles';
 
 const TOTAL_HANDS = 8;
-const SAVE_KEY = 'skill-mahjong-save-v1';
-const SET_KEY = 'skill-mahjong-settings-v1';
+const SAVE_KEY = 'skill-mahjong-save-v2';
+const SET_KEY = 'skill-mahjong-settings-v2';
 const POOL_KEY = 'skill-mahjong-pool-v1';
-
-// ---------- 舞台缩放：逻辑高度 480，宽度随屏幕比例 ----------
-function fitStage() {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const scale = vh / 480;
-  let W = vw / scale;
-  W = Math.max(760, Math.min(1120, W));
-  const s = Math.min(scale, vw / W);
-  const stage = $('#stage');
-  stage.style.width = `${W}px`;
-  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-  document.documentElement.style.setProperty('--W', `${W}px`);
-  table.stageW = W;
-  $('#rotate-hint').style.display = vh > vw ? 'flex' : 'none';
-}
 
 // ---------- 存档 ----------
 interface SaveState {
@@ -55,13 +46,24 @@ interface SaveState {
   streak: number;
   seed: number;
   stats: MatchStats;
+  castHistory: string[][];
+  currentSkill?: string;
+  currentCast?: string[];
 }
 const load = <T>(k: string, d: T): T => {
   try {
     const v = localStorage.getItem(k);
-    return v ? (JSON.parse(v) as T) : d;
+    return v ? { ...d, ...(JSON.parse(v) as T) } : d;
   } catch {
     return d;
+  }
+};
+const loadRaw = <T>(k: string): T | null => {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : null;
+  } catch {
+    return null;
   }
 };
 const store = (k: string, v: unknown) => {
@@ -72,14 +74,62 @@ const store = (k: string, v: unknown) => {
   }
 };
 
-let settings: Settings = load(SET_KEY, { music: true, sfx: true, speed: 1, noSkillChance: 0 });
+let settings: Settings = load<Settings>(SET_KEY, { music: 0.7, sfx: 0.8, voice: 0.9, speed: 1, noSkillChance: 0 });
 let pool = new Set<string>(load<string[]>(POOL_KEY, IMPLEMENTED.map((s) => s.id)));
 
-// ---------- 人类控制器 ----------
-const table = new TableUI($('#table'));
+// ---------- 美甲库（模块存在时挂载） ----------
+interface NailsMod {
+  NAIL_STYLES: { id: string; name: string }[];
+  nailThumb(id: string, w: number, h: number): string;
+  fingertips(o: { pose: 'table-left' | 'table-right' | 'tryon' | 'win' | 'title'; width: number; height: number }): SVGSVGElement;
+  openNailLibrary(root: HTMLElement, onClose: () => void): void;
+}
+const nailLoaders = import.meta.glob<NailsMod>('./nails/index.ts');
+let nails: NailsMod | null = null;
+const nailsReady = (async () => {
+  const l = nailLoaders['./nails/index.ts'];
+  if (l) nails = await l();
+})();
+
+// ---------- 舞台与牌桌 ----------
+const stage = document.getElementById('stage')!;
+const table = new TableUI(document.getElementById('table')!);
 const ai = new AIController(0);
+const bot = new BotController(table.dir);
 let quitRequested = false;
 
+function fit() {
+  const geo = applyStage(stage);
+  table.setGeo(geo);
+}
+window.addEventListener('resize', fit);
+fit();
+
+table.decorate = (el, L) => {
+  el.innerHTML = '';
+  if (!nails) return;
+  const z = L.fingerZone;
+  const w = Math.round(L.W * 0.22), hh = Math.round(L.H * 0.3);
+  const left = nails.fingertips({ pose: 'table-left', width: w, height: hh });
+  const right = nails.fingertips({ pose: 'table-right', width: w, height: hh });
+  left.classList.add('hands-l');
+  right.classList.add('hands-r');
+  left.style.cssText += `;position:absolute;left:${L.S - 6}px;bottom:0;width:${w}px;height:${hh}px`;
+  right.style.cssText += `;position:absolute;right:${L.S - 6}px;bottom:0;width:${w}px;height:${hh}px`;
+  void z;
+  el.append(left, right);
+};
+
+const seatName = (s: number) => table.seatName(s);
+const seatGlyph = (s: number) => {
+  if (s === 0) return '我';
+  const n = table.seatName(s);
+  return /^[A-Za-z]/.test(n) ? n[0].toUpperCase() : n[0];
+};
+setSeatNames(seatName, seatGlyph);
+setAutoAdvance(() => table.autoOn);
+
+// ---------- 人类控制器 ----------
 class Human implements Controller {
   async selfAction(g: Engine, seat: number, opts: SelfOpt[]) {
     if (table.autoOn) return ai.selfAction(g, seat, opts);
@@ -87,7 +137,7 @@ class Human implements Controller {
   }
   async discard(g: Engine, seat: number, banned: Set<number>) {
     if (table.autoOn) {
-      await new Promise((r) => setTimeout(r, 300 * settings.speed));
+      await table.dir.sleep(450);
       return ai.discard(g, seat, banned);
     }
     return table.discard(banned);
@@ -98,38 +148,43 @@ class Human implements Controller {
   }
   async ask(g: Engine, seat: number, q: Question): Promise<any> {
     if (table.autoOn) return ai.ask(g, seat, q);
+    const sk = table.info.skill?.name ?? '';
     switch (q.type) {
-      case 'pickDraw': {
-        const v = await choiceModal(
-          '三家围庄 · 庄家选牌',
-          `<p>牌墙顶两张，选一张收入手牌：</p><div class="pick-row">${q.ids.map((id) => tileHTML(g.k(id), 'big')).join('')}</div>`,
-          q.ids.map((id, i) => ({ v: String(i), label: `要第 ${i + 1} 张`, primary: i === 0 })),
-        );
-        return Number(v);
-      }
+      case 'pickDraw':
+        return pickTiles(sk, q.ids.map((id) => g.k(id)), 52);
       case 'wallIndex':
-        return wallPicker(q.count);
-      case 'dye': {
-        const v = await choiceModal(
-          '强行染色',
-          `<div class="pick-row">${tileHTML(g.k(q.id), 'big')}<span class="arrow-big">→</span>${tileHTML(q.toKind, 'big dyed')}</div>`,
-          [
-            { v: '1', label: '染！', primary: true },
-            { v: '0', label: '不染' },
-          ],
-        );
-        return Number(v);
-      }
-      case 'redeal': {
-        const hand = g.players[seat].hand.map((id) => tileHTML(g.k(id), 'mid')).join('');
-        const v = await choiceModal('重新做人', `<p>要把整手牌洗回重发吗？</p><div class="pick-row wrap">${hand}</div>`, [
-          { v: '0', label: '保留', primary: true },
-          { v: '1', label: '重发！' },
+        return pickTiles(sk, Array.from({ length: q.count }, () => null), q.count > 24 ? 22 : 30);
+      case 'dye':
+        return Number(await sheet(sk, `<div class="dye">${tilesRow([g.k(q.id)], 52)}<i class="arrow"></i>${tilesRow([q.toKind], 52)}</div>`, [
+          { v: '0', label: '过' },
+          { v: '1', label: '染', primary: true },
+        ]));
+      case 'redeal':
+        return Number(await sheet(sk, tilesRow(sortIds(g.players[seat].hand).map((id) => g.k(id)), 34), [
+          { v: '0', label: '过' },
+          { v: '1', label: '重发', primary: true },
+        ]));
+      case 'swap':
+        return table.pickSwap(q.max);
+      case 'cancelWin': {
+        const body = `<div class="cw-who">${esc(seatName(q.winner))}</div>${tilesRow([g.k(q.tile)], 44, 'win')}` +
+          q.options.map((o, i) => `<div class="cw-opt" data-i="${i}">${tilesRow(o.ids.map((id) => g.k(id)), 34)}</div>`).join('');
+        const v = await sheet(q.options[0]?.skill ?? sk, body, [
+          { v: '-1', label: '过' },
+          ...q.options.map((o, i) => ({ v: String(i), label: q.options.length > 1 ? `${o.skill} ${i + 1}` : o.skill, primary: true })),
         ]);
         return Number(v);
       }
-      case 'swap':
-        return table.pickSwap(q.max);
+      case 'betray':
+        return Number(await sheet(sk, '', [
+          { v: '0', label: '过' },
+          { v: '1', label: '背刺', primary: true },
+        ]));
+      case 'sacrifice':
+        return Number(await sheet(sk, `<div class="cw-who">${esc(seatName(q.winner))}</div>`, [
+          { v: '0', label: '过' },
+          { v: '1', label: '把命给你', primary: true },
+        ]));
     }
   }
 }
@@ -137,9 +192,7 @@ const human = new Human();
 
 table.toggleAuto = () => {
   table.autoOn = !table.autoOn;
-  fx.toast(table.autoOn ? '已托管：AI 代打' : '已取消托管');
   if (table.autoOn) {
-    // 立即把正在等待的输入交给 AI
     const g = table.g;
     const pend = table.cancelPending();
     if (pend.self) ai.selfAction(g, 0, pend.self.opts).then(pend.self.resolve);
@@ -159,8 +212,19 @@ table.onMenu = async () => {
   }
 };
 table.onSkillInfo = () => skillInfo(table.info.skill);
+table.onRiverRecord = () => {
+  const el = h(`<div class="screen modal in river-pop">${table.riverRecordHTML()}</div>`);
+  el.addEventListener('click', () => el.remove());
+  document.getElementById('overlay')!.appendChild(el);
+};
+const mountWinHands = (el: HTMLElement) => {
+  if (!nails || !el) return;
+  const r = el.getBoundingClientRect();
+  void r;
+  el.appendChild(nails.fingertips({ pose: 'win', width: 300, height: 220 }));
+};
 table.onWin = async (e, g) => {
-  await winSequence(g, e.record);
+  await winSequence(g, e.record, mountWinHands);
 };
 
 async function openSettings() {
@@ -169,9 +233,8 @@ async function openSettings() {
   applySettings();
 }
 function applySettings() {
-  audio.setMusic(settings.music);
-  audio.setSfx(settings.sfx);
-  table.speed = settings.speed;
+  sound.setVolumes({ music: settings.music, sfx: settings.sfx, voice: settings.voice });
+  table.dir.speed = settings.speed;
 }
 
 // ---------- 对局流程 ----------
@@ -183,69 +246,79 @@ function newMatch(): SaveState {
     prevWinner: null,
     streak: 0,
     seed: (Math.random() * 1e9) | 0,
-    stats: { wins: [0, 0, 0, 0], zimo: [0, 0, 0, 0], dealIn: [0, 0, 0, 0], best: null, skills: [] },
+    stats: { wins: [0, 0, 0, 0], zimo: [0, 0, 0, 0], dealIn: [0, 0, 0, 0], best: null, myBest: null, skills: [] },
+    castHistory: [],
   };
 }
 
 function pickSkill(st: SaveState): SkillDef | null {
   const list = IMPLEMENTED.filter((s) => pool.has(s.id));
   if (!list.length) return null;
-  // 避免同一轮重复
   const fresh = list.filter((s) => !st.stats.skills.includes(s.id));
   const from = fresh.length ? fresh : list;
   return from[Math.floor(Math.random() * from.length)];
 }
 
 async function playMatch(st: SaveState) {
-  $('#table').classList.add('show');
+  st.castHistory ??= [];
   while (st.handNo < TOTAL_HANDS) {
-    const saved = (st as any).currentSkill as string | undefined;
+    const saved = st.currentSkill;
     const skill = saved !== undefined ? (saved ? skillById(saved) : null) : pickSkill(st);
-    (st as any).currentSkill = skill ? skill.id : '';
+    st.currentSkill = skill ? skill.id : '';
+    const cast = st.currentCast ?? sound.drawCast(st.castHistory);
+    st.currentCast = cast;
     store(SAVE_KEY, st);
     const listForRoll = IMPLEMENTED.filter((s) => pool.has(s.id));
+    sound.music('title');
     if (skill) await lottery(listForRoll.length ? listForRoll : IMPLEMENTED, skill, st.handNo, TOTAL_HANDS);
 
     const g = new Engine({
       seed: st.seed + st.handNo * 7919,
       dealer: st.dealer,
       skill,
-      controllers: [human, ai, ai, ai],
+      controllers: [human, bot, bot, bot],
       view: table,
       prevWinner: st.prevWinner,
       handNo: st.handNo,
     });
-    table.attach(g, { handNo: st.handNo, totalHands: TOTAL_HANDS, scores: st.scores, skill, streak: st.streak });
-    if (skill) fx.toast(`本局技能：${skill.name}（点顶部可查看）`);
+    table.attach(g, { handNo: st.handNo, totalHands: TOTAL_HANDS, scores: st.scores, skill, streak: st.streak, cast: [null, ...cast] });
+    document.getElementById('table')!.classList.add('show');
+    sound.music('table');
+    sound.react('start', { initiator: 1 + Math.floor(Math.random() * 3) });
     const res = await g.run();
     if (quitRequested) return;
 
-    // 统计
     for (let s = 0; s < 4; s++) st.scores[s] += res.deltas[s];
     for (const w of res.wins) {
       st.stats.wins[w.ctx.seat]++;
       if (w.ctx.selfDraw) st.stats.zimo[w.ctx.seat]++;
       else if (w.ctx.from !== null) st.stats.dealIn[w.ctx.from]++;
       if (!st.stats.best || w.breakdown.value > st.stats.best.value)
-        st.stats.best = { seat: w.ctx.seat, value: w.breakdown.value, title: w.breakdown.title, skill: skill?.name || '无技能' };
+        st.stats.best = { seat: w.ctx.seat, value: w.breakdown.value, title: w.breakdown.title, skill: skill?.name || '素局' };
+      if (w.ctx.seat === 0 && (!st.stats.myBest || w.breakdown.value > st.stats.myBest.value)) {
+        const p = g.players[0];
+        const kinds = [...sortIds(p.hand.filter((id) => id !== w.ctx.tile)).map((id) => g.k(id)), ...p.melds.flatMap((m) => m.tiles.map((id) => g.k(id))), g.k(w.ctx.tile)];
+        st.stats.myBest = { value: w.breakdown.value, title: w.breakdown.title, kinds, handNo: st.handNo };
+      }
     }
     if (skill) st.stats.skills.push(skill.id);
-    // 庄家：庄家胡则连庄
+    st.castHistory = [...st.castHistory, cast].slice(-6);
     let nextDealer = st.dealer;
     if (res.dealerWon) st.streak++;
     else {
       nextDealer = (st.dealer + 1) % 4;
       st.streak = 0;
     }
-    await handSummary(res, st.scores, st.handNo, TOTAL_HANDS, nextDealer, st.streak);
+    await handSummary(res, st.scores, st.handNo, TOTAL_HANDS, nextDealer, st.streak, skill?.name ?? null);
     st.dealer = nextDealer;
     st.prevWinner = res.firstWinner;
     st.handNo++;
-    delete (st as any).currentSkill;
+    delete st.currentSkill;
+    delete st.currentCast;
     store(SAVE_KEY, st);
   }
-  $('#table').classList.remove('show');
-  const v = await finalSettlement(st.scores, st.stats);
+  document.getElementById('table')!.classList.remove('show');
+  const v = await finalSettlement(st.scores, st.stats, mountWinHands);
   try {
     localStorage.removeItem(SAVE_KEY);
   } catch {
@@ -255,43 +328,36 @@ async function playMatch(st: SaveState) {
 }
 
 async function home() {
+  await nailsReady;
   for (;;) {
-    const save = load<SaveState | null>(SAVE_KEY, null);
-    const v = await titleScreen(save ? `第 ${save.handNo + 1}/${TOTAL_HANDS} 局` : null);
-    audio.init();
-    if (settings.music) audio.startMusic();
+    const save = loadRaw<SaveState>(SAVE_KEY);
+    sound.music('title');
+    const v = await titleScreen(
+      save ? `第 ${save.handNo + 1} / ${TOTAL_HANDS} 局` : null,
+      () => (nails ? nails.NAIL_STYLES.slice(0, 4).map((s) => `<i>${nails!.nailThumb(s.id, 18, 24)}</i>`).join('') : ''),
+      (el) => {
+        if (nails && el) el.appendChild(nails.fingertips({ pose: 'title', width: 180, height: 150 }));
+      },
+    );
+    sound.init();
     if (v === 'rules') await rulesScreen();
     else if (v === 'codex') {
       pool = await codexScreen(pool);
       store(POOL_KEY, [...pool]);
     } else if (v === 'settings') await openSettings();
-    else if (v === 'continue' && save) {
-      await playMatch(save);
-    } else if (v === 'new') {
-      await playMatch(newMatch());
-    }
+    else if (v === 'nails' && nails) await new Promise<void>((res) => nails!.openNailLibrary(document.getElementById('overlay')!, res));
+    else if (v === 'continue' && save) await playMatch(save);
+    else if (v === 'new') await playMatch(newMatch());
   }
 }
 
 // ---------- 启动 ----------
-window.addEventListener('resize', fitStage);
-fitStage();
 applySettings();
-// 首次触摸解锁音频
-window.addEventListener(
-  'pointerdown',
-  () => {
-    audio.init();
-    if (settings.music) audio.startMusic();
-  },
-  { once: true },
-);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) audio.ctx?.suspend();
-  else audio.ctx?.resume();
-});
+warmTiles([52, 34, 21]);
+window.addEventListener('pointerdown', () => sound.init(), { once: true });
+document.addEventListener('visibilitychange', () => (document.hidden ? sound.suspend() : sound.resume()));
 
-// Android：返回键打开菜单而不是直接退出；锁横屏、全屏
+// Android：返回键打开菜单；锁横屏、隐藏状态栏
 (async () => {
   try {
     const { Capacitor } = await import('@capacitor/core');
@@ -301,8 +367,8 @@ document.addEventListener('visibilitychange', () => {
       const screens = document.querySelectorAll('#overlay .screen');
       const top = screens[screens.length - 1] as HTMLElement | undefined;
       if (top?.classList.contains('title')) App.exitApp();
-      else if (top) (top.querySelector('[data-v=x], [data-v=resume]') as HTMLElement | null)?.click();
-      else if ($('#table').classList.contains('show')) table.onMenu?.();
+      else if (top) (top.querySelector('[data-v=x], [data-v=resume], [data-v="0"], [data-v="-1"]') as HTMLElement | null)?.click() ?? top.click();
+      else if (document.getElementById('table')!.classList.contains('show')) table.onMenu?.();
     });
     const { StatusBar } = await import('@capacitor/status-bar');
     await StatusBar.hide().catch(() => {});
@@ -315,6 +381,6 @@ document.addEventListener('visibilitychange', () => {
 
 // 开发调试：?auto=1 让玩家席也由 AI 代打
 if (new URLSearchParams(location.search).get('auto') === '1') table.autoOn = true;
-(window as any).__sm = { table, SEAT_LABEL };
+(window as any).__sm = { table, personaName };
 
 home();

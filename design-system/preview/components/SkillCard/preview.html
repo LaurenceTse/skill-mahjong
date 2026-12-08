@@ -1,0 +1,38 @@
+<!-- @dsCard group="规则 Rules" height=300 subtitle="镜花水月 · 恨海情天" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>SkillCard</title>
+<style>
+  body{margin:0;padding:var(--space-6) var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4)}
+  .card{position:relative;background:var(--surface-1);border:1px solid var(--hairline);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:var(--space-6) var(--space-4) var(--space-4)}
+  /* 回纹四角 */
+  .card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gilt)}
+  .card::before{top:6px;left:6px;border-right:0;border-bottom:0}
+  .card::after{bottom:6px;right:6px;border-left:0;border-top:0}
+  .head{display:flex;align-items:center;gap:var(--space-2)}
+  .gseal{width:28px;height:28px;border-radius:var(--radius-xs);display:grid;place-items:center;color:var(--on-fill);font-family:var(--font-serif);font-weight:700;font-size:16px}
+  .s7{background:var(--seal-7)} .s4{background:var(--seal-4)}
+  .meta-label{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;color:var(--ink-muted)}
+  .name{font-family:var(--font-display);font-size:32px;line-height:40px;letter-spacing:.08em;margin:var(--space-3) 0 var(--space-2)}
+  .rule-text{font-size:15px;line-height:24px;margin:0}
+  details{margin-top:var(--space-3);border-top:1px solid var(--hairline);padding-top:var(--space-2)}
+  summary{font-size:12px;line-height:18px;color:var(--cobalt-ink);cursor:pointer;letter-spacing:.08em}
+  .detail{font-size:14px;line-height:22px;color:var(--ink-muted);white-space:pre-line;margin:var(--space-2) 0 0}
+</style></head>
+<body>
+<div class="grid">
+  <article class="card">
+    <div class="head"><span class="gseal s7">Ⅶ</span><span class="meta-label">Ⅶ-08 · 胡了再说</span></div>
+    <h2 class="name">镜花水月</h2>
+    <p class="rule-text">每人第一次能胡也不能胡，必须封牌。再遇到可胡的牌，才可以胡，结算×2。</p>
+    <details open><summary>细则</summary><p class="detail">自摸、荣和都适用。将第一次可胡的那张牌亮放在自己面前，封存后不再使用。</p></details>
+  </article>
+  <article class="card">
+    <div class="head"><span class="gseal s4">Ⅳ</span><span class="meta-label">Ⅳ-10 · 身价膨胀</span></div>
+    <h2 class="name">恨海情天</h2>
+    <p class="rule-text">胡牌时，对方接过你的牌就加倍率，你接过对方的牌就减倍率。</p>
+    <details><summary>细则</summary><p class="detail">应付分＝计花后牌值 ×（原倍率＋「情天」－「恨海」）</p></details>
+  </article>
+</div>
+</body></html>

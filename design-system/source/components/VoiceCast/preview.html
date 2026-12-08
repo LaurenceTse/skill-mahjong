@@ -1,0 +1,73 @@
+<!-- @dsCard group="声音 Voices" height=520 subtitle="角色库 · 每局随机 3 位 · 试听用浏览器 TTS 模拟音高与语速" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>VoiceCast</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .top{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);flex-wrap:wrap}
+  .draw{border:0;border-radius:var(--radius-pill);padding:10px 20px;background:var(--cinnabar);color:var(--on-fill);font-size:15px;letter-spacing:.16em;cursor:pointer}
+  .hint{font-size:12px;line-height:18px;color:var(--ink-muted)}
+  .seats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3);margin-bottom:var(--space-4)}
+  .seat{border:1px solid var(--gilt);border-radius:var(--radius-md);padding:var(--space-3);background:var(--surface-1);position:relative;min-height:96px}
+  .seat .pos{font-size:11px;letter-spacing:.16em;color:var(--gilt-ink);font-weight:600}
+  .seat .nm{font-family:var(--font-display);font-size:22px;line-height:30px;margin:2px 0}
+  .bubble{display:inline-block;margin-top:6px;background:var(--ivory);color:#1d1a17;border-radius:12px 12px 12px 2px;padding:4px 10px;font-size:13px;line-height:20px}
+  .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-2)}
+  .p{border:1px solid var(--hairline);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);background:var(--surface-1);display:flex;flex-direction:column;gap:2px}
+  .p.on{border-color:var(--gilt);box-shadow:0 0 0 1px var(--gilt)}
+  .p .n{font-family:var(--font-display);font-size:17px;line-height:24px}
+  .p .m{font-size:11px;line-height:16px;color:var(--ink-muted)}
+  .p .q{font-size:12px;line-height:18px;color:var(--gilt-ink)}
+  .p button{align-self:flex-start;margin-top:4px;border:1px solid var(--hairline);background:transparent;color:var(--ink);border-radius:var(--radius-pill);padding:2px 10px;font-size:12px;cursor:pointer}
+  .bars{display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px}
+  .bars i{display:block;width:14px;height:4px;border-radius:2px;background:var(--surface-2)}
+  .bars i.f{background:var(--gilt)}
+</style></head>
+<body>
+<div class="top"><button class="draw" id="draw">抽 三 位</button><span class="hint" id="why"></span></div>
+<div class="seats" id="seats"></div>
+<div class="lib" id="lib"></div>
+<script>
+(function(){
+  var P=[
+    {n:'白露',r:'百乐门歌女',g:'女',a:'青',pitch:3,rate:1,tts:[1.5,.85],q:'哎呀，好牌好牌～',call:'小鸟'},
+    {n:'沈先生',r:'留洋银行家',g:'男',a:'中',pitch:1,rate:2,tts:[.8,1],q:'Fair enough。',call:'Nine 万'},
+    {n:'阿蓉',r:'茶馆老板娘',g:'女',a:'中',pitch:2,rate:3,tts:[1.3,1.25],q:'来嘛来嘛！',call:'大饼'},
+    {n:'老周',r:'退休京剧琴师',g:'男',a:'老',pitch:0,rate:0,tts:[.6,.7],q:'且慢——',call:'东——风'},
+    {n:'Kiki',r:'夜店调酒师',g:'中性',a:'青',pitch:2,rate:3,tts:[1.1,1.3],q:'收到。',call:'白'},
+    {n:'何太',r:'港派阔太太',g:'女',a:'中',pitch:2,rate:1,tts:[1.1,.85],q:'好彩啦。',call:'红中，好意头'},
+    {n:'小林',r:'古董商',g:'男',a:'青',pitch:2,rate:2,tts:[1.15,1],q:'这张很漂亮。',call:'三条'},
+    {n:'陆小姐',r:'女侦探',g:'女',a:'青',pitch:1,rate:2,tts:[.9,1.1],q:'我早就看出来了。',call:'那只鸟'},
+    {n:'胖哥',r:'火锅店少东家',g:'男',a:'青',pitch:0,rate:3,tts:[.7,1.25],q:'巴适！',call:'幺鸡'},
+    {n:'鹃',r:'神秘女主人 · 稀有',g:'女',a:'不详',pitch:1,rate:0,tts:[.85,.75],q:'夜还长。',call:'……發',rare:1}
+  ];
+  var BAND=['低','中低','中高','高'], RATE=['很慢','慢','中','快'];
+  var last='';
+  function bars(v){var s='';for(var i=0;i<4;i++)s+='<i class="'+(i<=v?'f':'')+'"></i>';return '<span class="bars">'+s+'</span>';}
+  function speak(p,text){
+    try{var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.pitch=p.tts[0];u.rate=p.tts[1];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+  }
+  function distinct(a,b){var d=0;if(a.g!==b.g)d++;if(a.a!==b.a)d++;if(Math.abs(a.pitch-b.pitch)>=1)d++;return d>=2;}
+  function draw(){
+    for(var t=0;t<200;t++){
+      var pool=P.filter(function(p){return !p.rare||Math.random()<.05;});
+      var pick=[];while(pick.length<3){var c=pool[Math.floor(Math.random()*pool.length)];if(pick.indexOf(c)<0)pick.push(c);}
+      var ok=distinct(pick[0],pick[1])&&distinct(pick[0],pick[2])&&distinct(pick[1],pick[2]);
+      var key=pick.map(function(p){return p.n;}).sort().join();
+      if(ok&&key!==last){last=key;return pick;}
+    }
+    return P.slice(0,3);
+  }
+  function render(pick){
+    var pos=['左家 · 声像偏左','对家 · 居中略远','右家 · 声像偏右'];
+    document.getElementById('seats').innerHTML=pick.map(function(p,i){return '<div class="seat"><div class="pos">'+pos[i]+'</div><div class="nm">'+p.n+'</div><div class="m hint">'+p.r+' · '+p.g+' · 音高'+BAND[p.pitch]+'</div><span class="bubble">'+p.call+'</span></div>';}).join('');
+    document.getElementById('why').textContent='三人在 性别 / 年龄 / 音高 中至少两项不同，且与上一局组合不同';
+    document.querySelectorAll('.p').forEach(function(el){el.classList.toggle('on',pick.some(function(p){return p.n===el.dataset.n;}));});
+  }
+  document.getElementById('lib').innerHTML=P.map(function(p,i){return '<div class="p" data-n="'+p.n+'"><span class="n">'+p.n+'</span><span class="m">'+p.r+' · '+p.g+' · '+p.a+'</span><span class="m">音高 '+bars(p.pitch)+'　语速 '+bars(p.rate)+'</span><span class="q">「'+p.q+'」</span><button data-i="'+i+'">试听</button></div>';}).join('');
+  document.getElementById('lib').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=P[+b.dataset.i];speak(p,p.call+'。'+p.q);});
+  document.getElementById('draw').onclick=function(){render(draw());};
+  render(draw());
+})();
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!-- @dsCard group="事件 Moments" height=220 subtitle="花牌替死：每层取消记录落下一枚 ×2，累计 ×8 时顶枚变金（循环）" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>MultiplierStack</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .wrap{display:flex;align-items:flex-end;gap:var(--space-8);flex-wrap:wrap;min-height:170px}
+  .stack{position:relative;width:96px;height:150px}
+  .chip{position:absolute;left:0;width:96px;height:22px;border-radius:var(--radius-pill);background:var(--cobalt);box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,248,238,.35);opacity:0;
+    animation:drop 4s var(--ease-spring) infinite}
+  .chip.gold{background:var(--gilt);box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,241,199,.6)}
+  .total{display:flex;flex-direction:column;gap:var(--space-1)}
+  .x{font-family:var(--font-numeral);font-weight:700;font-size:72px;line-height:1;color:var(--gilt-ink)}
+  .src{font-size:12px;line-height:18px;color:var(--ink-muted);white-space:pre-line}
+  @keyframes drop{0%{opacity:0;transform:translateY(-60px)}8%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.chip{animation:none;opacity:1}}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="stack">
+    <span class="chip" style="bottom:0;animation-delay:0s"></span>
+    <span class="chip" style="bottom:14px;animation-delay:.25s"></span>
+    <span class="chip gold" style="bottom:28px;animation-delay:.5s"></span>
+  </div>
+  <div class="total"><span class="x">×8</span><span class="src">Ⅶ-07 花牌替死
+被取消 3 次 · 每层 ×2</span></div>
+</div>
+</body></html>

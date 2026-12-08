@@ -1,0 +1,27 @@
+<!-- @dsCard group="规则 Rules" height=150 subtitle="结盟甲乙 · 于公于私 · 背刺者" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>TeamBadge</title>
+<style>
+  body{margin:0;padding:var(--space-6) var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .row{display:flex;gap:var(--space-6);flex-wrap:wrap;align-items:center}
+  .p{display:flex;align-items:center;gap:var(--space-2)}
+  .badge{position:relative;width:44px;height:44px;border-radius:var(--radius-pill);display:grid;place-items:center;font-family:var(--font-display);font-size:20px;color:var(--on-fill)}
+  .a{background:var(--team-a)} .b{background:var(--team-b)}
+  [data-theme="nocturne"] .badge{color:#12161d}
+  .who{display:flex;flex-direction:column}
+  .n{font-size:14px;line-height:22px}
+  .r{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;color:var(--ink-muted)}
+  .traitor .badge{box-shadow:0 0 0 2px var(--cinnabar)}
+  .traitor .badge::after{content:"";position:absolute;inset:0;border-radius:var(--radius-pill);
+    background:linear-gradient(115deg,transparent 46%,var(--cinnabar) 46% 52%,transparent 52%),linear-gradient(60deg,transparent 58%,var(--cinnabar) 58% 62%,transparent 62%)}
+  .traitor .r{color:var(--cinnabar-ink)}
+</style></head>
+<body>
+<div class="row">
+  <div class="p"><span class="badge a">甲</span><span class="who"><span class="n">东家</span><span class="r">甲队 · 于公</span></span></div>
+  <div class="p"><span class="badge a">甲</span><span class="who"><span class="n">西家</span><span class="r">甲队 · 于私</span></span></div>
+  <div class="p"><span class="badge b">乙</span><span class="who"><span class="n">南家</span><span class="r">乙队 · 于情</span></span></div>
+  <div class="p traitor"><span class="badge b">乙</span><span class="who"><span class="n">北家</span><span class="r">背刺者 · 胡 ×3</span></span></div>
+</div>
+</body></html>

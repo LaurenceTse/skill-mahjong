@@ -1,0 +1,38 @@
+<!-- @dsCard group="事件 Moments" height=360 subtitle="胡：顿帧 → 朱砂印 → 墨溅 → 折扇结算（2.4s 循环）" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>HuMoment</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);font-family:var(--font-sans)}
+  .stage{position:relative;height:320px;border-radius:var(--radius-md);background:var(--felt);overflow:hidden;--T:2.4s}
+  .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;animation:scrim var(--T) linear infinite}
+  .tile{position:absolute;left:50%;bottom:44px;width:48px;height:66px;margin-left:-24px;border-radius:var(--radius-tile);background:var(--ivory);box-shadow:var(--shadow-contact);
+    display:grid;place-items:center;font-family:var(--font-serif);font-weight:700;font-size:30px;color:var(--tile-red);animation:slam var(--T) var(--ease-slam) infinite;z-index:2}
+  .hu-seal{position:absolute;left:50%;top:40px;width:120px;height:120px;margin-left:-60px;background:var(--cinnabar);color:var(--on-fill);border-radius:var(--radius-xs);
+    display:grid;place-items:center;font-family:var(--font-display);font-size:96px;line-height:1;opacity:0;animation:stamp var(--T) var(--ease-spring) infinite;z-index:3}
+  .ink{position:absolute;left:50%;top:100px;width:12px;height:12px;margin:-6px;border-radius:var(--radius-pill);background:var(--cinnabar);opacity:0;animation:ink var(--T) var(--ease-silk) infinite;z-index:1}
+  .fan{position:absolute;left:50%;bottom:-150px;width:300px;height:300px;margin-left:-150px;border-radius:var(--radius-pill);
+    background:conic-gradient(from 270deg,var(--surface-1) 0 6deg,var(--gilt-soft) 6deg 12deg,var(--surface-1) 12deg 18deg,var(--gilt-soft) 18deg 24deg,var(--surface-1) 24deg 30deg,var(--gilt-soft) 30deg 36deg,var(--surface-1) 36deg 42deg,var(--gilt-soft) 42deg 48deg,var(--surface-1) 48deg 54deg,var(--gilt-soft) 54deg 60deg,var(--surface-1) 60deg 66deg,var(--gilt-soft) 66deg 72deg,var(--surface-1) 72deg 78deg,var(--gilt-soft) 78deg 84deg,var(--surface-1) 84deg 90deg,var(--gilt-soft) 90deg 96deg,var(--surface-1) 96deg 102deg,var(--gilt-soft) 102deg 108deg,var(--surface-1) 108deg 114deg,var(--gilt-soft) 114deg 120deg,var(--surface-1) 120deg 126deg,var(--gilt-soft) 126deg 132deg,var(--surface-1) 132deg 138deg,var(--gilt-soft) 138deg 144deg,var(--surface-1) 144deg 150deg,var(--gilt-soft) 150deg 156deg,var(--surface-1) 156deg 162deg,var(--gilt-soft) 162deg 168deg,var(--surface-1) 168deg 174deg,var(--gilt-soft) 174deg 180deg,transparent 180deg);
+    box-shadow:0 0 0 2px var(--gilt);clip-path:inset(0 0 50% 0);transform:scaleX(0);animation:fan var(--T) var(--ease-fan) infinite;z-index:4}
+  .hu-score{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-family:var(--font-numeral);font-weight:600;font-size:28px;color:var(--gilt-ink);opacity:0;animation:score var(--T) linear infinite;z-index:5}
+  .t{position:absolute;right:var(--space-3);top:var(--space-3);font-size:11px;letter-spacing:.16em;color:#f2ead9;z-index:6}
+  @keyframes slam{0%{transform:translateY(-70px) scale(1.1)}5%{transform:none}100%{transform:none}}
+  @keyframes scrim{0%,5%{opacity:0}6%,60%{opacity:1}75%,100%{opacity:.6}}
+  @keyframes stamp{0%,12%{opacity:0;transform:scale(1.6) rotate(-6deg)}17%{opacity:1;transform:scale(1) rotate(-6deg)}55%{opacity:1;transform:scale(1) rotate(-6deg)}62%,100%{opacity:0;transform:translateY(-30px) scale(.6) rotate(-6deg)}}
+  @keyframes ink{0%,12%{opacity:0;transform:none}15%{opacity:.9}35%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s))}100%{opacity:0}}
+  @keyframes fan{0%,58%{transform:scaleX(0)}75%,96%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+  @keyframes score{0%,72%{opacity:0}80%,96%{opacity:1}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.tile,.hu-seal,.ink,.scrim,.fan,.hu-score{animation:none}.hu-seal{opacity:1}.ink{display:none}.scrim{opacity:.6}}
+</style></head>
+<body>
+<div class="stage">
+  <div class="scrim"></div>
+  <span class="ink" style="--x:-120px;--y:-40px;--s:3"></span><span class="ink" style="--x:110px;--y:-60px;--s:2.4"></span><span class="ink" style="--x:-80px;--y:70px;--s:2"></span>
+  <span class="ink" style="--x:140px;--y:40px;--s:2.8"></span><span class="ink" style="--x:-160px;--y:10px;--s:1.6"></span><span class="ink" style="--x:30px;--y:-90px;--s:1.8"></span>
+  <div class="tile">中</div>
+  <div class="hu-seal">胡</div>
+  <div class="fan"></div>
+  <div class="hu-score">自摸 · 32 花 · +128</div>
+  <span class="t">0 → 2400ms</span>
+</div>
+</body></html>

@@ -1,0 +1,58 @@
+<!-- @dsCard group="牌桌 Table" height=460 subtitle="横屏牌桌：丝绒锦缎 · 朱漆围栏 · 描金回纹 · 聚光灯" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Table</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);font-family:var(--font-sans)}
+  .table{position:relative;max-width:860px;aspect-ratio:844/390;margin:0 auto;border-radius:22px;overflow:hidden;
+    background:#5e0f0b;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  /* 朱漆围栏 + 回纹金带 */
+  .rail{position:absolute;inset:0;border-radius:22px;background:linear-gradient(180deg,#c0301f,#6e120d);}
+  .fret{position:absolute;inset:10px;border-radius:16px;padding:6px;
+    background:repeating-linear-gradient(90deg,#e6c878 0 2px,transparent 2px 8px),linear-gradient(#8a6419,#f0d48a 50%,#8a6419);}
+  .felt{position:absolute;inset:18px;border-radius:12px;background-color:var(--felt);overflow:hidden;
+    background-image:
+      radial-gradient(ellipse 55% 60% at 50% 48%,rgba(255,236,190,.16),transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23f0d48a' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M24 4c8 6 8 14 0 20c-8-6-8-14 0-20zM24 44c8-6 8-14 0-20c-8 6-8 14 0 20zM4 24c6-8 14-8 20 0c-6 8-14 8-20 0zM44 24c-6-8-14-8-20 0c6 8 14 8 20 0z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    box-shadow:var(--spotlight)}
+  .compass{position:absolute;left:50%;top:44%;width:84px;height:84px;margin:-42px;border-radius:50%;
+    background:radial-gradient(circle,#0b0a09 0 54%,transparent 55%),conic-gradient(#e6c878 0 25%,#8a6419 0 50%,#e6c878 0 75%,#8a6419 0);
+    display:grid;place-items:center;box-shadow:0 0 0 2px #0b0a09,0 6px 16px rgba(0,0,0,.6)}
+  .compass span{position:absolute;font-family:var(--font-serif);font-weight:900;font-size:13px;color:#f0d48a}
+  .compass .me{color:#e8513f}
+  .river{position:absolute;left:50%;top:44%;transform:translate(-50%,62px);display:flex;gap:2px}
+  .hand{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:2px;align-items:flex-end}
+  .opp{position:absolute;display:flex;gap:1px}
+  .opp.top{top:14px;left:50%;transform:translateX(-50%)}
+  .opp.left{left:14px;top:50%;transform:translateY(-50%) rotate(90deg)}
+  .opp.right{right:14px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+  .qh-tile{display:block}
+  .last{filter:drop-shadow(0 0 8px rgba(240,212,138,.95))}
+  .lamp{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 40%,transparent 50%,rgba(0,0,0,.55));pointer-events:none}
+</style></head>
+<body>
+<div class="table">
+  <div class="rail"></div><div class="fret"></div>
+  <div class="felt">
+    <div class="opp top" id="top"></div><div class="opp left" id="left"></div><div class="opp right" id="right"></div>
+    <div class="compass"><span style="top:6px">北</span><span style="right:8px">西</span><span style="left:8px">东</span><span class="me" style="bottom:6px">南</span></div>
+    <div class="river" id="river"></div>
+    <div class="hand" id="hand"></div>
+    <div class="lamp"></div>
+  </div>
+</div>
+<script src="../Tile/tiles.js"></script>
+<script>
+(function(){
+  var T=window.QHTiles;
+  var backs=function(n){var s='';for(var i=0;i<n;i++)s+=T.back('oxblood',{size:22});return s;};
+  document.getElementById('top').innerHTML=backs(13);
+  document.getElementById('left').innerHTML=backs(13);
+  document.getElementById('right').innerHTML=backs(13);
+  var river=['d3','w7','E','t5','Z','d9'];
+  document.getElementById('river').innerHTML=river.map(function(c,i){return '<span class="'+(i===river.length-1?'last':'')+'">'+T.tile(c,{size:34})+'</span>';}).join('');
+  var hand=['w1','w2','w3','t4','t5','t6','d7','d7','d8','F','F','F','B','h1'];
+  document.getElementById('hand').innerHTML=hand.map(function(c){return T.tile(c,{size:46,level:1});}).join('');
+})();
+</script>
+</body></html>

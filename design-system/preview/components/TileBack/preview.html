@@ -1,0 +1,27 @@
+<!-- @dsCard group="牌 Tiles" height=300 subtitle="三种牌背 · 牌墙尺寸 · 侧面露出牌背色" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>TileBack</title>
+<style>
+  body{margin:0;padding:var(--space-6) var(--space-4);background:var(--felt);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.08),transparent 60%);color:#f4ead6;font-family:var(--font-sans)}
+  .row{display:flex;gap:var(--space-8);flex-wrap:wrap;align-items:flex-end}
+  .c{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+  .pair{display:flex;gap:6px;align-items:flex-end}
+  .cap{font-size:12px;line-height:18px;color:#e2c27a;letter-spacing:.08em}
+  .sub{font-size:11px;line-height:16px;color:#cdbfa4}
+  .wall{display:flex;gap:1px}
+  .qh-tile{display:block}
+</style></head>
+<body>
+<div class="row" id="r"></div>
+<script src="../Tile/tiles.js"></script>
+<script>
+(function(){
+  var T=window.QHTiles;
+  var C=[['oxblood','朱漆四合如意（默认）','对称四瓣 + 中心菱形'],['lacquer','黑漆描金卷云','上下左右对称的卷云 + 朱红宝珠'],['glass','彩窗','门面彩色玻璃拱窗']];
+  document.getElementById('r').innerHTML=C.map(function(c){
+    return '<div class="c"><div class="pair">'+T.back(c[0],{size:72})+T.tile('t1',{size:52})+'</div><div class="wall">'+[0,1,2,3,4,5].map(function(){return T.back(c[0],{size:22});}).join('')+'</div><span class="cap">'+c[1]+'</span><span class="sub">'+c[2]+'</span></div>';
+  }).join('');
+})();
+</script>
+</body></html>

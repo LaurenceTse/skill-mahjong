@@ -1,0 +1,25 @@
+<!-- @dsCard group="事件 Moments" height=260 subtitle="被胡：去饱和 · 下沉 · 灰烬（循环）" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>LoseVeil</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);font-family:var(--font-sans)}
+  .stage{position:relative;height:220px;border-radius:var(--radius-md);background:var(--felt);overflow:hidden;animation:desat 3s var(--ease-sink) infinite}
+  .hand{position:absolute;left:50%;bottom:36px;display:flex;gap:6px;transform:translateX(-50%);animation:sink 3s var(--ease-sink) infinite}
+  .tile{width:40px;height:55px;border-radius:var(--radius-tile);background:var(--ivory);box-shadow:var(--shadow-contact);display:grid;place-items:center;font-family:var(--font-serif);font-weight:700;font-size:22px;color:var(--tile-blue)}
+  .ash{position:absolute;top:-10px;width:5px;height:5px;border-radius:var(--radius-pill);background:var(--event-lose);opacity:0;animation:ash 3s linear infinite}
+  .tag{position:absolute;left:50%;top:48px;transform:translateX(-50%);font-family:var(--font-display);font-size:22px;line-height:30px;letter-spacing:.2em;color:#ec8a7a;opacity:0;animation:tag 3s linear infinite}
+  @keyframes desat{0%,8%{filter:saturate(1)}50%,100%{filter:saturate(.35)}}
+  @keyframes sink{0%,8%{transform:translateX(-50%)}50%,100%{transform:translateX(-50%) translateY(8px);opacity:.85}}
+  @keyframes ash{0%,10%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(240px)}}
+  @keyframes tag{0%,10%{opacity:0}18%,40%{opacity:1}55%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.stage,.hand,.ash,.tag{animation:none}.stage{filter:saturate(.6)}.ash{display:none}}
+</style></head>
+<body>
+<div class="stage">
+  <span class="ash" style="left:12%;animation-delay:.1s"></span><span class="ash" style="left:28%;animation-delay:.5s"></span><span class="ash" style="left:46%;animation-delay:.3s"></span>
+  <span class="ash" style="left:61%;animation-delay:.8s"></span><span class="ash" style="left:77%;animation-delay:.2s"></span><span class="ash" style="left:90%;animation-delay:.6s"></span>
+  <span class="tag">点炮</span>
+  <div class="hand"><span class="tile">東</span><span class="tile">南</span><span class="tile">西</span><span class="tile">北</span><span class="tile">北</span></div>
+</div>
+</body></html>

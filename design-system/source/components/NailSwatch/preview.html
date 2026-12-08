@@ -1,0 +1,74 @@
+<!-- @dsCard group="手部 Hands" height=420 subtitle="写实单甲样式卡 · 6 种质感 · 导入质检用 5 甲型对照" -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>NailSwatch</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-4)}
+  .card{width:116px;border-radius:var(--radius-md);background:var(--surface-1);box-shadow:0 0 0 1px var(--hairline);overflow:hidden}
+  .card svg{display:block;width:116px;height:150px;background:radial-gradient(ellipse at 50% 30%,#3a2a20,#120f0d 80%)}
+  .meta{padding:6px 8px 8px;font-size:12px;line-height:18px}
+  .meta small{display:block;font-size:11px;line-height:16px;color:var(--ink-muted)}
+  .rb{height:3px}
+  .sec{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;color:var(--ink-muted);margin:0 0 var(--space-2)}
+</style></head>
+<body>
+<p class="sec">质感</p>
+<div class="row" id="fin"></div>
+<p class="sec">导入质检 · 同一张图套 5 种甲型</p>
+<div class="row" id="shapes"></div>
+<script>
+(function(){
+  var cs=getComputedStyle(document.documentElement);
+  function tok(n,f){return cs.getPropertyValue('--'+n).trim()||f;}
+  function hex(h){h=h.replace('#','');return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16);});}
+  function mix(a,b,t){var x=hex(a),y=hex(b);return '#'+x.map(function(v,i){return ('0'+Math.round(v+(y[i]-v)*t).toString(16)).slice(-2);}).join('');}
+  var skin=tok('skin-2','#e2b598'), dark=mix(skin,'#2a120a',.35), lite=mix(skin,'#fff4ec',.25);
+  var SH={
+    '杏仁':function(w,h){return 'M0 '+h+'V'+h*.42+'C0 '+h*.12+' '+w*.28+' 0 '+w/2+' 0C'+w*.72+' 0 '+w+' '+h*.12+' '+w+' '+h*.42+'V'+h+'Z';},
+    '方圆':function(w,h){return 'M0 '+h+'V'+h*.14+'Q0 0 '+w*.16+' 0H'+w*.84+'Q'+w+' 0 '+w+' '+h*.14+'V'+h+'Z';},
+    '芭蕾':function(w,h){return 'M0 '+h+'V'+h*.36+'L'+w*.2+' 0H'+w*.8+'L'+w+' '+h*.36+'V'+h+'Z';},
+    '尖形':function(w,h){return 'M0 '+h+'V'+h*.5+'C0 '+h*.2+' '+w*.35+' '+h*.05+' '+w/2+' -'+h*.05+'C'+w*.65+' '+h*.05+' '+w+' '+h*.2+' '+w+' '+h*.5+'V'+h+'Z';},
+    '圆形':function(w,h){return 'M0 '+h+'V'+w/2+'A'+w/2+' '+w/2+' 0 0 1 '+w+' '+w/2+'V'+h+'Z';}
+  };
+  var pat="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80"><rect width="60" height="80" fill="#f4efe4"/><g fill="none" stroke="#1d3a8a" stroke-width="3"><path d="M-5 30c10-15 20 10 30 0s15-15 25-5 15 10 20 0"/><path d="M-5 62c10-15 20 10 30 0s15-15 25-5 15 10 20 0"/></g><circle cx="20" cy="14" r="6" fill="#1d3a8a"/><circle cx="44" cy="46" r="5" fill="#1d3a8a"/></svg>');
+  var n=0;
+  function nail(o){
+    var id='n'+(n++), W=116,H=150, fw=62, fx=(W-fw)/2, nw=44, nh=60, nx=(W-nw)/2, ny=22, P=SH[o.shape](nw,nh);
+    var s='<svg viewBox="0 0 116 150"><defs>'+
+      '<linearGradient id="'+id+'s" x1="0" x2="1"><stop offset="0" stop-color="'+dark+'"/><stop offset=".3" stop-color="'+skin+'"/><stop offset=".55" stop-color="'+lite+'"/><stop offset=".85" stop-color="'+skin+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'+
+      '<linearGradient id="'+id+'c" x1="0" x2="1"><stop offset="0" stop-opacity=".55"/><stop offset=".22" stop-opacity=".08"/><stop offset=".55" stop-opacity="0"/><stop offset=".85" stop-opacity=".2"/><stop offset="1" stop-opacity=".6"/></linearGradient>'+
+      '<linearGradient id="'+id+'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".25"/></linearGradient>'+
+      (o.grad?'<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1">'+o.grad.map(function(c,i,a){return '<stop offset="'+i/(a.length-1)+'" stop-color="'+c+'"/>';}).join('')+'</linearGradient>':'')+
+      '<filter id="'+id+'b"><feGaussianBlur stdDeviation="1.6"/></filter>'+
+      '<clipPath id="'+id+'k"><path transform="translate('+nx+' '+ny+')" d="'+P+'"/></clipPath></defs>';
+    s+='<rect x="'+fx+'" y="12" width="'+fw+'" height="160" rx="31" fill="url(#'+id+'s)"/>';
+    s+='<path transform="translate('+(nx-2)+' '+(ny+2)+')" d="'+SH[o.shape](nw+4,nh+2)+'" fill="'+dark+'" opacity=".55" filter="url(#'+id+'b)"/>';
+    var bed=mix(skin,'#f6c9c4',.6), base='';
+    if(o.sheer) base+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="'+bed+'"/>';
+    if(o.img) base+='<image href="'+o.img+'" x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" preserveAspectRatio="xMidYMid slice"/>';
+    else base+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="'+(o.grad?'url(#'+id+'g)':o.fill)+'" opacity="'+(1-(o.sheer||0))+'"/>';
+    if(o.cat) base+='<ellipse cx="'+(nx+nw*.45)+'" cy="'+(ny+nh*.5)+'" rx="'+nw*.12+'" ry="'+nh*.7+'" fill="#9db3ea" opacity=".85" filter="url(#'+id+'b)"/>';
+    if(o.sheer) base+='<ellipse cx="58" cy="'+(ny+nh)+'" rx="'+nw*.32+'" ry="'+nh*.18+'" fill="#fff" opacity=".45"/>';
+    base+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh*.1+'" fill="#fff" opacity="'+(o.sheer?.45:.12)+'"/>';
+    base+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="url(#'+id+'c)"/><rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="url(#'+id+'l)"/>';
+    if(!o.matte) base+='<ellipse cx="'+(nx+nw*.33)+'" cy="'+(ny+nh*.45)+'" rx="'+nw*.07+'" ry="'+nh*.3+'" fill="#fff" opacity="'+(o.soft?.45:.75)+'" filter="url(#'+id+'b)"/><ellipse cx="'+(nx+nw*.72)+'" cy="'+(ny+nh*.3)+'" rx="'+nw*.03+'" ry="'+nh*.1+'" fill="#fff" opacity=".5"/>';
+    s+='<g clip-path="url(#'+id+'k)">'+base+'</g>';
+    if(!o.matte) s+='<path transform="translate('+nx+' '+ny+')" d="'+P+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>';
+    s+='<path d="M'+(nx-3)+' '+(ny+nh-2)+'Q58 '+(ny+nh*.84)+' '+(nx+nw+3)+' '+(ny+nh-2)+'L'+(nx+nw+3)+' '+(ny+nh+8)+'L'+(nx-3)+' '+(ny+nh+8)+'Z" fill="'+skin+'"/><path d="M'+(nx-1)+' '+(ny+nh-3)+'Q58 '+(ny+nh*.84)+' '+(nx+nw+1)+' '+(ny+nh-3)+'" stroke="'+dark+'" stroke-opacity=".5" stroke-width="1" fill="none"/>';
+    return s+'</svg>';
+  }
+  function card(o){return '<div class="card">'+nail(o)+'<div class="rb" style="background:var(--rarity-'+o.r+')"></div><div class="meta">'+o.name+'<small>'+o.shape+' · '+o.fin+'</small></div></div>';}
+  var F=[
+    {name:'朱砂',fin:'镜面',shape:'杏仁',fill:'#b8322a',r:'common'},
+    {name:'果冻裸粉',fin:'果冻',shape:'方圆',fill:'#e8a9a6',sheer:.45,r:'common'},
+    {name:'青花缠枝',fin:'釉面',shape:'杏仁',img:pat,soft:1,r:'rare'},
+    {name:'香槟鎏金',fin:'金属',shape:'芭蕾',grad:['#fbe9b0','#b8913a','#6e511a','#f0d48a'],r:'epic'},
+    {name:'孔雀猫眼',fin:'猫眼',shape:'尖形',fill:'#0f2f2c',cat:1,r:'legend'},
+    {name:'墨绿磨砂',fin:'磨砂',shape:'圆形',fill:'#1f4a3a',matte:1,r:'fine'}
+  ];
+  document.getElementById('fin').innerHTML=F.map(card).join('');
+  document.getElementById('shapes').innerHTML=Object.keys(SH).map(function(k){return card({name:'青花缠枝',fin:'釉面',shape:k,img:pat,soft:1,r:'rare'});}).join('');
+})();
+</script>
+</body></html>

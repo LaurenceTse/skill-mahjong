@@ -1,0 +1,146 @@
+<!-- @dsCard group="手部 Hands" height=560 subtitle="写实指尖特写 · 甲面分层渲染 · 本地导入美甲图片（不上传）" -->
+<!doctype html>
+<html lang="zh-CN" data-theme="nocturne">
+<head><link rel="stylesheet" href="../../tokens.css"><meta charset="utf-8"><title>HandCloseup</title>
+<style>
+  body{margin:0;padding:var(--space-4);background:var(--surface-0);color:var(--ink);font-family:var(--font-sans)}
+  .wrap{display:flex;gap:var(--space-6);flex-wrap:wrap;align-items:flex-start}
+  .stage{flex:1 1 520px;max-width:640px;border-radius:var(--radius-lg);overflow:hidden;position:relative;
+    background:radial-gradient(ellipse at 50% 20%,#3a2a20,#0e0c0b 75%);box-shadow:0 0 0 1px var(--hairline),var(--shadow-card)}
+  .stage svg{display:block;width:100%;height:auto}
+  .panel{flex:1 1 240px;min-width:240px}
+  h3{font-family:var(--font-display);font-weight:400;font-size:22px;line-height:30px;margin:0 0 var(--space-1)}
+  .sub{font-size:12px;line-height:18px;color:var(--ink-muted);margin:0 0 var(--space-3)}
+  .lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.16em;color:var(--ink-muted);margin:var(--space-4) 0 var(--space-2)}
+  .opts{display:flex;gap:var(--space-2);flex-wrap:wrap}
+  .opt{border:1px solid var(--hairline);background:var(--surface-1);color:var(--ink);border-radius:var(--radius-pill);padding:6px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .opt[aria-pressed="true"]{border-color:var(--peony);box-shadow:0 0 0 2px var(--peony)}
+  .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+  .upload{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--peony);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .upload input{display:none}
+  .note{font-size:11px;line-height:16px;color:var(--ink-muted);margin-top:6px}
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:var(--space-2)}
+  .layers label{font-size:11px;color:var(--ink-muted);display:flex;gap:4px;align-items:center}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="stage"><svg id="hand" viewBox="0 0 640 420" aria-label="主角右手指尖特写"></svg></div>
+  <div class="panel">
+    <h3 id="title">朱砂 · 镜面</h3>
+    <p class="sub">胡牌推倒那一帧的构图：四指压在牌上，指甲正面朝镜头。</p>
+    <div class="lbl">甲面</div><div class="opts" id="finish"></div>
+    <div class="lbl">甲型</div><div class="opts" id="shape"></div>
+    <div class="lbl">肤色</div><div class="opts" id="skin"></div>
+    <div class="lbl">导入美甲图片</div>
+    <label class="upload"><input type="file" id="file" accept="image/*">选择一张美甲照片 / 图案</label>
+    <p class="note">图片只在本机读取，不会上传。导入后自动裁切到甲型，再叠加弧度阴影、甲半月与顶油高光。</p>
+    <div class="lbl">渲染分层</div>
+    <div class="layers" id="layers"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var cs=getComputedStyle(document.documentElement);
+  function tok(n,f){var v=cs.getPropertyValue('--'+n).trim();return v||f;}
+  function hex(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+  function mix(a,b,t){var x=hex(a),y=hex(b);return '#'+x.map(function(v,i){return ('0'+Math.round(v+(y[i]-v)*t).toString(16)).slice(-2);}).join('');}
+  var SKINS=[1,2,3,4,5,6].map(function(i){return tok('skin-'+i,['#f3d6c2','#e2b598','#c58b68','#9a6347','#6e4330','#4a2c20'][i-1]);});
+  var qhPattern="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="160"><rect width="120" height="160" fill="#f7f3ea"/><g fill="none" stroke="#1d3a8a" stroke-width="5" stroke-linecap="round"><path d="M-10 60c20-30 40 20 60 0s30-30 50-10 30 20 40 0"/><path d="M-10 120c20-30 40 20 60 0s30-30 50-10 30 20 40 0"/></g><g fill="#1d3a8a"><circle cx="40" cy="30" r="10"/><circle cx="90" cy="95" r="9"/><circle cx="25" cy="145" r="8"/></g><g fill="#f7f3ea"><circle cx="40" cy="30" r="4"/><circle cx="90" cy="95" r="3.5"/></g></svg>');
+  var FIN=[
+    {id:'cinnabar',name:'朱砂 · 镜面',sw:'#b8322a',fill:'#b8322a',sheer:0},
+    {id:'jelly',name:'果冻裸粉',sw:'#e8b4b0',fill:'#e8a9a6',sheer:.45},
+    {id:'qinghua',name:'青花 · 釉面',sw:'#1d3a8a',img:qhPattern,sheer:0},
+    {id:'gilt',name:'鎏金 · 镜面粉',sw:'#d9b35a',grad:['#fbe9b0','#b8913a','#6e511a','#f0d48a'],sheer:0},
+    {id:'cat',name:'猫眼 · 墨蓝',sw:'#1b2a4a',fill:'#141c33',cat:1,sheer:0}
+  ];
+  var SHAPES={
+    '杏仁':function(w,h){return 'M0 '+h+' V'+(h*.42)+' C0 '+(h*.12)+' '+(w*.28)+' 0 '+(w/2)+' 0 C'+(w*.72)+' 0 '+w+' '+(h*.12)+' '+w+' '+(h*.42)+' V'+h+' Z';},
+    '方圆':function(w,h){return 'M0 '+h+' V'+(h*.14)+' Q0 0 '+(w*.16)+' 0 H'+(w*.84)+' Q'+w+' 0 '+w+' '+(h*.14)+' V'+h+' Z';},
+    '芭蕾':function(w,h){return 'M0 '+h+' V'+(h*.36)+' L'+(w*.2)+' 0 H'+(w*.8)+' L'+w+' '+(h*.36)+' V'+h+' Z';},
+    '尖形':function(w,h){return 'M0 '+h+' V'+(h*.5)+' C0 '+(h*.2)+' '+(w*.35)+' '+(h*.05)+' '+(w/2)+' -'+(h*.05)+' C'+(w*.65)+' '+(h*.05)+' '+w+' '+(h*.2)+' '+w+' '+(h*.5)+' V'+h+' Z';},
+    '圆形':function(w,h){return 'M0 '+h+' V'+(w/2)+' A'+(w/2)+' '+(w/2)+' 0 0 1 '+w+' '+(w/2)+' V'+h+' Z';}
+  };
+  var st={fin:FIN[0],shape:'杏仁',skin:SKINS[1],upload:null,layers:{base:1,curve:1,lunula:1,cuticle:1,spec:1,coat:1},cat:.4};
+  // 手指：x 中心, 指尖 y, 宽, 倾角, 长度（指甲宽高按手指宽算）
+  var F=[[205,120,70,-7,330],[300,88,76,-2,360],[392,104,72,4,340],[474,150,62,10,300]];
+  function defs(){
+    var d='<defs>'+
+      '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>'+
+      '<filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>'+
+      '<filter id="blur1"><feGaussianBlur stdDeviation="1"/></filter>'+
+      '<linearGradient id="curve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>'+
+      '<linearGradient id="len" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'+
+      '<radialGradient id="tipred" cx=".5" cy=".15" r=".6"><stop offset="0" stop-color="#d0574e" stop-opacity=".35"/><stop offset="1" stop-color="#d0574e" stop-opacity="0"/></radialGradient>'+
+      '<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cba8"/></linearGradient>';
+    if(st.fin.grad) d+='<linearGradient id="nailgrad" x1="0" y1="0" x2="1" y2="1">'+st.fin.grad.map(function(c,i,a){return '<stop offset="'+(i/(a.length-1))+'" stop-color="'+c+'"/>';}).join('')+'</linearGradient>';
+    return d+'</defs>';
+  }
+  function finger(f,i){
+    var cx=f[0],ty=f[1],w=f[2],rot=f[3],len=f[4],x=cx-w/2;
+    var sk=st.skin, dark=mix(sk,'#2a120a',.35), lite=mix(sk,'#fff4ec',.25);
+    var gid='sk'+i;
+    var g='<linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+dark+'"/><stop offset=".3" stop-color="'+sk+'"/><stop offset=".55" stop-color="'+lite+'"/><stop offset=".85" stop-color="'+sk+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>';
+    var s='<g transform="rotate('+rot+' '+cx+' '+(ty+len)+')">'+g+
+      '<rect x="'+(x+6)+'" y="'+(ty+10)+'" width="'+w+'" height="'+len+'" rx="'+(w/2)+'" fill="#000" opacity=".45" filter="url(#soft)"/>'+
+      '<rect x="'+x+'" y="'+ty+'" width="'+w+'" height="'+len+'" rx="'+(w/2)+'" fill="url(#'+gid+')"/>'+
+      '<rect x="'+x+'" y="'+ty+'" width="'+w+'" height="'+(w*1.4)+'" rx="'+(w/2)+'" fill="url(#tipred)"/>'+
+      '<path d="M'+(x+w*.22)+' '+(ty+len*.42)+' q'+(w*.28)+' 6 '+(w*.56)+' 0 M'+(x+w*.26)+' '+(ty+len*.46)+' q'+(w*.24)+' 4 '+(w*.48)+' 0" stroke="'+dark+'" stroke-opacity=".35" stroke-width="1.4" fill="none" filter="url(#blur1)"/>';
+    // 指甲
+    var nw=w*.7, nh=w*1.02, nx=cx-nw/2, ny=ty+w*.12, P=SHAPES[st.shape](nw,nh), clip='nc'+i;
+    s+='<clipPath id="'+clip+'"><path transform="translate('+nx+' '+ny+')" d="'+P+'"/></clipPath>';
+    // 甲沟阴影
+    s+='<path transform="translate('+(nx-2)+' '+(ny+2)+')" d="'+SHAPES[st.shape](nw+4,nh+2)+'" fill="'+dark+'" opacity=".55" filter="url(#blur2)"/>';
+    var L=st.layers, base='';
+    if(L.base){
+      if(st.upload) base='<image href="'+st.upload+'" x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" preserveAspectRatio="xMidYMid slice"/>';
+      else if(st.fin.img) base='<image href="'+st.fin.img+'" x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" preserveAspectRatio="xMidYMid slice"/>';
+      else if(st.fin.grad) base='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="url(#nailgrad)"/>';
+      else base='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="'+st.fin.fill+'" opacity="'+(1-st.fin.sheer)+'"/>';
+      if(st.fin.sheer) base='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="'+mix(sk,'#f6c9c4',.6)+'"/>'+base;
+      if(st.fin.cat&&!st.upload) base+='<ellipse cx="'+(nx+nw*st.cat)+'" cy="'+(ny+nh*.5)+'" rx="'+(nw*.12)+'" ry="'+(nh*.7)+'" fill="#9db3ea" opacity=".85" filter="url(#blur2)"/>';
+    } else base='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="'+mix(sk,'#f6c9c4',.6)+'"/>';
+    var lay=base;
+    if(L.free) {}
+    lay+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+(nh*.1)+'" fill="#fff" opacity="'+(st.fin.sheer?.45:.12)+'"/>'; // 游离缘
+    if(L.lunula&&(st.fin.sheer||!L.base)) lay+='<ellipse cx="'+cx+'" cy="'+(ny+nh)+'" rx="'+(nw*.32)+'" ry="'+(nh*.18)+'" fill="#fff" opacity=".45"/>';
+    if(L.curve) lay+='<rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="url(#curve)"/><rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" fill="url(#len)"/>';
+    if(L.spec) lay+='<ellipse cx="'+(nx+nw*.33)+'" cy="'+(ny+nh*.45)+'" rx="'+(nw*.07)+'" ry="'+(nh*.3)+'" fill="#fff" opacity=".75" filter="url(#blur1)"/><ellipse cx="'+(nx+nw*.72)+'" cy="'+(ny+nh*.3)+'" rx="'+(nw*.03)+'" ry="'+(nh*.1)+'" fill="#fff" opacity=".5"/>';
+    s+='<g clip-path="url(#'+clip+')">'+lay+'</g>';
+    if(L.coat) s+='<path transform="translate('+nx+' '+ny+')" d="'+P+'" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>';
+    if(L.cuticle) s+='<path d="M'+(nx-3)+' '+(ny+nh-2)+' Q'+cx+' '+(ny+nh-nh*.16)+' '+(nx+nw+3)+' '+(ny+nh-2)+' L'+(nx+nw+3)+' '+(ny+nh+8)+' L'+(nx-3)+' '+(ny+nh+8)+'Z" fill="'+sk+'"/>'+
+      '<path d="M'+(nx-1)+' '+(ny+nh-3)+' Q'+cx+' '+(ny+nh-nh*.16)+' '+(nx+nw+1)+' '+(ny+nh-3)+'" stroke="'+dark+'" stroke-opacity=".5" stroke-width="1.2" fill="none"/>';
+    return s+'</g>';
+  }
+  function draw(){
+    var tiles='';
+    for(var i=0;i<6;i++){var x=40+i*96;tiles+='<rect x="'+x+'" y="292" width="88" height="22" rx="6" fill="#6e120d"/><rect x="'+x+'" y="196" width="88" height="104" rx="8" fill="url(#tile)"/><rect x="'+(x+6)+'" y="202" width="76" height="92" rx="5" fill="none" stroke="#c9a24f" stroke-width="2"/>';}
+    var bangle='<ellipse cx="350" cy="414" rx="190" ry="34" fill="none" stroke="#5f9c87" stroke-width="22" opacity=".9"/><ellipse cx="350" cy="406" rx="182" ry="26" fill="none" stroke="#d3efe2" stroke-width="3" opacity=".6"/>';
+    var palm='<path d="M150 330 C170 300 520 300 540 330 L560 430 H130Z" fill="'+st.skin+'"/>';
+    var light='';
+    document.getElementById('hand').innerHTML=defs()+light+tiles+palm+F.map(finger).join('')+bangle;
+    document.getElementById('title').textContent=st.upload?'导入款 · 预览':st.fin.name;
+  }
+  function opts(id,list,isOn,label,pick){
+    var el=document.getElementById(id);el.innerHTML='';
+    list.forEach(function(it){var b=document.createElement('button');b.className='opt';b.innerHTML=label(it);b.setAttribute('aria-pressed',String(isOn(it)));b.onclick=function(){pick(it);build();};el.appendChild(b);});
+  }
+  function build(){
+    opts('finish',FIN,function(f){return !st.upload&&f===st.fin;},function(f){return '<span class="sw" style="background:'+f.sw+'"></span>'+f.name.split(' · ')[0];},function(f){st.fin=f;st.upload=null;});
+    opts('shape',Object.keys(SHAPES),function(k){return k===st.shape;},function(k){return k;},function(k){st.shape=k;});
+    opts('skin',SKINS,function(s){return s===st.skin;},function(s,i){return '<span class="sw" style="background:'+s+'"></span>';},function(s){st.skin=s;});
+    var names={base:'底色',curve:'弧度',lunula:'甲半月',cuticle:'甲沟皮',spec:'高光',coat:'顶油边'};
+    document.getElementById('layers').innerHTML=Object.keys(names).map(function(k){return '<label><input type="checkbox" data-k="'+k+'"'+(st.layers[k]?' checked':'')+'>'+names[k]+'</label>';}).join('');
+    document.querySelectorAll('#layers input').forEach(function(c){c.onchange=function(){st.layers[c.dataset.k]=c.checked?1:0;draw();};});
+    draw();
+  }
+  document.getElementById('file').onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var r=new FileReader();r.onload=function(){st.upload=r.result;build();};r.readAsDataURL(f);
+  };
+  document.querySelector('.stage').addEventListener('pointermove',function(e){
+    if(!st.fin.cat||st.upload)return;var b=e.currentTarget.getBoundingClientRect();st.cat=.2+.6*((e.clientX-b.left)/b.width);draw();
+  });
+  build();
+})();
+</script>
+</body></html>

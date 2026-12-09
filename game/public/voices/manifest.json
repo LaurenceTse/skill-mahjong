@@ -1,5 +1,395 @@
 {
   "personas": {
+    "me": {
+      "discard": {
+        "0": [
+          "me/discard_0_0.m4a"
+        ],
+        "1": [
+          "me/discard_1_0.m4a"
+        ],
+        "2": [
+          "me/discard_2_0.m4a"
+        ],
+        "3": [
+          "me/discard_3_0.m4a"
+        ],
+        "4": [
+          "me/discard_4_0.m4a"
+        ],
+        "5": [
+          "me/discard_5_0.m4a"
+        ],
+        "6": [
+          "me/discard_6_0.m4a"
+        ],
+        "7": [
+          "me/discard_7_0.m4a"
+        ],
+        "8": [
+          "me/discard_8_0.m4a"
+        ],
+        "9": [
+          "me/discard_9_0.m4a",
+          "me/discard_9_1.m4a"
+        ],
+        "10": [
+          "me/discard_10_0.m4a"
+        ],
+        "11": [
+          "me/discard_11_0.m4a"
+        ],
+        "12": [
+          "me/discard_12_0.m4a"
+        ],
+        "13": [
+          "me/discard_13_0.m4a"
+        ],
+        "14": [
+          "me/discard_14_0.m4a"
+        ],
+        "15": [
+          "me/discard_15_0.m4a"
+        ],
+        "16": [
+          "me/discard_16_0.m4a"
+        ],
+        "17": [
+          "me/discard_17_0.m4a"
+        ],
+        "18": [
+          "me/discard_18_0.m4a",
+          "me/discard_18_1.m4a",
+          "me/discard_18_2.m4a"
+        ],
+        "19": [
+          "me/discard_19_0.m4a",
+          "me/discard_19_1.m4a"
+        ],
+        "20": [
+          "me/discard_20_0.m4a"
+        ],
+        "21": [
+          "me/discard_21_0.m4a"
+        ],
+        "22": [
+          "me/discard_22_0.m4a"
+        ],
+        "23": [
+          "me/discard_23_0.m4a"
+        ],
+        "24": [
+          "me/discard_24_0.m4a"
+        ],
+        "25": [
+          "me/discard_25_0.m4a"
+        ],
+        "26": [
+          "me/discard_26_0.m4a"
+        ],
+        "27": [
+          "me/discard_27_0.m4a"
+        ],
+        "28": [
+          "me/discard_28_0.m4a"
+        ],
+        "29": [
+          "me/discard_29_0.m4a"
+        ],
+        "30": [
+          "me/discard_30_0.m4a"
+        ],
+        "31": [
+          "me/discard_31_0.m4a",
+          "me/discard_31_1.m4a"
+        ],
+        "32": [
+          "me/discard_32_0.m4a",
+          "me/discard_32_1.m4a"
+        ],
+        "33": [
+          "me/discard_33_0.m4a",
+          "me/discard_33_1.m4a"
+        ],
+        "34": [
+          "me/discard_34_0.m4a"
+        ],
+        "35": [
+          "me/discard_35_0.m4a"
+        ],
+        "36": [
+          "me/discard_36_0.m4a"
+        ],
+        "37": [
+          "me/discard_37_0.m4a"
+        ],
+        "38": [
+          "me/discard_38_0.m4a"
+        ],
+        "39": [
+          "me/discard_39_0.m4a"
+        ],
+        "40": [
+          "me/discard_40_0.m4a"
+        ],
+        "41": [
+          "me/discard_41_0.m4a"
+        ]
+      },
+      "flower": {
+        "34": [
+          "me/flower_34_0.m4a"
+        ],
+        "35": [
+          "me/flower_35_0.m4a"
+        ],
+        "36": [
+          "me/flower_36_0.m4a"
+        ],
+        "37": [
+          "me/flower_37_0.m4a"
+        ],
+        "38": [
+          "me/flower_38_0.m4a"
+        ],
+        "39": [
+          "me/flower_39_0.m4a"
+        ],
+        "40": [
+          "me/flower_40_0.m4a"
+        ],
+        "41": [
+          "me/flower_41_0.m4a"
+        ],
+        "default": [
+          "me/flower_default_0.m4a"
+        ]
+      },
+      "chi": {
+        "default": [
+          "me/chi_default_0.m4a",
+          "me/chi_default_1.m4a",
+          "me/chi_default_2.m4a"
+        ]
+      },
+      "peng": {
+        "default": [
+          "me/peng_default_0.m4a",
+          "me/peng_default_1.m4a",
+          "me/peng_default_2.m4a"
+        ]
+      },
+      "gang": {
+        "default": [
+          "me/gang_default_0.m4a",
+          "me/gang_default_1.m4a",
+          "me/gang_default_2.m4a"
+        ]
+      },
+      "hu": {
+        "default": [
+          "me/hu_default_0.m4a",
+          "me/hu_default_1.m4a",
+          "me/hu_default_2.m4a"
+        ]
+      },
+      "zimo": {
+        "default": [
+          "me/zimo_default_0.m4a",
+          "me/zimo_default_1.m4a",
+          "me/zimo_default_2.m4a"
+        ]
+      },
+      "qiao": {
+        "default": [
+          "me/qiao_default_0.m4a",
+          "me/qiao_default_1.m4a",
+          "me/qiao_default_2.m4a"
+        ]
+      },
+      "ting": {
+        "default": [
+          "me/ting_default_0.m4a"
+        ]
+      },
+      "hu_from_shang": {
+        "default": [
+          "me/hu_from_shang_default_0.m4a",
+          "me/hu_from_shang_default_1.m4a"
+        ]
+      },
+      "hu_from_dui": {
+        "default": [
+          "me/hu_from_dui_default_0.m4a",
+          "me/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "me/hu_from_xia_default_0.m4a",
+          "me/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "me/gang_from_shang_default_0.m4a",
+          "me/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "me/gang_from_dui_default_0.m4a",
+          "me/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "me/gang_from_xia_default_0.m4a",
+          "me/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "me/peng_from_shang_default_0.m4a",
+          "me/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "me/peng_from_dui_default_0.m4a",
+          "me/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "me/peng_from_xia_default_0.m4a",
+          "me/peng_from_xia_default_1.m4a"
+        ]
+      },
+      "dealIn": {
+        "default": [
+          "me/dealIn_default_0.m4a",
+          "me/dealIn_default_1.m4a",
+          "me/dealIn_default_2.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "me/beChi_default_0.m4a",
+          "me/beChi_default_1.m4a"
+        ]
+      },
+      "bePeng": {
+        "default": [
+          "me/bePeng_default_0.m4a",
+          "me/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "me/beGang_default_0.m4a",
+          "me/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "me/snatch_default_0.m4a",
+          "me/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "me/beSnatched_default_0.m4a",
+          "me/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "me/qiaoReact_default_0.m4a",
+          "me/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "me/bigSkill_default_0.m4a",
+          "me/bigSkill_default_1.m4a"
+        ]
+      },
+      "cancel": {
+        "default": [
+          "me/cancel_default_0.m4a",
+          "me/cancel_default_1.m4a"
+        ]
+      },
+      "beCancelled": {
+        "default": [
+          "me/beCancelled_default_0.m4a",
+          "me/beCancelled_default_1.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "me/ally_default_0.m4a",
+          "me/ally_default_1.m4a"
+        ]
+      },
+      "betray": {
+        "default": [
+          "me/betray_default_0.m4a",
+          "me/betray_default_1.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "me/beBetrayed_default_0.m4a",
+          "me/beBetrayed_default_1.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "me/concede_default_0.m4a",
+          "me/concede_default_1.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "me/praise_default_0.m4a",
+          "me/praise_default_1.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "me/gasp_default_0.m4a",
+          "me/gasp_default_1.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "me/start_default_0.m4a",
+          "me/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "me/winBig_default_0.m4a",
+          "me/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "me/loseBig_default_0.m4a",
+          "me/loseBig_default_1.m4a"
+        ]
+      },
+      "urgeReply": {
+        "default": [
+          "me/urgeReply_default_0.m4a",
+          "me/urgeReply_default_1.m4a",
+          "me/urgeReply_default_2.m4a",
+          "me/urgeReply_default_3.m4a"
+        ]
+      }
+    },
     "bailu": {
       "discard": {
         "0": [
@@ -59,7 +449,8 @@
         ],
         "18": [
           "bailu/discard_18_0.m4a",
-          "bailu/discard_18_1.m4a"
+          "bailu/discard_18_1.m4a",
+          "bailu/discard_18_2.m4a"
         ],
         "19": [
           "bailu/discard_19_0.m4a",
@@ -87,8 +478,7 @@
           "bailu/discard_26_0.m4a"
         ],
         "27": [
-          "bailu/discard_27_0.m4a",
-          "bailu/discard_27_1.m4a"
+          "bailu/discard_27_0.m4a"
         ],
         "28": [
           "bailu/discard_28_0.m4a"
@@ -195,80 +585,190 @@
           "bailu/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "bailu/qiao_default_0.m4a",
+          "bailu/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "bailu/ting_default_0.m4a",
-          "bailu/ting_default_1.m4a"
+          "bailu/ting_default_0.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_shang": {
         "default": [
-          "bailu/gangReaction_default_0.m4a"
+          "bailu/hu_from_shang_default_0.m4a",
+          "bailu/hu_from_shang_default_1.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_dui": {
         "default": [
-          "bailu/chiReaction_default_0.m4a"
+          "bailu/hu_from_dui_default_0.m4a",
+          "bailu/hu_from_dui_default_1.m4a"
         ]
       },
-      "beChi": {
+      "hu_from_xia": {
         "default": [
-          "bailu/beChi_default_0.m4a"
+          "bailu/hu_from_xia_default_0.m4a",
+          "bailu/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "bailu/gang_from_shang_default_0.m4a",
+          "bailu/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "bailu/gang_from_dui_default_0.m4a",
+          "bailu/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "bailu/gang_from_xia_default_0.m4a",
+          "bailu/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "bailu/peng_from_shang_default_0.m4a",
+          "bailu/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "bailu/peng_from_dui_default_0.m4a",
+          "bailu/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "bailu/peng_from_xia_default_0.m4a",
+          "bailu/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "bailu/dealIn_default_0.m4a"
+          "bailu/dealIn_default_0.m4a",
+          "bailu/dealIn_default_1.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "bailu/beChi_default_0.m4a",
+          "bailu/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "bailu/bePeng_default_0.m4a"
+          "bailu/bePeng_default_0.m4a",
+          "bailu/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "bailu/beGang_default_0.m4a",
+          "bailu/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "bailu/snatch_default_0.m4a",
+          "bailu/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "bailu/beSnatched_default_0.m4a",
+          "bailu/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "bailu/qiaoReact_default_0.m4a",
+          "bailu/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "bailu/bigSkill_default_0.m4a",
+          "bailu/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "bailu/cancel_default_0.m4a"
-        ]
-      },
-      "ally": {
-        "default": [
-          "bailu/ally_default_0.m4a"
+          "bailu/cancel_default_0.m4a",
+          "bailu/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "bailu/beCancelled_default_0.m4a"
+          "bailu/beCancelled_default_0.m4a",
+          "bailu/beCancelled_default_1.m4a"
+        ]
+      },
+      "ally": {
+        "default": [
+          "bailu/ally_default_0.m4a",
+          "bailu/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "bailu/betray_default_0.m4a"
+          "bailu/betray_default_0.m4a",
+          "bailu/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "bailu/beBetrayed_default_0.m4a"
-        ]
-      },
-      "praise": {
-        "default": [
-          "bailu/praise_default_0.m4a"
+          "bailu/beBetrayed_default_0.m4a",
+          "bailu/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "bailu/concede_default_0.m4a"
+          "bailu/concede_default_0.m4a",
+          "bailu/concede_default_1.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "bailu/praise_default_0.m4a",
+          "bailu/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "bailu/gasp_default_0.m4a"
+          "bailu/gasp_default_0.m4a",
+          "bailu/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "bailu/start_default_0.m4a"
+          "bailu/start_default_0.m4a",
+          "bailu/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "bailu/winBig_default_0.m4a",
+          "bailu/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "bailu/loseBig_default_0.m4a",
+          "bailu/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "bailu/urge_default_0.m4a",
+          "bailu/urge_default_1.m4a",
+          "bailu/urge_default_2.m4a"
         ]
       }
     },
@@ -299,12 +799,11 @@
           "shen/discard_7_0.m4a"
         ],
         "8": [
-          "shen/discard_8_0.m4a",
-          "shen/discard_8_1.m4a"
+          "shen/discard_8_0.m4a"
         ],
         "9": [
-          "shen/discard_9_1.m4a",
-          "shen/discard_9_0.m4a"
+          "shen/discard_9_0.m4a",
+          "shen/discard_9_1.m4a"
         ],
         "10": [
           "shen/discard_10_0.m4a"
@@ -332,7 +831,8 @@
         ],
         "18": [
           "shen/discard_18_0.m4a",
-          "shen/discard_18_1.m4a"
+          "shen/discard_18_1.m4a",
+          "shen/discard_18_2.m4a"
         ],
         "19": [
           "shen/discard_19_0.m4a",
@@ -360,8 +860,7 @@
           "shen/discard_26_0.m4a"
         ],
         "27": [
-          "shen/discard_27_0.m4a",
-          "shen/discard_27_1.m4a"
+          "shen/discard_27_0.m4a"
         ],
         "28": [
           "shen/discard_28_0.m4a"
@@ -377,12 +876,12 @@
           "shen/discard_31_1.m4a"
         ],
         "32": [
-          "shen/discard_32_1.m4a",
-          "shen/discard_32_0.m4a"
+          "shen/discard_32_0.m4a",
+          "shen/discard_32_1.m4a"
         ],
         "33": [
-          "shen/discard_33_1.m4a",
-          "shen/discard_33_0.m4a"
+          "shen/discard_33_0.m4a",
+          "shen/discard_33_1.m4a"
         ],
         "34": [
           "shen/discard_34_0.m4a"
@@ -468,80 +967,190 @@
           "shen/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "shen/qiao_default_0.m4a",
+          "shen/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "shen/ting_default_0.m4a",
-          "shen/ting_default_1.m4a"
+          "shen/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "shen/chiReaction_default_0.m4a"
+          "shen/hu_from_shang_default_0.m4a",
+          "shen/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "shen/gangReaction_default_0.m4a"
+          "shen/hu_from_dui_default_0.m4a",
+          "shen/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "shen/hu_from_xia_default_0.m4a",
+          "shen/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "shen/gang_from_shang_default_0.m4a",
+          "shen/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "shen/gang_from_dui_default_0.m4a",
+          "shen/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "shen/gang_from_xia_default_0.m4a",
+          "shen/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "shen/peng_from_shang_default_0.m4a",
+          "shen/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "shen/peng_from_dui_default_0.m4a",
+          "shen/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "shen/peng_from_xia_default_0.m4a",
+          "shen/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "shen/dealIn_default_0.m4a"
+          "shen/dealIn_default_0.m4a",
+          "shen/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "shen/beChi_default_0.m4a"
+          "shen/beChi_default_0.m4a",
+          "shen/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "shen/bePeng_default_0.m4a"
+          "shen/bePeng_default_0.m4a",
+          "shen/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "shen/beGang_default_0.m4a",
+          "shen/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "shen/snatch_default_0.m4a",
+          "shen/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "shen/beSnatched_default_0.m4a",
+          "shen/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "shen/qiaoReact_default_0.m4a",
+          "shen/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "shen/bigSkill_default_0.m4a",
+          "shen/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "shen/cancel_default_0.m4a"
+          "shen/cancel_default_0.m4a",
+          "shen/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "shen/beCancelled_default_0.m4a"
+          "shen/beCancelled_default_0.m4a",
+          "shen/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "shen/ally_default_0.m4a"
+          "shen/ally_default_0.m4a",
+          "shen/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "shen/betray_default_0.m4a"
-        ]
-      },
-      "concede": {
-        "default": [
-          "shen/concede_default_0.m4a"
+          "shen/betray_default_0.m4a",
+          "shen/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "shen/beBetrayed_default_0.m4a"
+          "shen/beBetrayed_default_0.m4a",
+          "shen/beBetrayed_default_1.m4a"
         ]
       },
-      "gasp": {
+      "concede": {
         "default": [
-          "shen/gasp_default_0.m4a"
+          "shen/concede_default_0.m4a",
+          "shen/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "shen/praise_default_0.m4a"
+          "shen/praise_default_0.m4a",
+          "shen/praise_default_1.m4a"
+        ]
+      },
+      "gasp": {
+        "default": [
+          "shen/gasp_default_0.m4a",
+          "shen/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "shen/start_default_0.m4a"
+          "shen/start_default_0.m4a",
+          "shen/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "shen/winBig_default_0.m4a",
+          "shen/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "shen/loseBig_default_0.m4a",
+          "shen/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "shen/urge_default_0.m4a",
+          "shen/urge_default_1.m4a",
+          "shen/urge_default_2.m4a"
         ]
       }
     },
@@ -604,7 +1213,8 @@
         ],
         "18": [
           "arong/discard_18_0.m4a",
-          "arong/discard_18_1.m4a"
+          "arong/discard_18_1.m4a",
+          "arong/discard_18_2.m4a"
         ],
         "19": [
           "arong/discard_19_0.m4a",
@@ -632,8 +1242,7 @@
           "arong/discard_26_0.m4a"
         ],
         "27": [
-          "arong/discard_27_0.m4a",
-          "arong/discard_27_1.m4a"
+          "arong/discard_27_0.m4a"
         ],
         "28": [
           "arong/discard_28_0.m4a"
@@ -645,16 +1254,16 @@
           "arong/discard_30_0.m4a"
         ],
         "31": [
-          "arong/discard_31_1.m4a",
-          "arong/discard_31_0.m4a"
+          "arong/discard_31_0.m4a",
+          "arong/discard_31_1.m4a"
         ],
         "32": [
-          "arong/discard_32_1.m4a",
-          "arong/discard_32_0.m4a"
+          "arong/discard_32_0.m4a",
+          "arong/discard_32_1.m4a"
         ],
         "33": [
-          "arong/discard_33_1.m4a",
-          "arong/discard_33_0.m4a"
+          "arong/discard_33_0.m4a",
+          "arong/discard_33_1.m4a"
         ],
         "34": [
           "arong/discard_34_0.m4a"
@@ -740,80 +1349,190 @@
           "arong/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "arong/qiao_default_0.m4a",
+          "arong/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "arong/ting_default_0.m4a",
-          "arong/ting_default_1.m4a"
+          "arong/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "arong/chiReaction_default_0.m4a"
+          "arong/hu_from_shang_default_0.m4a",
+          "arong/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "arong/gangReaction_default_0.m4a"
+          "arong/hu_from_dui_default_0.m4a",
+          "arong/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "arong/hu_from_xia_default_0.m4a",
+          "arong/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "arong/gang_from_shang_default_0.m4a",
+          "arong/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "arong/gang_from_dui_default_0.m4a",
+          "arong/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "arong/gang_from_xia_default_0.m4a",
+          "arong/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "arong/peng_from_shang_default_0.m4a",
+          "arong/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "arong/peng_from_dui_default_0.m4a",
+          "arong/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "arong/peng_from_xia_default_0.m4a",
+          "arong/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "arong/dealIn_default_0.m4a"
-        ]
-      },
-      "bePeng": {
-        "default": [
-          "arong/bePeng_default_0.m4a"
+          "arong/dealIn_default_0.m4a",
+          "arong/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "arong/beChi_default_0.m4a"
+          "arong/beChi_default_0.m4a",
+          "arong/beChi_default_1.m4a"
         ]
       },
-      "beCancelled": {
+      "bePeng": {
         "default": [
-          "arong/beCancelled_default_0.m4a"
+          "arong/bePeng_default_0.m4a",
+          "arong/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "arong/beGang_default_0.m4a",
+          "arong/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "arong/snatch_default_0.m4a",
+          "arong/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "arong/beSnatched_default_0.m4a",
+          "arong/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "arong/qiaoReact_default_0.m4a",
+          "arong/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "arong/bigSkill_default_0.m4a",
+          "arong/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "arong/cancel_default_0.m4a"
+          "arong/cancel_default_0.m4a",
+          "arong/cancel_default_1.m4a"
         ]
       },
-      "betray": {
+      "beCancelled": {
         "default": [
-          "arong/betray_default_0.m4a"
+          "arong/beCancelled_default_0.m4a",
+          "arong/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "arong/ally_default_0.m4a"
+          "arong/ally_default_0.m4a",
+          "arong/ally_default_1.m4a"
         ]
       },
-      "concede": {
+      "betray": {
         "default": [
-          "arong/concede_default_0.m4a"
+          "arong/betray_default_0.m4a",
+          "arong/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "arong/beBetrayed_default_0.m4a"
+          "arong/beBetrayed_default_0.m4a",
+          "arong/beBetrayed_default_1.m4a"
+        ]
+      },
+      "concede": {
+        "default": [
+          "arong/concede_default_0.m4a",
+          "arong/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "arong/praise_default_0.m4a"
+          "arong/praise_default_0.m4a",
+          "arong/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "arong/gasp_default_0.m4a"
+          "arong/gasp_default_0.m4a",
+          "arong/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "arong/start_default_0.m4a"
+          "arong/start_default_0.m4a",
+          "arong/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "arong/winBig_default_0.m4a",
+          "arong/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "arong/loseBig_default_0.m4a",
+          "arong/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "arong/urge_default_0.m4a",
+          "arong/urge_default_1.m4a",
+          "arong/urge_default_2.m4a"
         ]
       }
     },
@@ -876,7 +1595,8 @@
         ],
         "18": [
           "laozhou/discard_18_0.m4a",
-          "laozhou/discard_18_1.m4a"
+          "laozhou/discard_18_1.m4a",
+          "laozhou/discard_18_2.m4a"
         ],
         "19": [
           "laozhou/discard_19_0.m4a",
@@ -904,8 +1624,7 @@
           "laozhou/discard_26_0.m4a"
         ],
         "27": [
-          "laozhou/discard_27_0.m4a",
-          "laozhou/discard_27_1.m4a"
+          "laozhou/discard_27_0.m4a"
         ],
         "28": [
           "laozhou/discard_28_0.m4a"
@@ -1012,80 +1731,190 @@
           "laozhou/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "laozhou/qiao_default_0.m4a",
+          "laozhou/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "laozhou/ting_default_0.m4a",
-          "laozhou/ting_default_1.m4a"
+          "laozhou/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "laozhou/chiReaction_default_0.m4a"
+          "laozhou/hu_from_shang_default_0.m4a",
+          "laozhou/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "laozhou/gangReaction_default_0.m4a"
+          "laozhou/hu_from_dui_default_0.m4a",
+          "laozhou/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "laozhou/hu_from_xia_default_0.m4a",
+          "laozhou/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "laozhou/gang_from_shang_default_0.m4a",
+          "laozhou/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "laozhou/gang_from_dui_default_0.m4a",
+          "laozhou/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "laozhou/gang_from_xia_default_0.m4a",
+          "laozhou/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "laozhou/peng_from_shang_default_0.m4a",
+          "laozhou/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "laozhou/peng_from_dui_default_0.m4a",
+          "laozhou/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "laozhou/peng_from_xia_default_0.m4a",
+          "laozhou/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "laozhou/dealIn_default_0.m4a"
+          "laozhou/dealIn_default_0.m4a",
+          "laozhou/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "laozhou/beChi_default_0.m4a"
+          "laozhou/beChi_default_0.m4a",
+          "laozhou/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "laozhou/bePeng_default_0.m4a"
+          "laozhou/bePeng_default_0.m4a",
+          "laozhou/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "laozhou/beGang_default_0.m4a",
+          "laozhou/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "laozhou/snatch_default_0.m4a",
+          "laozhou/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "laozhou/beSnatched_default_0.m4a",
+          "laozhou/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "laozhou/qiaoReact_default_0.m4a",
+          "laozhou/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "laozhou/bigSkill_default_0.m4a",
+          "laozhou/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "laozhou/cancel_default_0.m4a"
+          "laozhou/cancel_default_0.m4a",
+          "laozhou/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "laozhou/beCancelled_default_0.m4a"
+          "laozhou/beCancelled_default_0.m4a",
+          "laozhou/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "laozhou/ally_default_0.m4a"
+          "laozhou/ally_default_0.m4a",
+          "laozhou/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "laozhou/betray_default_0.m4a"
+          "laozhou/betray_default_0.m4a",
+          "laozhou/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "laozhou/beBetrayed_default_0.m4a"
+          "laozhou/beBetrayed_default_0.m4a",
+          "laozhou/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "laozhou/concede_default_0.m4a"
+          "laozhou/concede_default_0.m4a",
+          "laozhou/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "laozhou/praise_default_0.m4a"
+          "laozhou/praise_default_0.m4a",
+          "laozhou/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "laozhou/gasp_default_0.m4a"
+          "laozhou/gasp_default_0.m4a",
+          "laozhou/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "laozhou/start_default_0.m4a"
+          "laozhou/start_default_0.m4a",
+          "laozhou/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "laozhou/winBig_default_0.m4a",
+          "laozhou/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "laozhou/loseBig_default_0.m4a",
+          "laozhou/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "laozhou/urge_default_0.m4a",
+          "laozhou/urge_default_1.m4a",
+          "laozhou/urge_default_2.m4a"
         ]
       }
     },
@@ -1148,7 +1977,8 @@
         ],
         "18": [
           "kiki/discard_18_0.m4a",
-          "kiki/discard_18_1.m4a"
+          "kiki/discard_18_1.m4a",
+          "kiki/discard_18_2.m4a"
         ],
         "19": [
           "kiki/discard_19_0.m4a",
@@ -1176,8 +2006,7 @@
           "kiki/discard_26_0.m4a"
         ],
         "27": [
-          "kiki/discard_27_0.m4a",
-          "kiki/discard_27_1.m4a"
+          "kiki/discard_27_0.m4a"
         ],
         "28": [
           "kiki/discard_28_0.m4a"
@@ -1193,8 +2022,8 @@
           "kiki/discard_31_1.m4a"
         ],
         "32": [
-          "kiki/discard_32_1.m4a",
-          "kiki/discard_32_0.m4a"
+          "kiki/discard_32_0.m4a",
+          "kiki/discard_32_1.m4a"
         ],
         "33": [
           "kiki/discard_33_0.m4a",
@@ -1284,80 +2113,190 @@
           "kiki/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "kiki/qiao_default_0.m4a",
+          "kiki/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "kiki/ting_default_0.m4a",
-          "kiki/ting_default_1.m4a"
+          "kiki/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "kiki/chiReaction_default_0.m4a"
+          "kiki/hu_from_shang_default_0.m4a",
+          "kiki/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "kiki/gangReaction_default_0.m4a"
+          "kiki/hu_from_dui_default_0.m4a",
+          "kiki/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "kiki/hu_from_xia_default_0.m4a",
+          "kiki/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "kiki/gang_from_shang_default_0.m4a",
+          "kiki/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "kiki/gang_from_dui_default_0.m4a",
+          "kiki/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "kiki/gang_from_xia_default_0.m4a",
+          "kiki/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "kiki/peng_from_shang_default_0.m4a",
+          "kiki/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "kiki/peng_from_dui_default_0.m4a",
+          "kiki/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "kiki/peng_from_xia_default_0.m4a",
+          "kiki/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "kiki/dealIn_default_0.m4a"
+          "kiki/dealIn_default_0.m4a",
+          "kiki/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "kiki/beChi_default_0.m4a"
+          "kiki/beChi_default_0.m4a",
+          "kiki/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "kiki/bePeng_default_0.m4a"
+          "kiki/bePeng_default_0.m4a",
+          "kiki/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "kiki/beGang_default_0.m4a",
+          "kiki/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "kiki/snatch_default_0.m4a",
+          "kiki/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "kiki/beSnatched_default_0.m4a",
+          "kiki/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "kiki/qiaoReact_default_0.m4a",
+          "kiki/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "kiki/bigSkill_default_0.m4a",
+          "kiki/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "kiki/cancel_default_0.m4a"
+          "kiki/cancel_default_0.m4a",
+          "kiki/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "kiki/beCancelled_default_0.m4a"
+          "kiki/beCancelled_default_0.m4a",
+          "kiki/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "kiki/ally_default_0.m4a"
+          "kiki/ally_default_0.m4a",
+          "kiki/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "kiki/betray_default_0.m4a"
+          "kiki/betray_default_0.m4a",
+          "kiki/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "kiki/beBetrayed_default_0.m4a"
+          "kiki/beBetrayed_default_0.m4a",
+          "kiki/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "kiki/concede_default_0.m4a"
+          "kiki/concede_default_0.m4a",
+          "kiki/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "kiki/praise_default_0.m4a"
+          "kiki/praise_default_0.m4a",
+          "kiki/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "kiki/gasp_default_0.m4a"
+          "kiki/gasp_default_0.m4a",
+          "kiki/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "kiki/start_default_0.m4a"
+          "kiki/start_default_0.m4a",
+          "kiki/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "kiki/winBig_default_0.m4a",
+          "kiki/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "kiki/loseBig_default_0.m4a",
+          "kiki/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "kiki/urge_default_0.m4a",
+          "kiki/urge_default_1.m4a",
+          "kiki/urge_default_2.m4a"
         ]
       }
     },
@@ -1420,7 +2359,8 @@
         ],
         "18": [
           "hetai/discard_18_0.m4a",
-          "hetai/discard_18_1.m4a"
+          "hetai/discard_18_1.m4a",
+          "hetai/discard_18_2.m4a"
         ],
         "19": [
           "hetai/discard_19_0.m4a",
@@ -1448,8 +2388,7 @@
           "hetai/discard_26_0.m4a"
         ],
         "27": [
-          "hetai/discard_27_0.m4a",
-          "hetai/discard_27_1.m4a"
+          "hetai/discard_27_0.m4a"
         ],
         "28": [
           "hetai/discard_28_0.m4a"
@@ -1556,80 +2495,190 @@
           "hetai/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "hetai/qiao_default_0.m4a",
+          "hetai/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "hetai/ting_default_0.m4a",
-          "hetai/ting_default_1.m4a"
+          "hetai/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "hetai/chiReaction_default_0.m4a"
+          "hetai/hu_from_shang_default_0.m4a",
+          "hetai/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "hetai/gangReaction_default_0.m4a"
+          "hetai/hu_from_dui_default_0.m4a",
+          "hetai/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "hetai/hu_from_xia_default_0.m4a",
+          "hetai/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "hetai/gang_from_shang_default_0.m4a",
+          "hetai/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "hetai/gang_from_dui_default_0.m4a",
+          "hetai/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "hetai/gang_from_xia_default_0.m4a",
+          "hetai/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "hetai/peng_from_shang_default_0.m4a",
+          "hetai/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "hetai/peng_from_dui_default_0.m4a",
+          "hetai/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "hetai/peng_from_xia_default_0.m4a",
+          "hetai/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "hetai/dealIn_default_0.m4a"
+          "hetai/dealIn_default_0.m4a",
+          "hetai/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "hetai/beChi_default_0.m4a"
+          "hetai/beChi_default_0.m4a",
+          "hetai/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "hetai/bePeng_default_0.m4a"
+          "hetai/bePeng_default_0.m4a",
+          "hetai/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "hetai/beGang_default_0.m4a",
+          "hetai/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "hetai/snatch_default_0.m4a",
+          "hetai/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "hetai/beSnatched_default_0.m4a",
+          "hetai/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "hetai/qiaoReact_default_0.m4a",
+          "hetai/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "hetai/bigSkill_default_0.m4a",
+          "hetai/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "hetai/cancel_default_0.m4a"
-        ]
-      },
-      "ally": {
-        "default": [
-          "hetai/ally_default_0.m4a"
+          "hetai/cancel_default_0.m4a",
+          "hetai/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "hetai/beCancelled_default_0.m4a"
+          "hetai/beCancelled_default_0.m4a",
+          "hetai/beCancelled_default_1.m4a"
         ]
       },
-      "beBetrayed": {
+      "ally": {
         "default": [
-          "hetai/beBetrayed_default_0.m4a"
+          "hetai/ally_default_0.m4a",
+          "hetai/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "hetai/betray_default_0.m4a"
+          "hetai/betray_default_0.m4a",
+          "hetai/betray_default_1.m4a"
+        ]
+      },
+      "beBetrayed": {
+        "default": [
+          "hetai/beBetrayed_default_0.m4a",
+          "hetai/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "hetai/concede_default_0.m4a"
+          "hetai/concede_default_0.m4a",
+          "hetai/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "hetai/praise_default_0.m4a"
-        ]
-      },
-      "start": {
-        "default": [
-          "hetai/start_default_0.m4a"
+          "hetai/praise_default_0.m4a",
+          "hetai/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "hetai/gasp_default_0.m4a"
+          "hetai/gasp_default_0.m4a",
+          "hetai/gasp_default_1.m4a"
+        ]
+      },
+      "start": {
+        "default": [
+          "hetai/start_default_0.m4a",
+          "hetai/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "hetai/winBig_default_0.m4a",
+          "hetai/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "hetai/loseBig_default_0.m4a",
+          "hetai/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "hetai/urge_default_0.m4a",
+          "hetai/urge_default_1.m4a",
+          "hetai/urge_default_2.m4a"
         ]
       }
     },
@@ -1692,7 +2741,8 @@
         ],
         "18": [
           "xiaolin/discard_18_0.m4a",
-          "xiaolin/discard_18_1.m4a"
+          "xiaolin/discard_18_1.m4a",
+          "xiaolin/discard_18_2.m4a"
         ],
         "19": [
           "xiaolin/discard_19_0.m4a",
@@ -1720,8 +2770,7 @@
           "xiaolin/discard_26_0.m4a"
         ],
         "27": [
-          "xiaolin/discard_27_0.m4a",
-          "xiaolin/discard_27_1.m4a"
+          "xiaolin/discard_27_0.m4a"
         ],
         "28": [
           "xiaolin/discard_28_0.m4a"
@@ -1737,8 +2786,8 @@
           "xiaolin/discard_31_1.m4a"
         ],
         "32": [
-          "xiaolin/discard_32_1.m4a",
-          "xiaolin/discard_32_0.m4a"
+          "xiaolin/discard_32_0.m4a",
+          "xiaolin/discard_32_1.m4a"
         ],
         "33": [
           "xiaolin/discard_33_0.m4a",
@@ -1828,80 +2877,190 @@
           "xiaolin/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "xiaolin/qiao_default_0.m4a",
+          "xiaolin/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "xiaolin/ting_default_0.m4a",
-          "xiaolin/ting_default_1.m4a"
+          "xiaolin/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "xiaolin/chiReaction_default_0.m4a"
+          "xiaolin/hu_from_shang_default_0.m4a",
+          "xiaolin/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "xiaolin/gangReaction_default_0.m4a"
+          "xiaolin/hu_from_dui_default_0.m4a",
+          "xiaolin/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "xiaolin/hu_from_xia_default_0.m4a",
+          "xiaolin/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "xiaolin/gang_from_shang_default_0.m4a",
+          "xiaolin/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "xiaolin/gang_from_dui_default_0.m4a",
+          "xiaolin/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "xiaolin/gang_from_xia_default_0.m4a",
+          "xiaolin/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "xiaolin/peng_from_shang_default_0.m4a",
+          "xiaolin/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "xiaolin/peng_from_dui_default_0.m4a",
+          "xiaolin/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "xiaolin/peng_from_xia_default_0.m4a",
+          "xiaolin/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "xiaolin/dealIn_default_0.m4a"
+          "xiaolin/dealIn_default_0.m4a",
+          "xiaolin/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "xiaolin/beChi_default_0.m4a"
+          "xiaolin/beChi_default_0.m4a",
+          "xiaolin/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "xiaolin/bePeng_default_0.m4a"
+          "xiaolin/bePeng_default_0.m4a",
+          "xiaolin/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "xiaolin/beGang_default_0.m4a",
+          "xiaolin/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "xiaolin/snatch_default_0.m4a",
+          "xiaolin/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "xiaolin/beSnatched_default_0.m4a",
+          "xiaolin/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "xiaolin/qiaoReact_default_0.m4a",
+          "xiaolin/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "xiaolin/bigSkill_default_0.m4a",
+          "xiaolin/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "xiaolin/cancel_default_0.m4a"
+          "xiaolin/cancel_default_0.m4a",
+          "xiaolin/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "xiaolin/beCancelled_default_0.m4a"
+          "xiaolin/beCancelled_default_0.m4a",
+          "xiaolin/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "xiaolin/ally_default_0.m4a"
+          "xiaolin/ally_default_0.m4a",
+          "xiaolin/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "xiaolin/betray_default_0.m4a"
+          "xiaolin/betray_default_0.m4a",
+          "xiaolin/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "xiaolin/beBetrayed_default_0.m4a"
+          "xiaolin/beBetrayed_default_0.m4a",
+          "xiaolin/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "xiaolin/concede_default_0.m4a"
+          "xiaolin/concede_default_0.m4a",
+          "xiaolin/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "xiaolin/praise_default_0.m4a"
+          "xiaolin/praise_default_0.m4a",
+          "xiaolin/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "xiaolin/gasp_default_0.m4a"
+          "xiaolin/gasp_default_0.m4a",
+          "xiaolin/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "xiaolin/start_default_0.m4a"
+          "xiaolin/start_default_0.m4a",
+          "xiaolin/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "xiaolin/winBig_default_0.m4a",
+          "xiaolin/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "xiaolin/loseBig_default_0.m4a",
+          "xiaolin/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "xiaolin/urge_default_0.m4a",
+          "xiaolin/urge_default_1.m4a",
+          "xiaolin/urge_default_2.m4a"
         ]
       }
     },
@@ -1964,7 +3123,8 @@
         ],
         "18": [
           "lu/discard_18_0.m4a",
-          "lu/discard_18_1.m4a"
+          "lu/discard_18_1.m4a",
+          "lu/discard_18_2.m4a"
         ],
         "19": [
           "lu/discard_19_0.m4a",
@@ -1992,8 +3152,7 @@
           "lu/discard_26_0.m4a"
         ],
         "27": [
-          "lu/discard_27_0.m4a",
-          "lu/discard_27_1.m4a"
+          "lu/discard_27_0.m4a"
         ],
         "28": [
           "lu/discard_28_0.m4a"
@@ -2100,80 +3259,190 @@
           "lu/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "lu/qiao_default_0.m4a",
+          "lu/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "lu/ting_default_0.m4a",
-          "lu/ting_default_1.m4a"
+          "lu/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "lu/chiReaction_default_0.m4a"
+          "lu/hu_from_shang_default_0.m4a",
+          "lu/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "lu/gangReaction_default_0.m4a"
+          "lu/hu_from_dui_default_0.m4a",
+          "lu/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "lu/hu_from_xia_default_0.m4a",
+          "lu/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "lu/gang_from_shang_default_0.m4a",
+          "lu/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "lu/gang_from_dui_default_0.m4a",
+          "lu/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "lu/gang_from_xia_default_0.m4a",
+          "lu/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "lu/peng_from_shang_default_0.m4a",
+          "lu/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "lu/peng_from_dui_default_0.m4a",
+          "lu/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "lu/peng_from_xia_default_0.m4a",
+          "lu/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "lu/dealIn_default_0.m4a"
+          "lu/dealIn_default_0.m4a",
+          "lu/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "lu/beChi_default_0.m4a"
+          "lu/beChi_default_0.m4a",
+          "lu/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "lu/bePeng_default_0.m4a"
+          "lu/bePeng_default_0.m4a",
+          "lu/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "lu/beGang_default_0.m4a",
+          "lu/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "lu/snatch_default_0.m4a",
+          "lu/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "lu/beSnatched_default_0.m4a",
+          "lu/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "lu/qiaoReact_default_0.m4a",
+          "lu/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "lu/bigSkill_default_0.m4a",
+          "lu/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "lu/cancel_default_0.m4a"
+          "lu/cancel_default_0.m4a",
+          "lu/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "lu/beCancelled_default_0.m4a"
+          "lu/beCancelled_default_0.m4a",
+          "lu/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "lu/ally_default_0.m4a"
+          "lu/ally_default_0.m4a",
+          "lu/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "lu/betray_default_0.m4a"
+          "lu/betray_default_0.m4a",
+          "lu/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "lu/beBetrayed_default_0.m4a"
+          "lu/beBetrayed_default_0.m4a",
+          "lu/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "lu/concede_default_0.m4a"
+          "lu/concede_default_0.m4a",
+          "lu/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "lu/praise_default_0.m4a"
+          "lu/praise_default_0.m4a",
+          "lu/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "lu/gasp_default_0.m4a"
+          "lu/gasp_default_0.m4a",
+          "lu/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "lu/start_default_0.m4a"
+          "lu/start_default_0.m4a",
+          "lu/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "lu/winBig_default_0.m4a",
+          "lu/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "lu/loseBig_default_0.m4a",
+          "lu/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "lu/urge_default_0.m4a",
+          "lu/urge_default_1.m4a",
+          "lu/urge_default_2.m4a"
         ]
       }
     },
@@ -2236,7 +3505,8 @@
         ],
         "18": [
           "pangge/discard_18_0.m4a",
-          "pangge/discard_18_1.m4a"
+          "pangge/discard_18_1.m4a",
+          "pangge/discard_18_2.m4a"
         ],
         "19": [
           "pangge/discard_19_0.m4a",
@@ -2264,8 +3534,7 @@
           "pangge/discard_26_0.m4a"
         ],
         "27": [
-          "pangge/discard_27_0.m4a",
-          "pangge/discard_27_1.m4a"
+          "pangge/discard_27_0.m4a"
         ],
         "28": [
           "pangge/discard_28_0.m4a"
@@ -2372,80 +3641,190 @@
           "pangge/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "pangge/qiao_default_0.m4a",
+          "pangge/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "pangge/ting_default_0.m4a",
-          "pangge/ting_default_1.m4a"
+          "pangge/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "pangge/chiReaction_default_0.m4a"
+          "pangge/hu_from_shang_default_0.m4a",
+          "pangge/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "pangge/gangReaction_default_0.m4a"
+          "pangge/hu_from_dui_default_0.m4a",
+          "pangge/hu_from_dui_default_1.m4a"
+        ]
+      },
+      "hu_from_xia": {
+        "default": [
+          "pangge/hu_from_xia_default_0.m4a",
+          "pangge/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "pangge/gang_from_shang_default_0.m4a",
+          "pangge/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "pangge/gang_from_dui_default_0.m4a",
+          "pangge/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "pangge/gang_from_xia_default_0.m4a",
+          "pangge/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "pangge/peng_from_shang_default_0.m4a",
+          "pangge/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "pangge/peng_from_dui_default_0.m4a",
+          "pangge/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "pangge/peng_from_xia_default_0.m4a",
+          "pangge/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "pangge/dealIn_default_0.m4a"
+          "pangge/dealIn_default_0.m4a",
+          "pangge/dealIn_default_1.m4a"
         ]
       },
       "beChi": {
         "default": [
-          "pangge/beChi_default_0.m4a"
+          "pangge/beChi_default_0.m4a",
+          "pangge/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "pangge/bePeng_default_0.m4a"
+          "pangge/bePeng_default_0.m4a",
+          "pangge/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "pangge/beGang_default_0.m4a",
+          "pangge/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "pangge/snatch_default_0.m4a",
+          "pangge/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "pangge/beSnatched_default_0.m4a",
+          "pangge/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "pangge/qiaoReact_default_0.m4a",
+          "pangge/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "pangge/bigSkill_default_0.m4a",
+          "pangge/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "pangge/cancel_default_0.m4a"
+          "pangge/cancel_default_0.m4a",
+          "pangge/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "pangge/beCancelled_default_0.m4a"
+          "pangge/beCancelled_default_0.m4a",
+          "pangge/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "pangge/ally_default_0.m4a"
+          "pangge/ally_default_0.m4a",
+          "pangge/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "pangge/betray_default_0.m4a"
+          "pangge/betray_default_0.m4a",
+          "pangge/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "pangge/beBetrayed_default_0.m4a"
+          "pangge/beBetrayed_default_0.m4a",
+          "pangge/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "pangge/concede_default_0.m4a"
+          "pangge/concede_default_0.m4a",
+          "pangge/concede_default_1.m4a"
         ]
       },
       "praise": {
         "default": [
-          "pangge/praise_default_0.m4a"
+          "pangge/praise_default_0.m4a",
+          "pangge/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "pangge/gasp_default_0.m4a"
+          "pangge/gasp_default_0.m4a",
+          "pangge/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "pangge/start_default_0.m4a"
+          "pangge/start_default_0.m4a",
+          "pangge/start_default_1.m4a"
+        ]
+      },
+      "winBig": {
+        "default": [
+          "pangge/winBig_default_0.m4a",
+          "pangge/winBig_default_1.m4a"
+        ]
+      },
+      "loseBig": {
+        "default": [
+          "pangge/loseBig_default_0.m4a",
+          "pangge/loseBig_default_1.m4a"
+        ]
+      },
+      "urge": {
+        "default": [
+          "pangge/urge_default_0.m4a",
+          "pangge/urge_default_1.m4a",
+          "pangge/urge_default_2.m4a"
         ]
       }
     },
@@ -2508,7 +3887,8 @@
         ],
         "18": [
           "juan/discard_18_0.m4a",
-          "juan/discard_18_1.m4a"
+          "juan/discard_18_1.m4a",
+          "juan/discard_18_2.m4a"
         ],
         "19": [
           "juan/discard_19_0.m4a",
@@ -2536,8 +3916,7 @@
           "juan/discard_26_0.m4a"
         ],
         "27": [
-          "juan/discard_27_0.m4a",
-          "juan/discard_27_1.m4a"
+          "juan/discard_27_0.m4a"
         ],
         "28": [
           "juan/discard_28_0.m4a"
@@ -2644,275 +4023,190 @@
           "juan/zimo_default_1.m4a"
         ]
       },
+      "qiao": {
+        "default": [
+          "juan/qiao_default_0.m4a",
+          "juan/qiao_default_1.m4a"
+        ]
+      },
       "ting": {
         "default": [
-          "juan/ting_default_0.m4a",
-          "juan/ting_default_1.m4a"
+          "juan/ting_default_0.m4a"
         ]
       },
-      "chiReaction": {
+      "hu_from_shang": {
         "default": [
-          "juan/chiReaction_default_0.m4a"
+          "juan/hu_from_shang_default_0.m4a",
+          "juan/hu_from_shang_default_1.m4a"
         ]
       },
-      "gangReaction": {
+      "hu_from_dui": {
         "default": [
-          "juan/gangReaction_default_0.m4a"
+          "juan/hu_from_dui_default_0.m4a",
+          "juan/hu_from_dui_default_1.m4a"
         ]
       },
-      "beChi": {
+      "hu_from_xia": {
         "default": [
-          "juan/beChi_default_0.m4a"
+          "juan/hu_from_xia_default_0.m4a",
+          "juan/hu_from_xia_default_1.m4a"
+        ]
+      },
+      "gang_from_shang": {
+        "default": [
+          "juan/gang_from_shang_default_0.m4a",
+          "juan/gang_from_shang_default_1.m4a"
+        ]
+      },
+      "gang_from_dui": {
+        "default": [
+          "juan/gang_from_dui_default_0.m4a",
+          "juan/gang_from_dui_default_1.m4a"
+        ]
+      },
+      "gang_from_xia": {
+        "default": [
+          "juan/gang_from_xia_default_0.m4a",
+          "juan/gang_from_xia_default_1.m4a"
+        ]
+      },
+      "peng_from_shang": {
+        "default": [
+          "juan/peng_from_shang_default_0.m4a",
+          "juan/peng_from_shang_default_1.m4a"
+        ]
+      },
+      "peng_from_dui": {
+        "default": [
+          "juan/peng_from_dui_default_0.m4a",
+          "juan/peng_from_dui_default_1.m4a"
+        ]
+      },
+      "peng_from_xia": {
+        "default": [
+          "juan/peng_from_xia_default_0.m4a",
+          "juan/peng_from_xia_default_1.m4a"
         ]
       },
       "dealIn": {
         "default": [
-          "juan/dealIn_default_0.m4a"
+          "juan/dealIn_default_0.m4a",
+          "juan/dealIn_default_1.m4a"
+        ]
+      },
+      "beChi": {
+        "default": [
+          "juan/beChi_default_0.m4a",
+          "juan/beChi_default_1.m4a"
         ]
       },
       "bePeng": {
         "default": [
-          "juan/bePeng_default_0.m4a"
+          "juan/bePeng_default_0.m4a",
+          "juan/bePeng_default_1.m4a"
+        ]
+      },
+      "beGang": {
+        "default": [
+          "juan/beGang_default_0.m4a",
+          "juan/beGang_default_1.m4a"
+        ]
+      },
+      "snatch": {
+        "default": [
+          "juan/snatch_default_0.m4a",
+          "juan/snatch_default_1.m4a"
+        ]
+      },
+      "beSnatched": {
+        "default": [
+          "juan/beSnatched_default_0.m4a",
+          "juan/beSnatched_default_1.m4a"
+        ]
+      },
+      "qiaoReact": {
+        "default": [
+          "juan/qiaoReact_default_0.m4a",
+          "juan/qiaoReact_default_1.m4a"
+        ]
+      },
+      "bigSkill": {
+        "default": [
+          "juan/bigSkill_default_0.m4a",
+          "juan/bigSkill_default_1.m4a"
         ]
       },
       "cancel": {
         "default": [
-          "juan/cancel_default_0.m4a"
+          "juan/cancel_default_0.m4a",
+          "juan/cancel_default_1.m4a"
         ]
       },
       "beCancelled": {
         "default": [
-          "juan/beCancelled_default_0.m4a"
+          "juan/beCancelled_default_0.m4a",
+          "juan/beCancelled_default_1.m4a"
         ]
       },
       "ally": {
         "default": [
-          "juan/ally_default_0.m4a"
+          "juan/ally_default_0.m4a",
+          "juan/ally_default_1.m4a"
         ]
       },
       "betray": {
         "default": [
-          "juan/betray_default_0.m4a"
+          "juan/betray_default_0.m4a",
+          "juan/betray_default_1.m4a"
         ]
       },
       "beBetrayed": {
         "default": [
-          "juan/beBetrayed_default_0.m4a"
-        ]
-      },
-      "praise": {
-        "default": [
-          "juan/praise_default_0.m4a"
+          "juan/beBetrayed_default_0.m4a",
+          "juan/beBetrayed_default_1.m4a"
         ]
       },
       "concede": {
         "default": [
-          "juan/concede_default_0.m4a"
+          "juan/concede_default_0.m4a",
+          "juan/concede_default_1.m4a"
+        ]
+      },
+      "praise": {
+        "default": [
+          "juan/praise_default_0.m4a",
+          "juan/praise_default_1.m4a"
         ]
       },
       "gasp": {
         "default": [
-          "juan/gasp_default_0.m4a"
+          "juan/gasp_default_0.m4a",
+          "juan/gasp_default_1.m4a"
         ]
       },
       "start": {
         "default": [
-          "juan/start_default_0.m4a"
-        ]
-      }
-    },
-    "narrator": {
-      "discard": {
-        "0": [
-          "narrator/discard_0_0.m4a"
-        ],
-        "1": [
-          "narrator/discard_1_0.m4a"
-        ],
-        "2": [
-          "narrator/discard_2_0.m4a"
-        ],
-        "3": [
-          "narrator/discard_3_0.m4a"
-        ],
-        "4": [
-          "narrator/discard_4_0.m4a"
-        ],
-        "5": [
-          "narrator/discard_5_0.m4a"
-        ],
-        "6": [
-          "narrator/discard_6_0.m4a"
-        ],
-        "7": [
-          "narrator/discard_7_0.m4a"
-        ],
-        "8": [
-          "narrator/discard_8_0.m4a"
-        ],
-        "9": [
-          "narrator/discard_9_0.m4a"
-        ],
-        "10": [
-          "narrator/discard_10_0.m4a"
-        ],
-        "11": [
-          "narrator/discard_11_0.m4a"
-        ],
-        "12": [
-          "narrator/discard_12_0.m4a"
-        ],
-        "13": [
-          "narrator/discard_13_0.m4a"
-        ],
-        "14": [
-          "narrator/discard_14_0.m4a"
-        ],
-        "15": [
-          "narrator/discard_15_0.m4a"
-        ],
-        "16": [
-          "narrator/discard_16_0.m4a"
-        ],
-        "17": [
-          "narrator/discard_17_0.m4a"
-        ],
-        "18": [
-          "narrator/discard_18_0.m4a"
-        ],
-        "19": [
-          "narrator/discard_19_0.m4a"
-        ],
-        "20": [
-          "narrator/discard_20_0.m4a"
-        ],
-        "21": [
-          "narrator/discard_21_0.m4a"
-        ],
-        "22": [
-          "narrator/discard_22_0.m4a"
-        ],
-        "23": [
-          "narrator/discard_23_0.m4a"
-        ],
-        "24": [
-          "narrator/discard_24_0.m4a"
-        ],
-        "25": [
-          "narrator/discard_25_0.m4a"
-        ],
-        "26": [
-          "narrator/discard_26_0.m4a"
-        ],
-        "27": [
-          "narrator/discard_27_0.m4a"
-        ],
-        "28": [
-          "narrator/discard_28_0.m4a"
-        ],
-        "29": [
-          "narrator/discard_29_0.m4a"
-        ],
-        "30": [
-          "narrator/discard_30_0.m4a"
-        ],
-        "31": [
-          "narrator/discard_31_0.m4a"
-        ],
-        "32": [
-          "narrator/discard_32_0.m4a"
-        ],
-        "33": [
-          "narrator/discard_33_0.m4a"
-        ],
-        "34": [
-          "narrator/discard_34_0.m4a"
-        ],
-        "35": [
-          "narrator/discard_35_0.m4a"
-        ],
-        "36": [
-          "narrator/discard_36_0.m4a"
-        ],
-        "37": [
-          "narrator/discard_37_0.m4a"
-        ],
-        "38": [
-          "narrator/discard_38_0.m4a"
-        ],
-        "39": [
-          "narrator/discard_39_0.m4a"
-        ],
-        "40": [
-          "narrator/discard_40_0.m4a"
-        ],
-        "41": [
-          "narrator/discard_41_0.m4a"
+          "juan/start_default_0.m4a",
+          "juan/start_default_1.m4a"
         ]
       },
-      "flower": {
-        "34": [
-          "narrator/flower_34_0.m4a"
-        ],
-        "35": [
-          "narrator/flower_35_0.m4a"
-        ],
-        "36": [
-          "narrator/flower_36_0.m4a"
-        ],
-        "37": [
-          "narrator/flower_37_0.m4a"
-        ],
-        "38": [
-          "narrator/flower_38_0.m4a"
-        ],
-        "39": [
-          "narrator/flower_39_0.m4a"
-        ],
-        "40": [
-          "narrator/flower_40_0.m4a"
-        ],
-        "41": [
-          "narrator/flower_41_0.m4a"
-        ],
+      "winBig": {
         "default": [
-          "narrator/flower_default_0.m4a"
+          "juan/winBig_default_0.m4a",
+          "juan/winBig_default_1.m4a"
         ]
       },
-      "chi": {
+      "loseBig": {
         "default": [
-          "narrator/chi_default_0.m4a",
-          "narrator/chi_default_1.m4a"
+          "juan/loseBig_default_0.m4a",
+          "juan/loseBig_default_1.m4a"
         ]
       },
-      "peng": {
+      "urge": {
         "default": [
-          "narrator/peng_default_0.m4a",
-          "narrator/peng_default_1.m4a"
-        ]
-      },
-      "gang": {
-        "default": [
-          "narrator/gang_default_0.m4a",
-          "narrator/gang_default_1.m4a"
-        ]
-      },
-      "hu": {
-        "default": [
-          "narrator/hu_default_0.m4a",
-          "narrator/hu_default_1.m4a"
-        ]
-      },
-      "zimo": {
-        "default": [
-          "narrator/zimo_default_0.m4a",
-          "narrator/zimo_default_1.m4a"
-        ]
-      },
-      "ting": {
-        "default": [
-          "narrator/ting_default_0.m4a",
-          "narrator/ting_default_1.m4a"
+          "juan/urge_default_0.m4a",
+          "juan/urge_default_1.m4a",
+          "juan/urge_default_2.m4a"
         ]
       }
     }

@@ -19,19 +19,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .screen.modal > .card { transform: translateY(10px) scale(.98); transition: transform .3s var(--ease-spring); }
 .screen.modal.in > .card { transform: none; }
 
-/* 按钮 */
+/* 按钮：漆器描金（景泰蓝 / 黑漆 / 鎏金），内框细金线 + 角花 + 两侧菱形，带漆面厚度 */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 26px; border: 0; border-radius: 12px;
-  font: 700 16px/1 var(--font-sans); letter-spacing: .3em; text-indent: .3em; white-space: nowrap; transition: transform var(--dur-tap) var(--ease-spring), filter .15s;
+  --face: linear-gradient(#2a1714, #150a08); --edge: #050202; --line: rgba(201,162,79,.62); --orn: #e2c27a; --tx: var(--gilt-ink);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 36px;
+  border: 0; border-radius: 5px; color: var(--tx); background: var(--face);
+  font: 400 18px/1 var(--font-display); letter-spacing: .3em; text-indent: .3em; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 3px 0 var(--edge), 0 9px 16px -3px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.28);
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+  transition: transform var(--dur-tap) var(--ease-spring), filter .15s, box-shadow var(--dur-tap);
 }
-.btn:active { transform: translateY(2px); filter: brightness(1.1); }
-.btn.primary {
-  color: var(--on-fill); background: linear-gradient(#4a70d4, var(--cobalt) 55%, #2c4aa0);
-  box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.75), inset 0 2px 0 rgba(255,255,255,.25), 0 4px 12px rgba(0,0,0,.45);
+.btn::before {
+  content: ''; position: absolute; inset: 4px; z-index: -1; border-radius: 2px; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line);
+  background:
+    linear-gradient(var(--orn), var(--orn)) 0 0 / 8px 2px no-repeat, linear-gradient(var(--orn), var(--orn)) 0 0 / 2px 8px no-repeat,
+    linear-gradient(var(--orn), var(--orn)) 100% 0 / 8px 2px no-repeat, linear-gradient(var(--orn), var(--orn)) 100% 0 / 2px 8px no-repeat,
+    linear-gradient(var(--orn), var(--orn)) 0 100% / 8px 2px no-repeat, linear-gradient(var(--orn), var(--orn)) 0 100% / 2px 8px no-repeat,
+    linear-gradient(var(--orn), var(--orn)) 100% 100% / 8px 2px no-repeat, linear-gradient(var(--orn), var(--orn)) 100% 100% / 2px 8px no-repeat;
 }
-.btn.ghost { color: var(--gilt-ink); background: linear-gradient(rgba(40,10,8,.85), rgba(20,5,4,.85)); box-shadow: inset 0 0 0 1.5px rgba(201,162,79,.7), 0 3px 10px rgba(0,0,0,.35); }
-.btn.gold { color: var(--ink-on-gilt); background: linear-gradient(var(--gilt-light), var(--gilt) 60%, #9a7632); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 6px 16px rgba(0,0,0,.45); }
-.btn.big { height: 52px; font-size: 18px; }
+.btn::after {
+  content: ''; position: absolute; left: 13px; right: 13px; top: 50%; height: 7px; margin-top: -3.5px; z-index: -1; pointer-events: none; background: var(--orn);
+  -webkit-mask: var(--lozenge) left center / 7px 7px no-repeat, var(--lozenge) right center / 7px 7px no-repeat;
+  mask: var(--lozenge) left center / 7px 7px no-repeat, var(--lozenge) right center / 7px 7px no-repeat;
+}
+:root { --lozenge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z'/%3E%3C/svg%3E"); }
+.btn:active { transform: translateY(2px); filter: brightness(1.12); box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 1px 0 var(--edge), 0 4px 8px -2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.28); }
+.btn[disabled] { filter: grayscale(.7) brightness(.7); cursor: default; }
+/* 景泰蓝 */
+.btn.primary { --face: radial-gradient(120% 140% at 50% 0%, #5a80e0 0%, #3a5fc0 42%, #223f8f 100%); --edge: #12245a; --line: rgba(240,212,138,.85); --orn: #f0d48a; --tx: var(--on-fill); }
+/* 黑漆描金 */
+.btn.ghost { --face: linear-gradient(#2a1714, #130807); --edge: #040101; --line: rgba(201,162,79,.6); --orn: #c9a24f; --tx: var(--gilt-ink); }
+/* 鎏金 */
+.btn.gold { --face: linear-gradient(#fbe7a8, #e2c27a 30%, #c9a24f 62%, #9a7632); --edge: #5e4512; --line: rgba(74,48,8,.55); --orn: #5e3f0c; --tx: var(--ink-on-gilt); text-shadow: 0 1px 0 rgba(255,250,230,.5); }
+/* 朱漆 */
+.btn.cinnabar { --face: radial-gradient(120% 140% at 50% 0%, #d65445 0%, #a8231c 50%, #6e120d 100%); --edge: #3e0906; --line: rgba(240,212,138,.8); --orn: #f0d48a; --tx: var(--ivory-light); }
+.btn.big { height: 54px; font-size: 21px; padding: 0 44px; }
+.btn.big::after { left: 16px; right: 16px; }
 .row { display: flex; gap: 12px; align-items: center; }
 .row.end { justify-content: flex-end; }
 

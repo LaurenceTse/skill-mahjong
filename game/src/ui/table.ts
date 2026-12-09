@@ -69,7 +69,7 @@ export class BotController implements Controller {
 }
 
 type Resolver<T> = (v: T) => void;
-interface Btn { kind: 'chi' | 'peng' | 'gang' | 'hu' | 'skill' | 'pass'; label: string; on: () => void; ring?: boolean; sub?: number[][] }
+interface Btn { kind: 'chi' | 'peng' | 'gang' | 'hu' | 'skill' | 'pass' | 'qiao'; label: string; on: () => void; ring?: boolean; sub?: number[][]; prev?: number[][]; hot?: number; pick?: (i: number) => void }
 
 const callKind = (label: string): 'chi' | 'peng' | 'gang' | null =>
   label.includes('杠') ? 'gang' : label.includes('碰') ? 'peng' : label.includes('吃') ? 'chi' : null;
@@ -265,7 +265,7 @@ export class TableUI implements View {
     const sig = [0, 1, 2, 3]
       .map((s) => {
         const p = g.players[s];
-        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.length, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], g.mem['ting' + s], this.glowSeat].join(',');
+        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.join('.'), p.flowersVoid, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], g.mem['ting' + s], this.glowSeat].join(',');
       })
       .join('|') + this.info.cast.join(',') + L.W;
     this.paint('plaques', sig, () => [0, 1, 2, 3].map((s) => this.plaqueHTML(s)).join(''));
@@ -281,8 +281,10 @@ export class TableUI implements View {
     if (g.mem.tree === s) chips.push('<i class="chip">大树</i>');
     if (g.mem['ting' + s]) chips.push('<i class="chip">听</i>');
     if (p.wins) chips.push(`<i class="chip">胡 ${p.wins}</i>`);
+    // 花牌逐张亮出（不只是数字）：小牌横排，最新一张在外侧
+    const fw = L.pad ? 21 : 15;
     const flowers = p.flowers.length
-      ? `<span class="fl">${tileHTML(g.k(p.flowers[p.flowers.length - 1]), 14, '', '', 'face', 3)}<b>×${p.flowers.length}</b></span>`
+      ? `<span class="fl ${p.flowersVoid ? 'void' : ''}">${p.flowers.map((id) => tileHTML(g.k(id), fw, '', '', 'face', 2)).join('')}</span>`
       : '';
     const on = g.current === s && !g.over;
     const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
@@ -722,6 +724,23 @@ export class TableUI implements View {
       const el = document.createElement('button');
       el.className = `act ${b.kind} ${b.ring ? 'ring' : ''}`;
       el.innerHTML = b.kind === 'hu' ? `<svg class="rim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span>${esc(b.label)}</span>` : `<span>${esc(b.label)}</span>`;
+      // 预览：吃 / 碰 / 杠之后桌面上那一组牌，多种吃法各一行，可直接点选
+      if (b.prev?.length) {
+        const pw = L.pad ? 30 : 21;
+        const pv = document.createElement('span');
+        pv.className = 'act-prev';
+        pv.innerHTML = b.prev.map((ks, i) => `<i class="ap" data-i="${i}">${ks.map((k, j) => tileHTML(k, pw, k === b.hot && j === ks.indexOf(b.hot!) ? 'hot' : '', '', 'face', 2)).join('')}</i>`).join('');
+        pv.addEventListener('click', (ev) => {
+          const i = (ev.target as HTMLElement).closest('.ap') as HTMLElement | null;
+          if (!i) return;
+          ev.stopPropagation();
+          sound.sfx('tap');
+          el.classList.add('pressed');
+          if (b.pick) b.pick(Number(i.dataset.i));
+          else b.on();
+        });
+        el.appendChild(pv);
+      }
       if (b.ring && timeoutMs) el.style.setProperty('--ring', timeoutMs + 'ms');
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -731,7 +750,7 @@ export class TableUI implements View {
           const r = el.getBoundingClientRect();
           void r;
         }
-        if (b.sub && b.sub.length > 1) return this.showSubChoices(el, b);
+        if (b.sub && b.sub.length > 1 && !b.prev) return this.showSubChoices(el, b);
         b.on();
       });
       wrap.appendChild(el);
@@ -777,12 +796,8 @@ export class TableUI implements View {
       if (zimo) btns.push({ kind: 'hu', label: '胡', on: () => done(zimo) });
       const gangs = opts.filter((o) => o.type === 'angang' || o.type === 'bgang');
       if (gangs.length) {
-        const b: Btn & { pick?: (i: number) => void } = {
-          kind: 'gang', label: '杠', on: () => done(gangs[0]),
-          sub: gangs.map((o) => { const k = o.type === 'angang' ? o.kind : this.g.k((o as any).id); return [k, k, k, k]; }),
-        };
-        b.pick = (i) => done(gangs[i]);
-        btns.push(b);
+        const ks = gangs.map((o) => { const k = o.type === 'angang' ? o.kind : this.g.k((o as any).id); return [k, k, k, k]; });
+        btns.push({ kind: 'gang', label: '杠', on: () => done(gangs[0]), prev: ks, pick: (i) => done(gangs[i]) });
       }
       for (const o of opts) {
         if (o.type !== 'declare') continue;
@@ -826,16 +841,13 @@ export class TableUI implements View {
       const btns: Btn[] = [];
       const hu = opts.find((o) => o.type === 'hu');
       if (hu) btns.push({ kind: 'hu', label: hu.type === 'hu' && hu.seal ? '封' : '胡', on: () => done(hu), ring: true });
+      const tk = this.g.k(tile);
       const gang = opts.find((o) => o.type === 'gang');
-      if (gang) btns.push({ kind: 'gang', label: '杠', on: () => done(gang) });
+      if (gang) btns.push({ kind: 'gang', label: '杠', on: () => done(gang), prev: [[tk, tk, tk, tk]], hot: tk });
       const pengs = opts.filter((o) => o.type === 'peng') as Extract<ClaimOpt, { type: 'peng' }>[];
-      for (const p of pengs) btns.push({ kind: 'peng', label: p.pattern.type === 'pung' ? '碰' : p.pattern.type === 'tri' ? '三色' : '归一', on: () => done(p) });
+      for (const p of pengs) btns.push({ kind: 'peng', label: p.pattern.type === 'pung' ? '碰' : p.pattern.type === 'tri' ? '三色' : '归一', on: () => done(p), prev: [p.pattern.kinds.slice()], hot: tk });
       const chis = opts.filter((o) => o.type === 'chi') as Extract<ClaimOpt, { type: 'chi' }>[];
-      if (chis.length) {
-        const b: Btn & { pick?: (i: number) => void } = { kind: 'chi', label: '吃', on: () => done(chis[0]), sub: chis.map((c) => c.pattern.kinds) };
-        b.pick = (i) => done(chis[i]);
-        btns.push(b);
-      }
+      if (chis.length) btns.push({ kind: 'chi', label: '吃', on: () => done(chis[0]), prev: chis.map((c) => c.pattern.kinds.slice().sort((a, b) => a - b)), hot: tk, pick: (i) => done(chis[i]) });
       if (!hu && btns.length) btns[btns.length - 1].ring = true;
       btns.push({ kind: 'pass', label: '过', on: () => done(null) });
       if (hu) vibrate([20, 40, 20]);

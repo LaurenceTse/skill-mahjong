@@ -89,7 +89,7 @@ export async function titleScreen(canContinue: string | null, nailPreview: () =>
   return v;
 }
 
-// ================= 抽技能（s3a / s3b） =================
+// ================= 抽技能（s3a / s3b）：全自动转动、落定、展示后自动开局（轻点可提前） =================
 export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number, total: number): Promise<void> {
   const names = pool.map((s) => s.name);
   const el = open(
@@ -97,10 +97,7 @@ export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number
       <div class="round-label">第 ${handNo + 1} / ${total} 局</div>
       <div class="moon big"><div class="moon-felt">
         <div class="reel"><div class="strip"></div><div class="win-band"><i class="tri l"></i><i class="tri r"></i></div></div>
-        <div class="reveal-card">${corners}<h2>${esc(chosen.name)}</h2><p>${ruleHTML(chosen.rule)}</p></div>
-      </div></div>
-      <button class="btn gold side" data-v="stop">停止</button>
-      <button class="btn primary side go" data-v="go">开局</button>
+      </div><div class="reveal-card">${corners}<h2>${esc(chosen.name)}</h2><i class="rc-rule"></i><p>${ruleHTML(chosen.rule)}</p></div></div>
     </div>`,
     'lottery-screen',
   );
@@ -112,29 +109,23 @@ export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number
     strip.innerHTML = list.map((n, i) => `<div class="cell d${Math.abs(i - 3)}">${esc(n)}</div>`).join('');
     strip.style.transform = `translateY(${-ROW * 3 + 0}px)`;
   };
-  let spinning = true;
-  let speed = 50;
-  const spin = async () => {
-    while (spinning || speed < 260) {
-      fill(names[Math.floor(Math.random() * names.length)]);
-      sound.sfx('lottery');
-      strip.animate([{ transform: `translateY(${-ROW * 3 + ROW}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: speed, easing: 'linear' });
-      await sleep(speed);
-      if (!spinning) speed *= 1.35;
-    }
-    fill(chosen.name);
-    strip.animate([{ transform: `translateY(${-ROW * 3 + ROW * 0.6}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
-  };
-  const spun = spin();
-  const stopAt = waitClick(el, '[data-v=stop]', 1600, 'stop');
-  const autoStop = sleep(4200);
-  await Promise.race([stopAt, autoStop]);
-  spinning = false;
-  await spun;
+  let speed = 46;
+  const started = performance.now();
+  while (speed < 280) {
+    fill(names[Math.floor(Math.random() * names.length)]);
+    sound.sfx('lottery');
+    strip.animate([{ transform: `translateY(${-ROW * 3 + ROW}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: speed, easing: 'linear' });
+    await sleep(speed);
+    if (performance.now() - started > 1500) speed *= 1.28;
+  }
+  fill(chosen.name);
+  strip.animate([{ transform: `translateY(${-ROW * 3 + ROW * 0.6}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+  await sleep(520);
   sound.sfx('skill');
-  await sleep(500);
   el.classList.add('revealed');
-  await waitClick(el, '[data-v=go]', 1400, 'go');
+  // 阅读时间随规则长短，轻点任意处提前开局
+  const read = Math.min(6500, 2600 + chosen.rule.length * 55);
+  await Promise.race([sleep(read), new Promise<void>((r) => el.addEventListener('pointerdown', () => r(), { once: true }))]);
   await close(el);
 }
 /** 规则里的 ×N 用数字字体 */
@@ -360,29 +351,29 @@ export async function rulesScreen() {
   await close(el);
 }
 
-/** 技能图鉴：只显示名称；点按切换是否进入抽取池，长按看规则 */
+/** 技能图鉴：列表，每行技能名 + 详情；点整行切换是否进入抽取池 */
 export async function codexScreen(enabled: Set<string>): Promise<Set<string>> {
   const list = SKILLS.filter((s) => s.implemented);
   const on = new Set([...enabled].filter((id) => list.some((s) => s.id === id)));
   const el = open(
     `<div class="card doc codex">${corners}<header><h2>技能图鉴</h2><span class="cnt"><b>${on.size}</b> / ${list.length}</span></header>
-      <div class="cx-grid">${list.map((s) => `<button class="cx ${on.has(s.id) ? 'on' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>
-      <div class="cx-rule"></div>
+      <div class="cx-list">${list
+        .map(
+          (s) => `<button class="cx ${on.has(s.id) ? 'on' : ''}" data-id="${s.id}"><i class="cx-seal"></i><span class="cx-text"><b class="cx-name">${esc(s.name)}</b><span class="cx-rule">${ruleHTML(s.rule)}</span>${s.details ? `<span class="cx-det">${ruleHTML(s.details)}</span>` : ''}</span></button>`,
+        )
+        .join('')}</div>
       <div class="row end"><button class="btn ghost" data-v="all">全选</button><button class="btn primary" data-v="x">完成</button></div></div>`,
     'modal wide',
   );
-  const rule = el.querySelector('.cx-rule') as HTMLElement;
   const cnt = el.querySelector('.cnt b') as HTMLElement;
   el.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('.cx') as HTMLElement | null;
     if (!b) return;
     const id = b.dataset.id!;
-    const s = list.find((x) => x.id === id)!;
     if (on.has(id) && on.size > 1) on.delete(id);
     else on.add(id);
     b.classList.toggle('on', on.has(id));
     cnt.textContent = String(on.size);
-    rule.innerHTML = `<b>${esc(s.name)}</b>${ruleHTML(s.rule)}`;
     sound.sfx('select');
   });
   for (;;) {

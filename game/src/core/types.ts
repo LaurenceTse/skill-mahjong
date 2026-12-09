@@ -27,6 +27,8 @@ export interface Countdown {
 
 export interface PlayerState {
   seat: number;
+  qiao: boolean;
+  qiaoWaits: number[];
   role: string | null;
   hand: number[];
   melds: Meld[];
@@ -49,9 +51,10 @@ export interface PlayerState {
 
 export type SelfOpt =
   | { type: 'zimo' }
+  | { type: 'qiao' }
   | { type: 'angang'; kind: number }
   | { type: 'bgang'; meldIndex: number; id: number }
-  | { type: 'declare'; what: 'duixian' | 'ranshi' | 'ting'; suit?: number; meldIndex?: never }
+  | { type: 'declare'; what: 'duixian' | 'ranshi'; suit?: number; meldIndex?: never }
   | { type: 'declare'; what: 'kumu'; meldIndex: number; suit?: never };
 
 export type ClaimOpt =
@@ -85,6 +88,7 @@ export interface Features {
 }
 
 export interface Breakdown {
+  capped?: boolean;
   steps: ScoreStep[];
   hua: number;
   mult: number;

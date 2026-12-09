@@ -801,7 +801,7 @@ export class TableUI implements View {
       }
       for (const o of opts) {
         if (o.type !== 'declare') continue;
-        const label = o.what === 'duixian' ? '对仙' : o.what === 'ranshi' ? `染${['万', '筒', '条'][o.suit!]}` : o.what === 'ting' ? '听' : '枯木逢春';
+        const label = o.what === 'duixian' ? '对仙' : o.what === 'ranshi' ? `染${['万', '筒', '条'][o.suit!]}` : '枯木逢春';
         btns.push({ kind: 'skill', label, on: () => done(o) });
       }
       if (!btns.length) return done(null);

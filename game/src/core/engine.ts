@@ -39,6 +39,8 @@ export type GameEvent =
   | { t: 'cancel'; seat: number; winner: number; tile: number; skill: string; ids: number[] }
   | { t: 'betray'; seat: number }
   | { t: 'ting'; seat: number }
+  | { t: 'qiao'; seat: number }
+  | { t: 'snatch'; seat: number; losers: number[]; label: string; from: number }
   | { t: 'exit'; seat: number }
   | { t: 'rascal'; seat: number; rascal: number }
   | { t: 'deal' }
@@ -119,6 +121,8 @@ export class Engine {
     for (let s = 0; s < 4; s++) {
       this.players.push({
         seat: s,
+        qiao: false,
+        qiaoWaits: [],
         role: null,
         hand: [],
         melds: [],
@@ -356,7 +360,7 @@ export class Engine {
         const r = await this.hooks.onTurnStart(this, seat);
         if (r === 'end') return END;
       }
-      const replacement = !isFirstDealerTurn && await this.hooks.beforeNormalDraw?.(this, seat) === 'replacement';
+      const replacement = !p.qiao && !isFirstDealerTurn && await this.hooks.beforeNormalDraw?.(this, seat) === 'replacement';
       const n = isFirstDealerTurn ? 0 : replacement ? 1 : this.normalDrawCount(seat);
       gangFlower = replacement;
       for (let i = 0; i < n; i++) {
@@ -381,9 +385,12 @@ export class Engine {
     }
     if (lastDrawn === null && p.hand.length) lastDrawn = p.hand[p.hand.length - 1];
 
+    let declaringQiao = false;
+    let qiaoOffered = false;
     // 自身行动：自摸 / 暗杠 / 加杠 / 宣告
     for (let loop = 0; loop < 12; loop++) {
       const opts = this.selfOptions(seat, next.mode === 'normal' || next.mode === 'gang' || next.draw > 0, next.mode === 'normal');
+      if (opts.some(o => o.type === 'qiao')) qiaoOffered = true;
       if (!opts.length) break;
       const choice = await this.ctrl[seat].selfAction(this, seat, opts);
       if (!choice) break;
@@ -396,8 +403,7 @@ export class Engine {
           gangFlower,
           lastTile: this.wall.length === 0,
           robbing: false,
-          heaven: seat === this.dealer && !this.anyDiscard && !this.anyCall,
-          earth: seat !== this.dealer && this.drawsTaken[seat] === 1 && !this.anyCall && this.players[seat].discards.length === 0,
+          ...this.openingWin(seat),
         };
         const r = await this.declareWin(ctx);
         if (r === 'end') return END;
@@ -407,6 +413,12 @@ export class Engine {
         // 续战：胡牌后继续
         if (p.out) return { seat: this.nextSeat(seat), draw: this.normalDrawCount(this.nextSeat(seat)), mode: 'normal' };
         break; // 留在场上：进入出牌阶段（若有多余牌）
+      }
+      if (choice.type === 'qiao') {
+        declaringQiao = true;
+        p.qiao = true;
+        await this.emit({ t: 'qiao', seat });
+        break;
       }
       if (choice.type === 'declare') {
         await this.hooks.onDeclare?.(this, seat, choice);
@@ -444,12 +456,36 @@ export class Engine {
     const full = 3 * this.need(seat) + 1;
     let count = p.hand.length - full;
     while (count-- > 0) {
+      // Extra-draw skills may reach the declaration size only after surplus discards.
+      if (!qiaoOffered && this.selfOptions(seat, false).some(o => o.type === 'qiao')) {
+        qiaoOffered = true;
+        const choice = await this.ctrl[seat].selfAction(this, seat, [{ type: 'qiao' }]);
+        if (choice?.type === 'qiao') {
+          declaringQiao = true;
+          p.qiao = true;
+          await this.emit({ t: 'qiao', seat });
+        }
+      }
       const banned = new Set<number>();
       if (next.mode === 'normal') this.hooks.bannedDiscards?.(this, seat, fresh, banned);
       if (banned.size >= p.hand.length) banned.clear();
+      // Core qiao restrictions take precedence over skill discard preferences.
+      if (declaringQiao) {
+        banned.clear();
+        for (const x of p.hand) if (this.shantenOf(seat, p.hand.filter(id => id !== x)) !== 0) banned.add(x);
+      } else if (p.qiao) {
+        banned.clear();
+        for (const x of p.hand) if (x !== lastDrawn && !fresh.has(x)) banned.add(x);
+      }
       let id = await this.ctrl[seat].discard(this, seat, banned);
       if (!p.hand.includes(id) || banned.has(id)) id = p.hand.find((x) => !banned.has(x))!;
       p.hand.splice(p.hand.indexOf(id), 1);
+      fresh.delete(id);
+      if (id === lastDrawn) lastDrawn = null;
+      if (declaringQiao) {
+        p.qiaoWaits = this.waitKinds(seat);
+        declaringQiao = false;
+      }
       p.discards.push({ id, flipped: false });
       p.revealed = p.revealed.filter((x) => x !== id);
       this.anyDiscard = true;
@@ -518,11 +554,32 @@ export class Engine {
     return keep;
   }
 
+  private openingWin(seat: number) {
+    return {
+      heaven: seat === this.dealer && !this.anyDiscard && !this.anyCall,
+      earth: seat !== this.dealer && this.drawsTaken[seat] === 1 && !this.anyCall && this.players[seat].discards.length === 0,
+    };
+  }
+
+  private waitKinds(seat: number): number[] {
+    const c = this.counts(this.players[seat].hand);
+    const waits: number[] = [];
+    for (let k = 0; k < N_PLAY; k++) {
+      if (c[k] >= 4) continue;
+      c[k]++;
+      if (canWin(c, this.need(seat), this.cr, this.sevenPairsOk(seat))) waits.push(k);
+      c[k]--;
+    }
+    return waits;
+  }
+
   selfOptions(seat: number, drew: boolean, normal = true): SelfOpt[] {
     const p = this.players[seat];
     const opts: SelfOpt[] = [];
-    if (drew && this.winSubset(seat) && (this.hooks.canHu?.(this, seat, null) ?? true)) opts.push({ type: 'zimo' });
-    const callsOk = this.hooks.canCall?.(this, seat) ?? true;
+    const { heaven, earth } = this.openingWin(seat);
+    if (drew && (p.qiao || heaven || earth) && this.winSubset(seat) && (this.hooks.canHu?.(this, seat, null) ?? true)) opts.push({ type: 'zimo' });
+    if (!p.qiao && p.hand.length === 3 * this.need(seat) + 2 && p.hand.some(id => this.shantenOf(seat, p.hand.filter(x => x !== id)) === 0)) opts.push({ type: 'qiao' });
+    const callsOk = !p.qiao && (this.hooks.canCall?.(this, seat) ?? true);
     if (callsOk && this.wall.length > 0 && p.hand.length >= 3 * this.need(seat) + 2) {
       const c = this.counts(p.hand);
       for (let k = 0; k < N_PLAY; k++) if (c[k] === 4) opts.push({ type: 'angang', kind: k });
@@ -533,19 +590,28 @@ export class Engine {
         }
       });
     }
-    if (this.hooks.declareOptions && !this.hooks.beforeNormalDraw) opts.push(...this.hooks.declareOptions(this, seat, normal));
+    if (!p.qiao && this.hooks.declareOptions && !this.hooks.beforeNormalDraw) opts.push(...this.hooks.declareOptions(this, seat, normal));
     return opts;
   }
 
   canRon(seat: number, from: number, id: number): boolean {
     const p = this.players[seat];
-    if (p.out) return false;
+    if (p.out || !p.qiao) return false;
     if (!(this.hooks.canHu?.(this, seat, from) ?? true)) return false;
     const c = this.counts(p.hand);
     const k = this.k(id);
     if (k >= N_PLAY) return false;
     c[k]++;
-    return canWin(c, this.need(seat), this.cr, this.sevenPairsOk(seat));
+    if (!canWin(c, this.need(seat), this.cr, this.sevenPairsOk(seat))) return false;
+    if ((p.flowersVoid ? 0 : p.flowers.length) !== 1) return true;
+    const ctx: WinCtx = { seat, tile: id, from, selfDraw: false, gangFlower: false, lastTile: false, robbing: false, heaven: false, earth: false };
+    return evaluateCandidates({
+      concealed: [...p.hand, id].map(x => this.k(x)), melds: p.melds,
+      meldKinds: p.melds.map(m => m.tiles.map(x => this.k(x))),
+      flowers: p.flowers, flowerCount: 1, winKind: k, ctx,
+      isDealer: seat === this.dealer, cr: this.cr,
+      sevenPairsAllowed: this.sevenPairsOk(seat), flushAllowed: !p.noFlush,
+    }).some(({ features: f }) => f.qing || f.hun || f.ziyise || f.pengpeng || f.sevenPairs || f.diaoche);
   }
 
   claimOptions(seat: number, from: number, id: number, huOnly: boolean): ClaimOpt[] {
@@ -553,7 +619,7 @@ export class Engine {
     if (p.out) return [];
     const opts: ClaimOpt[] = [];
     if (this.canRon(seat, from, id)) opts.push({ type: 'hu', seal: !!this.hooks.mustSeal?.(this, seat) });
-    if (huOnly || this.wall.length === 0) return opts;
+    if (p.qiao || huOnly || this.wall.length === 0) return opts;
     if (!(this.hooks.canCall?.(this, seat) ?? true)) return opts;
     const c = this.counts(p.hand);
     const k = this.k(id);
@@ -622,6 +688,10 @@ export class Engine {
       return null;
     }
     const { seat, a } = chosen;
+    const losers = cands.filter((c, i) => c.seat !== seat && answers[i] !== null).map(c => c.seat);
+    const snatch = async (label: string) => {
+      if (losers.length) await this.emit({ t: 'snatch', seat, losers, label, from });
+    };
     const p = this.players[seat];
     const fp = this.players[from];
     if (a.type === 'hu') {
@@ -636,6 +706,7 @@ export class Engine {
         heaven: false,
         earth: false,
       });
+      if (r !== 'sealed' && r !== 'cancelled') await snatch('胡');
       if (r === 'end') return END;
       if (r === 'sealed' || r === 'cancelled') return { seat: this.nextSeat(from), draw: this.normalDrawCount(this.nextSeat(from)), mode: 'normal' };
       const ns = this.nextSeat(seat);
@@ -672,6 +743,7 @@ export class Engine {
     p.callsMade++;
     this.anyCall = true;
     await this.emit({ t: 'call', seat, meld, from, label });
+    await snatch(label);
     if (this.hooks.onClaim) await this.hooks.onClaim(this, seat, from, meld);
     await this.hooks.onContestedClaim?.(this, seat, cands.filter((c, i) => c.seat !== seat && answers[i] && answers[i]!.type !== 'hu').map(c => c.seat));
     if (a.type === 'gang') return { seat, draw: 0, mode: 'gang', calledFrom: from };
@@ -713,11 +785,7 @@ export class Engine {
     const payers = ctx.selfDraw ? this.activeSeats().filter((s) => s !== ctx.seat) : [ctx.from!];
     return payers.map((s) => {
       const notes: string[] = [];
-      let amount = value;
-      if (s === this.dealer && ctx.seat !== this.dealer) {
-        amount *= 2;
-        notes.push('庄家×2');
-      }
+      const amount = value;
       if (!ctx.selfDraw) notes.unshift('点炮');
       return { from: s, to: ctx.seat, amount, notes };
     });
@@ -804,7 +872,7 @@ export class Engine {
   async specialSettle(seat: number, label: string, hua: number, mult: number, payers: number[], note: string) {
     const steps = [
       { kind: 'hua' as const, label, value: hua },
-      { kind: 'mult' as const, label: '坐庄', value: mult },
+      { kind: 'mult' as const, label, value: mult },
     ];
     const breakdown = finalize(steps, label, {
       sevenPairs: false,

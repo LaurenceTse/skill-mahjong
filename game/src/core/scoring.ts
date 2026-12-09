@@ -3,6 +3,7 @@ import { Compiled, decompositions, isSevenPairs, Pattern } from './melds';
 import { N_PLAY, isWind, suitOf } from './tiles';
 import type { Breakdown, Features, Meld, ScoreStep, WinCtx } from './types';
 
+export const CAP = 200;
 export const BASE_HUA = 2; // 底花（花数）
 export const HUA_UNIT = 10; // 每 1 花计 10 分：花的部分全部 ×10，倍率不变
 export const BASE_SETTLE = BASE_HUA * HUA_UNIT; // 基础结算（不含庄家）
@@ -22,17 +23,17 @@ export const RULE_TABLE = {
     ['字一色', '×8　全是风牌'],
     ['七对子', '×2'],
     ['大吊车', '×2　吃碰满四副，单吊胡牌'],
-    ['无花果', '×2　胡牌时花牌区为空'],
+    ['无花果', '封顶 200　胡牌时有效花牌数为零'],
     ['杠上开花', '×2'],
     ['海底捞月', '×2　摸最后一张自摸'],
     ['抢杠胡', '×2'],
     ['天胡 / 地胡', '×8 / ×4'],
-    ['坐庄', '×2　庄家胡牌'],
   ],
   pay: [
+    ['敲', '听牌时宣告并锁手，胡牌须先敲（天胡、地胡除外）'],
     ['自摸', '其余每家各付 花×倍'],
-    ['点炮', '点炮者一家付 花×倍'],
-    ['庄家', '庄家输牌时，他的那份 ×2'],
+    ['点炮', '点炮者一家付 花×倍；单花仅特殊牌型可胡'],
+    ['封顶', '花×倍最多 200；技能结算另计'],
   ],
 };
 
@@ -115,7 +116,7 @@ function buildCandidate(w: WinInput, d: { melds: Pattern[]; pair: number; seven:
   const pengpeng = !d.seven && meldPatterns.every((p) => p.type !== 'seq');
   const menqing = w.melds.every((m) => m.type === 'agang');
   const diaoche = w.melds.length === 4;
-  const noFlower = w.flowers.length === 0;
+  const noFlower = w.flowerCount === 0;
 
   const features: Features = {
     sevenPairs: d.seven,
@@ -147,11 +148,10 @@ function buildCandidate(w: WinInput, d: { melds: Pattern[]; pair: number; seven:
   if (d.seven) mult('七对子', 2);
   if (menqing) mult('门清', 2);
   if (diaoche) mult('大吊车', 2);
-  if (noFlower) mult('无花果', 2);
+  if (noFlower) names.push('无花果');
   if (w.ctx.gangFlower) mult('杠上开花', 2);
   if (w.ctx.lastTile && w.ctx.selfDraw) mult('海底捞月', 2);
   if (w.ctx.robbing) mult('抢杠胡', 2);
-  if (w.isDealer) steps.push({ kind: 'mult', label: '坐庄', value: 2 });
 
   const title = names.length ? names.slice(0, 3).join(' · ') : w.ctx.selfDraw ? '自摸' : '平胡';
   return { features, steps, title };
@@ -166,5 +166,11 @@ export function finalize(rawSteps: ScoreStep[], title: string, features: Feature
     else mult *= s.value;
   }
   hua = Math.max(0, hua);
-  return { steps, hua, mult, value: hua * mult, title, features };
+  const rawValue = hua * mult;
+  if (features.noFlower) {
+    steps.push({ kind: 'mult', label: '无花果', value: rawValue > 0 ? CAP / rawValue : 1 });
+    mult = hua > 0 ? CAP / hua : mult;
+    return { steps, hua, mult, value: CAP, capped: true, title, features };
+  }
+  return { steps, hua, mult, value: Math.min(CAP, rawValue), ...(rawValue > CAP ? { capped: true } : {}), title, features };
 }

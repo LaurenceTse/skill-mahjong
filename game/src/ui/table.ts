@@ -75,6 +75,8 @@ const callKind = (label: string): 'chi' | 'peng' | 'gang' | null =>
   label.includes('杠') ? 'gang' : label.includes('碰') ? 'peng' : label.includes('吃') ? 'chi' : null;
 
 export class TableUI implements View {
+  /** 出牌时托牌的指尖（美甲库提供）；返回 SVG 与牌在 viewBox 中的位置 */
+  carryHand: ((w: number, h: number) => { svg: SVGSVGElement; tile: { x: number; w: number; bottom: number } }) | null = null;
   g!: Engine;
   info!: MatchInfo;
   L!: Layout;
@@ -88,6 +90,9 @@ export class TableUI implements View {
   private drawn: number | null = null;
   private selected: number | null = null;
   private banned = new Set<number>();
+  /** 敲：各家敲牌时打出的那张（牌河里横放） */
+  private qiaoAt = new Map<number, number>();
+  private urgeTimer: number | null = null;
   private discardResolve: Resolver<number> | null = null;
   private selfResolve: Resolver<SelfOpt | null> | null = null;
   private selfOpts: SelfOpt[] | null = null;
@@ -219,7 +224,7 @@ export class TableUI implements View {
     const g = this.g, L = this.L;
     const tw = this.riverTier();
     const last = this.lastDiscard?.id ?? -1;
-    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${tw}|${L.W}`;
+    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${tw}|${L.W}|${[...this.qiaoAt].join(';')}`;
     this.paint('rivers', sig, () => [0, 1, 2, 3].map((s) => this.riverHTML(s, tw)).join(''));
   }
   private riverHTML(s: number, tw: number) {
@@ -227,9 +232,11 @@ export class TableUI implements View {
     const items = [...p.discards.map((d) => ({ id: d.id, k: d.flipped ? null : g.k(d.id), sealed: false })), ...p.sealed.map((id) => ({ id, k: g.k(id), sealed: true }))];
     const per = box.per, gap = 1, rowStep = Math.round(tw * 0.86);
     const th = tileH(tw);
+    // 敲牌：敲之后留在河里的第一张横放（若那张被吃碰走，顺延下一张）
+    const qiaoId = this.qiaoAt.has(s) ? p.discards[this.qiaoAt.get(s)!]?.id : undefined;
     const capacity = per * box.rows;
     const tile = (it: { id: number; k: number | null; sealed: boolean }, x: number, y: number, z: number) =>
-      `<span class="rv ${it.id === this.lastDiscard?.id ? 'fresh' : ''} ${it.sealed ? 'sealed' : ''}" data-id="${it.id}" style="left:${x}px;top:${y}px;z-index:${z}">${tileHTML(it.k, tw)}</span>`;
+      `<span class="rv ${it.id === this.lastDiscard?.id ? 'fresh' : ''} ${it.sealed ? 'sealed' : ''} ${it.id === qiaoId ? 'qiao' : ''}" data-id="${it.id}" style="left:${x}px;top:${y}px;z-index:${z}">${tileHTML(it.k, tw)}</span>`;
     const xOf = (i: number, n: number) => (box.align === 'r' ? box.w - (n - i) * (tw + gap) : i * (tw + gap));
     let html = '';
     let extra = 0;
@@ -265,7 +272,7 @@ export class TableUI implements View {
     const sig = [0, 1, 2, 3]
       .map((s) => {
         const p = g.players[s];
-        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.join('.'), p.flowersVoid, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], g.mem['ting' + s], this.glowSeat].join(',');
+        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.join('.'), p.flowersVoid, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], p.qiao, this.glowSeat].join(',');
       })
       .join('|') + this.info.cast.join(',') + L.W;
     this.paint('plaques', sig, () => [0, 1, 2, 3].map((s) => this.plaqueHTML(s)).join(''));
@@ -279,7 +286,6 @@ export class TableUI implements View {
     if (p.role) chips.push(`<i class="chip">${esc(p.role)}</i>`);
     if (p.countdown) chips.push(`<i class="chip ${p.countdown.failed ? 'dead' : 'hot'}">${{ huaxian: '花仙', duixian: '对仙', ranshi: '染师' }[p.countdown.type]}${p.countdown.failed ? '' : ' ' + p.countdown.left}</i>`);
     if (g.mem.tree === s) chips.push('<i class="chip">大树</i>');
-    if (g.mem['ting' + s]) chips.push('<i class="chip">听</i>');
     if (p.wins) chips.push(`<i class="chip">胡 ${p.wins}</i>`);
     // 花牌逐张亮出（不只是数字）：小牌横排，最新一张在外侧
     const fw = L.pad ? 21 : 15;
@@ -288,10 +294,10 @@ export class TableUI implements View {
       : '';
     const on = g.current === s && !g.over;
     const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
-    return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${this.glowSeat === s ? 'glow' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
+    return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${p.qiao ? 'qiao' : ''} ${this.glowSeat === s ? 'glow' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
       <div class="av"><span>${esc(this.seatGlyph(s))}</span><i>${WIND[(s - g.dealer + 4) % 4]}</i></div>
       <div class="pb"><div class="nm">${esc(this.seatName(s))}${s === g.dealer ? '<em>庄</em>' : ''}</div><div class="sc">${fmt(score)}</div></div>
-      ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
+      ${p.qiao ? '<i class="qiao-seal"><b>敲</b></i>' : ''}${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
   }
 
   private meldTiles(m: Meld, w: number, cls: string) {
@@ -415,6 +421,12 @@ export class TableUI implements View {
     target.style.visibility = 'hidden';
     this.region('fx').appendChild(fly);
     const sc = src.w / to.w;
+    if (seat === 0 && from && this.carryHand) {
+      await this.carryDiscard(fly, to, src, sc);
+      target.style.visibility = '';
+      fly.remove();
+      return;
+    }
     const anim = fly.animate(
       [
         { transform: `translate(${src.x - to.x}px, ${src.y - to.y}px) scale(${sc})`, opacity: seat === 0 ? 1 : 0.2 },
@@ -425,6 +437,101 @@ export class TableUI implements View {
     await anim.finished.catch(() => {});
     target.style.visibility = '';
     fly.remove();
+  }
+  /** 自己出牌：指尖从下方伸入扣住牌下沿 → 托着沿弧线送到牌河 → 落下、手指收回（美甲朝向玩家） */
+  private async carryDiscard(fly: HTMLElement, to: { x: number; y: number; w: number; h: number }, src: { x: number; y: number; w: number }, sc: number) {
+    const tw = to.w, th = to.h;
+    const { svg, tile } = this.carryHand!(1, 1);
+    const k = tw / tile.w; // viewBox → 牌河牌像素
+    const vbH = 230, vbW = 300;
+    const top = tile.bottom - tile.w * (th / tw);
+    svg.setAttribute('width', String(vbW * k));
+    svg.setAttribute('height', String(vbH * k));
+    svg.classList.add('carry');
+    svg.style.cssText = `position:absolute;left:${-tile.x * k}px;top:${-top * k}px;overflow:visible;pointer-events:none;transform-origin:${(tile.x + tile.w / 2) * k}px ${tile.bottom * k}px`;
+    fly.style.overflow = 'visible';
+    fly.appendChild(svg);
+    const sp = this.dir.speed;
+    const dx = src.x - to.x, dy = src.y - to.y;
+    // 1) 手指伸入、扣住（牌在手牌位置，轻微抬起）
+    const reach = svg.animate([{ transform: `translateY(${70 * k}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 170 * sp, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
+    await reach.finished.catch(() => {});
+    // 2) 托起 → 弧线送出（先抬后落，略带倾斜）
+    const mx = dx * 0.45, my = Math.min(dy, 0) * 0.55 - 26;
+    const travel = fly.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotate(0deg)` },
+        { transform: `translate(${dx}px, ${dy - 14}px) scale(${sc * 1.02}) rotate(-2deg)`, offset: 0.16 },
+        { transform: `translate(${mx}px, ${my}px) scale(${(sc + 1) / 2}) rotate(${dx > 0 ? -4 : 4}deg)`, offset: 0.62 },
+        { transform: 'translate(0, -6px) scale(1.02) rotate(0deg)', offset: 0.9 },
+        { transform: 'translate(0, 0) scale(1) rotate(0deg)' },
+      ],
+      { duration: 460 * sp, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' },
+    );
+    await travel.finished.catch(() => {});
+    fly.style.transform = '';
+    sound.sfx('clack', { pan: 0, intensity: 0.7 });
+    // 3) 放下：指尖略压一下再收回，牌留在河里
+    const release = svg.animate(
+      [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${4 * k}px)`, opacity: 1, offset: 0.25 }, { transform: `translateY(${60 * k}px)`, opacity: 0 }],
+      { duration: 240 * sp, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' },
+    );
+    await release.finished.catch(() => {});
+    travel.cancel();
+  }
+  /** 敲：朱漆印从空中压下、桌面一震，随后收进座位匾成为常驻印记 */
+  private async qiaoFx(seat: number) {
+    const a = this.seatAnchor(seat);
+    const L = this.L;
+    const size = L.pad ? 120 : 84;
+    const cx = seat === 0 ? L.cx : a.x + a.w / 2;
+    const cy = seat === 0 ? L.H * 0.56 : seat === 2 ? a.y + a.h + size * 0.75 : a.y + a.h / 2 + size * 0.2;
+    const x = Math.max(size / 2 + 6, Math.min(L.W - size / 2 - 6, seat === 1 ? cx - size * 0.9 : seat === 3 ? cx + size * 0.9 : cx));
+    const el = document.createElement('div');
+    el.className = 'qiao-fx';
+    el.style.cssText = `left:${x - size / 2}px;top:${cy - size / 2}px;width:${size}px;height:${size}px`;
+    el.innerHTML = '<i class="qf-ring"></i><div class="qf-seal"><b>敲</b></div>';
+    this.region('fx').appendChild(el);
+    const sp = this.dir.speed;
+    const seal = el.querySelector('.qf-seal') as HTMLElement;
+    const drop = seal.animate(
+      [
+        { transform: 'perspective(500px) translateZ(260px) rotateX(48deg) rotateZ(-14deg)', opacity: 0 },
+        { transform: 'perspective(500px) translateZ(120px) rotateX(30deg) rotateZ(-8deg)', opacity: 1, offset: 0.55 },
+        { transform: 'perspective(500px) translateZ(0) rotateX(0) rotateZ(-4deg)', opacity: 1 },
+      ],
+      { duration: 300 * sp, easing: 'cubic-bezier(.6,0,.9,.3)', fill: 'forwards' },
+    );
+    await drop.finished.catch(() => {});
+    sound.sfx('stamp');
+    setTimeout(() => sound.sfx('clack', { intensity: 0.9 }), 110 * sp);
+    vibrate([18, 60, 18]);
+    el.classList.add('hit');
+    this.root.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,3px)' }, { transform: 'translate(0,-1px)' }, { transform: 'translate(0,0)' }], { duration: 180 });
+    await this.dir.sleep(520);
+    const b = this.seatAnchor(seat);
+    const tx = (seat === 0 || seat === 1 || seat === 2 ? b.x + 8 : b.x + b.w - 8) - (x);
+    const ty = b.y + 4 - cy;
+    const fly = seal.animate(
+      [{ transform: 'translate(0,0) rotateZ(-4deg) scale(1)', opacity: 1 }, { transform: `translate(${tx}px, ${ty}px) rotateZ(-4deg) scale(.22)`, opacity: 0.2 }],
+      { duration: 380 * sp, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' },
+    );
+    await fly.finished.catch(() => {});
+    el.remove();
+  }
+  /** 人类长考：8 秒后由 AI 催一下（音频层自带节流） */
+  private armUrge() {
+    this.disarmUrge();
+    if (this.autoOn) return;
+    const t0 = performance.now();
+    this.urgeTimer = window.setInterval(() => {
+      if (performance.now() - t0 > 8000) void sound.urge();
+    }, 2000);
+  }
+  private disarmUrge() {
+    if (this.urgeTimer !== null) clearInterval(this.urgeTimer);
+    this.urgeTimer = null;
   }
   private pulseSeat(seat: number, ms: number) {
     this.glowSeat = seat;
@@ -470,6 +577,7 @@ export class TableUI implements View {
     const T = (ms: number) => this.dir.sleep(ms);
     switch (e.t) {
       case 'deal':
+        this.qiaoAt.clear();
         this.wall0 = Math.max(1, g.wallLeft);
         this.render();
         sound.sfx('shuffle');
@@ -527,8 +635,8 @@ export class TableUI implements View {
         const k = callKind(e.label);
         vibrate(k === 'gang' ? 40 : 25);
         sound.sfx(k ?? 'skill', { pan: PAN[e.seat] });
-        sound.say(e.seat, (k ?? 'gang') as VoiceEvent);
-        if (e.from !== null && e.from !== e.seat) sound.react(k === 'chi' ? 'beChi' : 'bePeng', { initiator: e.seat, target: e.from });
+        sound.say(e.seat, (k ?? 'gang') as VoiceEvent, undefined, { target: e.from ?? undefined });
+        if (k) sound.react(k, { initiator: e.seat, target: e.from !== null && e.from !== e.seat ? e.from : undefined });
         this.pulseSeat(e.seat, 1200);
         if (!k) this.burst(e.label, 'jade');
         await T(k === 'gang' ? DUR['dur-gang'] : k === 'peng' ? DUR['dur-peng'] : DUR['dur-chi']);
@@ -545,14 +653,17 @@ export class TableUI implements View {
         break;
       case 'announce':
         sound.sfx('skill');
-        if (e.seat !== null) this.pulseSeat(e.seat, 1200);
+        if (e.seat !== null) {
+          this.pulseSeat(e.seat, 1200);
+          void sound.react('bigSkill', { initiator: e.seat });
+        }
         await this.burst(e.text, e.tone ?? 'gold');
         break;
       case 'cancel': {
         this.render();
         sound.sfx('cancel');
         sound.say(e.seat, 'cancel');
-        sound.react('beCancelled', { initiator: e.seat, target: e.winner });
+        sound.react('cancel', { initiator: e.seat, target: e.winner });
         this.pulseSeat(e.seat, 1400);
         await this.burst(e.skill, 'red', DUR['dur-cancel'] + 400);
         break;
@@ -567,11 +678,21 @@ export class TableUI implements View {
         this.render();
         break;
       case 'ting':
-        sound.say(e.seat, 'ting');
-        this.pulseSeat(e.seat, 1200);
         this.render();
-        await T(500);
         break;
+      case 'qiao':
+        this.qiaoAt.set(e.seat, this.g.players[e.seat].discards.length);
+        sound.say(e.seat, 'qiao');
+        sound.react('qiao', { initiator: e.seat });
+        this.pulseSeat(e.seat, 1400);
+        await this.qiaoFx(e.seat);
+        this.render();
+        break;
+      case 'snatch': {
+        const loser = e.losers[Math.floor(Math.random() * e.losers.length)];
+        sound.react('snatch', { initiator: e.seat, target: loser });
+        break;
+      }
       case 'exit':
       case 'rascal':
       case 'flip':
@@ -699,11 +820,14 @@ export class TableUI implements View {
       const r = this.discardResolve;
       this.discardResolve = null;
       this.banned = new Set();
+      this.disarmUrge();
+      sound.humanDeciding = false;
       r(id);
     }
   }
 
   clearActions() {
+    this.disarmUrge();
     if (this.claimTimer !== null) clearTimeout(this.claimTimer);
     this.claimTimer = null;
     this.region('actions').innerHTML = '';
@@ -794,6 +918,8 @@ export class TableUI implements View {
       const btns: Btn[] = [];
       const zimo = opts.find((o) => o.type === 'zimo');
       if (zimo) btns.push({ kind: 'hu', label: '胡', on: () => done(zimo) });
+      const qiao = opts.find((o) => o.type === 'qiao');
+      if (qiao) btns.push({ kind: 'qiao', label: '敲', on: () => done(qiao) });
       const gangs = opts.filter((o) => o.type === 'angang' || o.type === 'bgang');
       if (gangs.length) {
         const ks = gangs.map((o) => { const k = o.type === 'angang' ? o.kind : this.g.k((o as any).id); return [k, k, k, k]; });
@@ -822,6 +948,8 @@ export class TableUI implements View {
     return new Promise((resolve) => {
       this.banned = banned;
       this.discardResolve = resolve;
+      sound.humanDeciding = true;
+      this.armUrge();
       if (this.selected !== null && banned.has(this.selected)) this.selected = null;
       this.renderHand();
     });
@@ -831,6 +959,7 @@ export class TableUI implements View {
   respond(tile: number, from: number, opts: ClaimOpt[]): Promise<ClaimOpt | null> {
     return new Promise((resolve) => {
       sound.humanDeciding = true;
+      this.armUrge();
       const done = (v: ClaimOpt | null) => {
         if (!this.respondPending) return;
         this.respondPending = null;

@@ -81,7 +81,8 @@ let pool = new Set<string>(load<string[]>(POOL_KEY, IMPLEMENTED.map((s) => s.id)
 interface NailsMod {
   NAIL_STYLES: { id: string; name: string }[];
   nailThumb(id: string, w: number, h: number): string;
-  fingertips(o: { pose: 'table-left' | 'table-right' | 'tryon' | 'win' | 'title'; width: number; height: number }): SVGSVGElement;
+  fingertips(o: { pose: 'table-left' | 'table-right' | 'tryon' | 'win' | 'title' | 'carry'; width: number; height: number }): SVGSVGElement;
+  CARRY_TILE: { x: number; w: number; bottom: number };
   openNailLibrary(root: HTMLElement, onClose: () => void): void;
 }
 const nailLoaders = import.meta.glob<NailsMod>('./nails/index.ts');
@@ -108,6 +109,11 @@ fit();
 
 // 桌面指尖：只放在手牌两侧的空隙里，绝不遮挡牌；空隙不足时不显示
 let handObs: MutationObserver | null = null;
+table.carryHand = (w, h) => {
+  if (!nails) throw new Error('nails not ready');
+  return { svg: nails.fingertips({ pose: 'carry', width: w, height: h }), tile: nails.CARRY_TILE };
+};
+nailsReady.then(() => { if (!nails) table.carryHand = null; });
 table.decorate = (el, L) => {
   el.innerHTML = '';
   handObs?.disconnect();

@@ -66,14 +66,18 @@ export function thumbnail(style:string,w:number,h:number,shape:NailLook['shape']
  thumbs.set(key,source); return source;
 }
 export const nailThumb=(styleId:string,w:number,h:number):string=>thumbnail(styleId,w,h);
-export type FingerPose='table-left'|'table-right'|'tryon'|'win'|'title';
+export type FingerPose='table-left'|'table-right'|'tryon'|'win'|'title'|'carry';
 const placements:Record<FingerPose,readonly (readonly number[])[]>={
  tryon:[[61,108, .47,-7,1],[105,58,.51,0,2],[151,88,.49,5,3],[198,153,.40,10,4]],
  win:[[85,120,.48,-9,1],[126,77,.52,0,2],[172,112,.48,8,3]],
  title:[[177,103,.47,-23,1],[220,132,.43,-13,2]],
  'table-left':[[2,179,.32,-32,0],[35,170,.35,-28,1],[70,180,.32,-22,2]],
  'table-right':[[298,179,.32,-32,5],[265,170,.35,-28,6],[230,180,.32,-22,7]],
+ // 出牌：右手从玩家一侧伸出、手背朝向玩家，指尖扣住牌的下沿（牌位于 x 110–190，下沿 y=100）
+ carry:[[190,93,.40,13,8],[84,98,.42,40,5],[106,70,.44,-4,6],[148,66,.45,5,7]],
  };
+/** carry 姿势里牌的位置（viewBox 单位）：宽 80，下沿 y=100，水平 110–190 */
+export const CARRY_TILE=Object.freeze({x:110,w:80,bottom:100});
 /** Global indices preserve A/B selection; right hand reverses geometry, not anatomical slots. */
 export function fingerSlotsForPose(pose:FingerPose):number[] {return placements[pose].map(p=>p[4]);}
 type Live={update:(l:NailLook)=>void; connected:boolean};
@@ -94,7 +98,7 @@ export function fingertips(opts:{pose:FingerPose;width:number;height:number;look
  const svg=document.createElementNS(NS,'svg');
  svg.setAttribute('xmlns',NS); svg.setAttribute('viewBox','0 0 300 230');
  svg.setAttribute('width',String(opts.width)); svg.setAttribute('height',String(opts.height));
- svg.setAttribute('preserveAspectRatio',opts.pose==='table-left'?'xMinYMax meet':opts.pose==='table-right'||opts.pose==='title'?'xMaxYMax meet':'xMidYMax meet'); svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('preserveAspectRatio',opts.pose==='carry'?'none':opts.pose==='table-left'?'xMinYMax meet':opts.pose==='table-right'||opts.pose==='title'?'xMaxYMax meet':'xMidYMax meet'); svg.setAttribute('aria-hidden','true');
  svg.style.pointerEvents='none'; svg.style.overflow='hidden'; svg.dataset.pose=opts.pose;
  const p=`fingertips-${serial++}-`;
  let last=normalizeLook(opts.look??nailStore.get());

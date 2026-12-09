@@ -1,5 +1,6 @@
 import { drawCast, personas } from './cast';
 import { Synth, type MusicState, type Sfx } from './synthesis';
+import { TrackPlayer } from './tracks';
 export { drawCast, personas, me } from './cast';
 export type { Persona } from './cast';
 export type { MusicState, Sfx } from './synthesis';
@@ -38,6 +39,7 @@ class AudioEngine {
   private duckBus?: GainNode;
   private effectsDuck?: GainNode;
   private synth?: Synth;
+  private tracks?: TrackPlayer;
   private state: MusicState = 'off';
   private cast: (string | null)[] = ['me', null, null, null];
   private manifest?: Promise<Manifest | null>;
@@ -67,7 +69,9 @@ class AudioEngine {
       this.musicBus.connect(this.duckBus).connect(master);
       this.sfxBus.connect(this.effectsDuck).connect(master); this.voiceBus.connect(master);
       this.synth = new Synth(ctx, this.musicBus, this.sfxBus);
-      this.applyVolumes(); this.synth.change(this.state);
+      this.tracks = new TrackPlayer(ctx, this.musicBus);
+      void this.tracks.preload();
+      this.applyVolumes(); this.music(this.state);
       this.preloadCast();
     }
     void this.ctx.resume().catch(() => {});
@@ -82,7 +86,12 @@ class AudioEngine {
     if (!this.ctx) return;
     for (const [node, value] of [[this.musicBus, this.volumes.music * 0.46], [this.sfxBus, this.volumes.sfx], [this.voiceBus, this.volumes.voice]] as const) node?.gain.setTargetAtTime(value, this.ctx.currentTime, 0.015);
   }
-  music(state: MusicState): void { this.state = state; this.synth?.change(state); }
+  music(state: MusicState): void {
+    this.state = state;
+    if (!this.tracks) return void this.synth?.change(state);
+    // 有生成曲目就播曲目，合成器静音；没有该状态的曲目才退回合成器
+    void this.tracks.change(state).then((ok) => { if (this.state === state) this.synth?.change(ok ? 'off' : state); });
+  }
   sfx(name: Sfx, opts: { pan?: number; intensity?: number } = {}): void {
     if (!this.synth || !this.volumes.sfx || this.ctx?.state !== 'running') return;
     const important = ['hu', 'zimo', 'peng', 'gang', 'cancel'].includes(name) && !opts.pan;

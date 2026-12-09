@@ -3,7 +3,7 @@ import { NAIL_STYLES, SKINS, type NailLook, type NailStyle } from './catalog';
 import { nailStore, normalizeLook } from './store';
 import { fingertips, thumbnail, updateFingertips, releaseFingertips } from './render';
 export { NAIL_STYLES, nailStore, fingertips };
-export { nailThumb, nailSVG, handSVG, HAND_ANCHOR, HAND_VIEWBOX, fingerSlotsForPose } from './render';
+export { nailThumb, nailSVG, handSVG, HAND_ANCHOR, HAND_VIEWBOX, fingerSlotsForPose, CARRY_TILE } from './render';
 export type { NailStyle, NailLook };
 export type { FingerPose, HandPose } from './render';
 const tiers=['全部','雅','珍','绝','华'] as const;

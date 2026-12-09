@@ -306,3 +306,26 @@
 .act .ap .tile { display: block; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .act .ap .tile.hot { transform: translateY(-3px); filter: drop-shadow(0 0 4px rgba(240,212,138,.9)) drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .act .ap::after { content: ''; position: absolute; }
+
+/* 敲：朱漆方印（立体压下）+ 座位匾常驻印记 + 牌河横放的敲牌 */
+.qiao-fx { position: absolute; z-index: var(--z-particles); pointer-events: none; perspective: 500px; }
+.qiao-fx .qf-seal { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 10px; transform-style: preserve-3d;
+  background: radial-gradient(circle at 34% 28%, #e0624f, var(--cinnabar) 46%, #7a150f 100%);
+  box-shadow: inset 0 0 0 3px rgba(240,212,138,.9), inset 0 0 0 6px #8a1a12, inset 0 0 0 7px rgba(240,212,138,.5), 0 6px 0 #4a0b07, 0 14px 26px rgba(0,0,0,.6); }
+.qiao-fx .qf-seal b { font: 400 52px/1 var(--font-display); color: var(--gilt-light); text-shadow: 0 2px 0 #4a0b07, 0 0 12px rgba(240,212,138,.5); transform: translateY(2px); }
+#stage.pad .qiao-fx .qf-seal b { font-size: 74px; }
+.qiao-fx .qf-ring { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; border-radius: 50%; transform: translate(-50%,-50%) scale(.6); opacity: 0;
+  border: 3px solid rgba(240,212,138,.85); box-shadow: 0 0 24px rgba(194,58,46,.7); }
+.qiao-fx.hit .qf-ring { animation: qiaoRing .6s var(--ease-silk) forwards; }
+@keyframes qiaoRing { 0% { opacity: .95; transform: translate(-50%,-50%) scale(.7); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(2.3); border-width: 1px; } }
+.plaque.qiao { box-shadow: inset 0 0 0 1.5px var(--cinnabar), 0 0 14px rgba(194,58,46,.55); }
+.plaque.qiao.on { box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 2px var(--cinnabar), 0 0 18px rgba(240,212,138,.45); }
+.plaque .qiao-seal { position: absolute; top: -9px; left: -7px; z-index: 3; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; transform: rotate(-8deg);
+  background: radial-gradient(circle at 34% 28%, #e0624f, var(--cinnabar) 50%, #7a150f); box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.9), 0 2px 0 #4a0b07, 0 3px 6px rgba(0,0,0,.5);
+  animation: qiaoBreath 2.4s ease-in-out infinite; }
+.plaque.r .qiao-seal { left: auto; right: -7px; transform: rotate(8deg); }
+.plaque .qiao-seal b { font: 400 14px/1 var(--font-display); color: var(--gilt-light); }
+#stage.pad .plaque .qiao-seal { width: 30px; height: 30px; top: -12px; }
+#stage.pad .plaque .qiao-seal b { font-size: 19px; }
+@keyframes qiaoBreath { 50% { box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.9), 0 2px 0 #4a0b07, 0 0 12px rgba(224,98,79,.8); } }
+.river .rv.qiao .tile { transform: rotate(90deg) scale(.74); filter: drop-shadow(0 0 3px rgba(194,58,46,.9)); }

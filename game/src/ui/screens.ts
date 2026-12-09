@@ -179,7 +179,9 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   for (const p of rec.payments) payers.set(p.from, (payers.get(p.from) ?? 0) + p.amount);
   const gain = rec.payments.filter((p) => p.to === seat).reduce((a, p) => a + p.amount, 0);
   const stepRows = huaSteps.map((s) => `<li><span>${esc(s.label)}</span><b>${s.value}</b></li>`).join('');
-  const multNote = multSteps.map((s) => esc(s.label) + (s.value !== 2 ? ` ×${s.value}` : '')).join(' · ');
+  const multNote = multSteps.map((s) => esc(s.label) + (s.value !== 2 && s.value !== 1 ? ` ×${s.value}` : '')).join(' · ');
+  // 封顶 200（无花果直接封顶）：算式改为显示「封顶」
+  const formula = bd.capped ? `${bd.features.noFlower ? '无花果 · ' : ''}封顶` : `${bd.hua} 花 × ${bd.mult}`;
   const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
   const payList = [...payers.entries()].map(([s, v]) => `<li><span>${esc(nameOf(s))}</span><b class="neg">${fmt(-v)}</b></li>`).join('');
   const sameAll = new Set(payers.values()).size === 1 && payers.size === 3;
@@ -209,7 +211,7 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
           <aside class="card mult-card">${corners}
             <div class="mc-top"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="mc-note">${multNote}</div></div>
             <ul class="steps">${stepRows}</ul>
-            <div class="mc-total"><span>${bd.hua} 花 × ${bd.mult}</span><b>+${(bd.value).toLocaleString('en-US')}</b></div>
+            <div class="mc-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>+${(bd.value).toLocaleString('en-US')}</b></div>
             <div class="mc-pay">${sameAll ? `三家各付 <b class="neg">${fmt(-[...payers.values()][0])}</b>` : `<ul>${payList}</ul>`}</div>
           </aside>
           <button class="btn primary br" data-v="next">继续</button>
@@ -222,7 +224,7 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
           <div class="win-label">${esc(nameOf(seat))} · ${esc(how)}${rec.ctx.from !== null && !rec.ctx.selfDraw ? ` <span class="from">${esc(nameOf(rec.ctx.from))}</span>` : ''}</div>
           ${laidRow(g, rec, W)}
           <div class="pay-col"><h5>${rec.ctx.selfDraw ? '每家支付' : '支付'}</h5><ul>${payList}</ul></div>
-          <div class="fan"><div class="fan-in"><ul class="steps">${stepRows}</ul><div class="fan-total"><span>${bd.hua} 花 × ${bd.mult}</span><b>+${gain.toLocaleString('en-US')}</b></div></div></div>
+          <div class="fan"><div class="fan-in"><ul class="steps">${stepRows}</ul><div class="fan-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>+${gain.toLocaleString('en-US')}</b></div></div></div>
           <div class="mult-col"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="stack">${chips}</div><p>${multNote}</p></div>
           <button class="btn primary bl" data-v="next">继续</button>
         </div>`,
@@ -230,9 +232,16 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
       );
   if (mine) mountHands?.(el.querySelector('.win-hands') as HTMLElement);
   sound.sfx(rec.ctx.selfDraw ? 'zimo' : 'hu');
-  sound.say(seat, rec.ctx.selfDraw ? 'zimo' : 'hu');
-  if (!mine && rec.ctx.from !== null && !rec.ctx.selfDraw) sound.react('dealIn', { initiator: seat, target: rec.ctx.from });
-  if (mine && rec.ctx.from !== null && !rec.ctx.selfDraw) sound.react('dealIn', { initiator: 0, target: rec.ctx.from });
+  const fromSeat = rec.ctx.from !== null && !rec.ctx.selfDraw ? rec.ctx.from : undefined;
+  void sound.say(seat, rec.ctx.selfDraw ? 'zimo' : 'hu', undefined, { target: fromSeat }).then(() => {
+    // 大牌：赢家得意一句，或付得多的人（含玩家自己）心疼一句
+    const big = bd.value >= 120;
+    const biggest = [...payers.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (big && Math.random() < 0.5) void sound.react('winBig', { initiator: seat });
+    else if (big && biggest) void sound.react('loseBig', { initiator: biggest[0], target: biggest[0] });
+  });
+  if (rec.ctx.selfDraw) void sound.react('zimo', { initiator: seat });
+  else void sound.react('hu', { initiator: seat, target: fromSeat });
   // 倍率逐层叠上
   el.querySelectorAll('.chip-disc').forEach((c, i) => setTimeout(() => { c.classList.add('on'); sound.sfx('mult'); }, 900 + i * DUR['dur-mult-chip']));
   setTimeout(() => sound.sfx('coin'), 1200);

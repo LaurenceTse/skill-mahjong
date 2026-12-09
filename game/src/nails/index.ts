@@ -3,8 +3,9 @@ import { NAIL_STYLES, SKINS, type NailLook, type NailStyle } from './catalog';
 import { nailStore, normalizeLook } from './store';
 import { fingertips, thumbnail, updateFingertips, releaseFingertips } from './render';
 export { NAIL_STYLES, nailStore, fingertips };
-export { nailThumb } from './render';
+export { nailThumb, nailSVG, handSVG, HAND_ANCHOR, HAND_VIEWBOX, fingerSlotsForPose } from './render';
 export type { NailStyle, NailLook };
+export type { FingerPose, HandPose } from './render';
 const tiers=['全部','雅','珍','绝','华'] as const;
 const tierClasses:Record<string,string>={雅:'fine',珍:'rare',绝:'epic',华:'legend'};
 const shapes=[['round','圆形'],['squoval','方圆'],['almond','杏仁'],['ballerina','芭蕾'],['stiletto','尖形']] as const;
@@ -26,7 +27,7 @@ export function openNailLibrary(root:HTMLElement,onClose:()=>void):void {
  view.innerHTML=`<div class="nl-shell"><header class="nl-header"><button class="nl-back" type="button" aria-label="返回">${arrow}</button><h1>美甲库</h1><span class="nl-tab">美甲</span></header>
  <div class="nl-layout"><div class="nl-left"><div class="nl-stage"><div class="nl-tiles" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="nl-hands"></div><button type="button" class="nl-refresh" aria-label="重播试戴">${refresh}</button><div class="nl-finger-dots" aria-label="十指">${fingerNames.map((s,i)=>`<button type="button" data-finger="${i}" aria-label="${s}" title="${s}"><i></i></button>`).join('')}</div><div class="nl-preview-footer"><div class="nl-chosen"><strong></strong><div class="nl-pair" aria-label="跳色款式"></div></div><button type="button" class="nl-wear">佩戴</button></div></div>
  <div class="nl-controls"><div class="nl-shapes" aria-label="甲型">${shapes.map(([s,n])=>`<button type="button" data-shape="${s}">${n}</button>`).join('')}</div><div class="nl-control-row"><div class="nl-lengths" aria-label="长度">${lengths.map(([s,n])=>`<button type="button" data-length="${s}">${n}</button>`).join('')}</div><div class="nl-modes" aria-label="配色"><button type="button" data-mode="same">十指同款</button><button type="button" data-mode="alt">跳色</button></div></div><div class="nl-skins" aria-label="肤色">${SKINS.map((_,i)=>`<button type="button" data-skin="${i}" aria-label="肤色 ${i+1}" style="--swatch:var(--skin-${i+1})"><i></i></button>`).join('')}</div></div></div>
- <div class="nl-catalogue"><div class="nl-filters" aria-label="稀有度">${tiers.map(t=>`<button type="button" data-tier="${t}" class="${tierClasses[t]||''}">${t==='全部'?'':'<i></i>'}${t}</button>`).join('')}</div><div class="nl-grid" aria-label="美甲款式">${NAIL_STYLES.map(s=>`<button type="button" class="nl-card ${tierClasses[s.tier]}" data-style="${s.id}" aria-label="${s.name}，${s.tier}，${s.kind}，限时免费"><span class="nl-badge">${s.tier}</span><span class="nl-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 8 3 3 5-6"/></svg></span><span class="nl-swatch"><img alt="" width="70" height="90" draggable="false" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumbnail(s.id,70,90,draft.shape,draft.length,draft.skin))}"/></span><span class="nl-card-name${s.name.length>6?' nl-long-name':''}">${s.name}</span><span class="nl-card-sub">${s.kind} · 限时免费</span><span class="nl-card-action">佩戴</span></button>`).join('')}</div></div></div></div>`;
+ <div class="nl-catalogue"><div class="nl-filters" aria-label="稀有度">${tiers.map(t=>`<button type="button" data-tier="${t}" class="${tierClasses[t]||''}">${t==='全部'?'':'<i></i>'}${t}</button>`).join('')}</div><div class="nl-grid" aria-label="美甲款式">${NAIL_STYLES.map(s=>`<button type="button" class="nl-card ${tierClasses[s.tier]}" data-style="${s.id}" aria-label="${s.name}，${s.tier}，${s.kind}，限时免费"><span class="nl-badge">${s.tier}</span><span class="nl-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 8 3 3 5-6"/></svg></span><span class="nl-swatch"><img alt="" width="100" height="81" draggable="false" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumbnail(s.id,100,81,draft.shape,draft.length,draft.skin))}"/></span><span class="nl-card-name${s.name.length>6?' nl-long-name':''}">${s.name}</span><span class="nl-card-sub">${s.kind} · 限时免费</span><span class="nl-card-action">佩戴</span></button>`).join('')}</div></div></div></div>`;
  root.append(view);
  const q=<T extends Element=HTMLElement>(s:string)=>view.querySelector<T>(s)!;
  const hand=fingertips({pose:'tryon',width:300,height:230,look:draft});q('.nl-hands').append(hand);
@@ -49,7 +50,7 @@ export function openNailLibrary(root:HTMLElement,onClose:()=>void):void {
  b.setAttribute('aria-pressed',String(id===selected));
  const worn=active.styles.some((style,i)=>style===id&&(active.mode==='same'||active.perFinger.includes(i)));
  b.classList.toggle('nl-worn',worn);b.querySelector('.nl-card-action')!.textContent=worn?'佩戴中':'佩戴';
- if(thumbKey!==nextThumb) b.querySelector('img')!.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(thumbnail(id,70,90,draft.shape,draft.length,draft.skin));
+ if(thumbKey!==nextThumb) b.querySelector('img')!.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(thumbnail(id,100,81,draft.shape,draft.length,draft.skin));
  }
  thumbKey=nextThumb;
  q('.nl-pair').innerHTML=draft.mode==='alt'?draft.styles.map((id,i)=>`<button type="button" data-slot="${i}" aria-pressed="${i===slot}" aria-label="${NAIL_STYLES.find(s=>s.id===id)!.name}" title="${NAIL_STYLES.find(s=>s.id===id)!.name}"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumbnail(id,28,34,draft.shape,draft.length,draft.skin))}"/></button>`).join(''):'';

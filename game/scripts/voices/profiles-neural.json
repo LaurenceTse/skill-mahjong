@@ -1,10 +1,10 @@
 {
   "bailu": {"backend":"edge", "voice":"zh-CN-XiaoyiNeural"},
-  "shen": {"backend":"edge", "voice":"zh-TW-YunJheNeural"},
+  "shen": {"backend":"edge", "voice":"en-US-AndrewMultilingualNeural", "pitch":"-3Hz", "rate":"-4%"},
   "arong": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "rate":"+12%"},
   "laozhou": {"backend":"edge", "voice":"zh-CN-YunyangNeural", "pitch":"-12Hz", "rate":"-12%"},
   "kiki": {"backend":"edge", "voice":"en-US-AvaMultilingualNeural"},
-  "hetai": {"backend":"edge", "voice":"zh-HK-HiuMaanNeural"},
+  "hetai": {"backend":"edge", "voice":"zh-HK-HiuGaaiNeural"},
   "xiaolin": {"backend":"edge", "voice":"zh-CN-YunxiNeural"},
   "lu": {"backend":"edge", "voice":"zh-TW-HsiaoChenNeural", "pitch":"-3Hz"},
   "pangge": {"backend":"edge", "voice":"zh-CN-YunjianNeural", "pitch":"-4Hz"},

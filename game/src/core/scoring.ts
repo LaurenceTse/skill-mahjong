@@ -167,10 +167,7 @@ export function finalize(rawSteps: ScoreStep[], title: string, features: Feature
   }
   hua = Math.max(0, hua);
   const rawValue = hua * mult;
-  if (features.noFlower) {
-    steps.push({ kind: 'mult', label: '无花果', value: rawValue > 0 ? CAP / rawValue : 1 });
-    mult = hua > 0 ? CAP / hua : mult;
-    return { steps, hua, mult, value: CAP, capped: true, title, features };
-  }
+  // 无花果：直接封顶
+  if (features.noFlower) return { steps, hua, mult, value: CAP, capped: true, title, features };
   return { steps, hua, mult, value: Math.min(CAP, rawValue), ...(rawValue > CAP ? { capped: true } : {}), title, features };
 }

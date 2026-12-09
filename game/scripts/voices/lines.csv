@@ -70,7 +70,7 @@ me,hu_default_0,call,hu,initiator,,胡！,,0,me/hu_default_0.m4a,happy
 me,hu_default_1,call,hu,initiator,,胡了，承让。,,0,me/hu_default_1.m4a,happy
 me,hu_default_2,call,hu,initiator,,胡了，覅哭哦。,,0,me/hu_default_2.m4a,happy
 me,zimo_default_0,call,zimo,initiator,,自摸！,,0,me/zimo_default_0.m4a,happy
-me,zimo_default_1,call,zimo,initiator,,自摸，手气老好额。,,0,me/zimo_default_1.m4a,happy
+me,zimo_default_1,call,zimo,initiator,,自摸，手气老好的。,,0,me/zimo_default_1.m4a,happy
 me,zimo_default_2,call,zimo,initiator,,哎呀，自家摸到了。,,0,me/zimo_default_2.m4a,happy
 me,qiao_default_0,call,qiao,initiator,,敲！,,0,me/qiao_default_0.m4a,fast
 me,qiao_default_1,call,qiao,initiator,,敲了，侬当心。,,0,me/qiao_default_1.m4a,fast
@@ -98,10 +98,10 @@ me,dealIn_default_0,reaction,dealIn,target,,哎呀，手一滑。,,0,me/dealIn_d
 me,dealIn_default_1,reaction,dealIn,target,,送拨侬了，覅谢。,,0,me/dealIn_default_1.m4a,
 me,dealIn_default_2,reaction,dealIn,target,,算侬运道好。,,0,me/dealIn_default_2.m4a,
 me,beChi_default_0,reaction,beChi,target,,吃吧，客气啥。,,0,me/beChi_default_0.m4a,
-me,beChi_default_1,reaction,beChi,target,,喏，赏侬额。,,0,me/beChi_default_1.m4a,
-me,bePeng_default_0,reaction,bePeng,target,,又碰我额？,,0,me/bePeng_default_0.m4a,
-me,bePeng_default_1,reaction,bePeng,target,,眼睛倒尖额嘛。,,0,me/bePeng_default_1.m4a,
-me,beGang_default_0,reaction,beGang,target,,杠我额？侬坏伐。,,0,me/beGang_default_0.m4a,
+me,beChi_default_1,reaction,beChi,target,,喏，赏侬的。,,0,me/beChi_default_1.m4a,
+me,bePeng_default_0,reaction,bePeng,target,,又碰我的？,,0,me/bePeng_default_0.m4a,
+me,bePeng_default_1,reaction,bePeng,target,,眼睛倒尖的嘛。,,0,me/bePeng_default_1.m4a,
+me,beGang_default_0,reaction,beGang,target,,杠我的？侬坏伐。,,0,me/beGang_default_0.m4a,
 me,beGang_default_1,reaction,beGang,target,,好呀，记牢侬了。,,0,me/beGang_default_1.m4a,
 me,snatch_default_0,reaction,snatch,initiator,,覅抢，我先。,,0,me/snatch_default_0.m4a,
 me,snatch_default_1,reaction,snatch,initiator,,不好意思，归我了。,,0,me/snatch_default_1.m4a,
@@ -119,11 +119,11 @@ me,ally_default_0,reaction,ally,initiator,,跟牢我。,,0,me/ally_default_0.m4a
 me,ally_default_1,reaction,ally,initiator,,阿拉一道。,,0,me/ally_default_1.m4a,soft
 me,betray_default_0,reaction,betray,initiator,,对不起啦，我先走。,,0,me/betray_default_0.m4a,
 me,betray_default_1,reaction,betray,initiator,,覅怪我哦。,,0,me/betray_default_1.m4a,
-me,beBetrayed_default_0,reaction,beBetrayed,target,,讲好额呢？,,0,me/beBetrayed_default_0.m4a,angry
+me,beBetrayed_default_0,reaction,beBetrayed,target,,讲好的呢？,,0,me/beBetrayed_default_0.m4a,angry
 me,beBetrayed_default_1,reaction,beBetrayed,target,,好，侬有种。,,0,me/beBetrayed_default_1.m4a,angry
 me,concede_default_0,reaction,concede,observer,,好伐，侬赢。,,0,me/concede_default_0.m4a,
 me,concede_default_1,reaction,concede,observer,,下趟看我。,,0,me/concede_default_1.m4a,
-me,praise_default_0,reaction,praise,observer,,老灵额。,,0,me/praise_default_0.m4a,
+me,praise_default_0,reaction,praise,observer,,老灵的。,,0,me/praise_default_0.m4a,
 me,praise_default_1,reaction,praise,observer,,有腔调。,,0,me/praise_default_1.m4a,
 me,gasp_default_0,reaction,gasp,observer,,啥体？,,0,me/gasp_default_0.m4a,
 me,gasp_default_1,reaction,gasp,observer,,吓煞我了。,,0,me/gasp_default_1.m4a,

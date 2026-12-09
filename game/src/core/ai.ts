@@ -78,6 +78,8 @@ export class AIController implements Controller {
     await this.wait();
     const zimo = opts.find((o) => o.type === 'zimo');
     if (zimo) return zimo;
+    const qiao = opts.find(o => o.type === 'qiao');
+    if (qiao) return qiao;
     const p = g.players[seat];
     const cur = g.shantenOf(seat);
     for (const o of opts) {
@@ -88,7 +90,6 @@ export class AIController implements Controller {
       }
       if (o.type === 'bgang') return o;
       if (o.type === 'declare') {
-        if (o.what === 'ting' && (g.allies(seat).some(s => g.mem['ting' + s]) || g.rng.int(2) === 0)) return o;
         // Upgrading an existing pung without consuming a hand tile preserves shanten.
         if (o.what === 'kumu') return o;
         if (o.what === 'duixian') return o;
@@ -108,6 +109,7 @@ export class AIController implements Controller {
     const hu = opts.find((o) => o.type === 'hu');
     if (hu) return hu;
     const p = g.players[seat];
+    if (p.qiao) return null;
     const need = 4 - p.melds.length;
     const cur = g.shantenOf(seat);
     let best: { o: ClaimOpt; s: number; uke: number } | null = null;

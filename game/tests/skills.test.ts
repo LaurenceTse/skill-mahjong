@@ -39,6 +39,7 @@ function conservation(g: Engine) {
 function winning(skill: string, selfDraw = false, dealer = 0, seat = 0) {
   const f = fixture(skill, dealer);
   const { g, tile } = f;
+  for (const p of g.players) p.qiao = true;
   g.players[seat].hand = [0, 1, 2, 9, 10, 11, 18, 19, 20, 27, 27, 27, 28].map(tile);
   const id = tile(28);
   const from = (seat + 1) % 4;
@@ -137,7 +138,7 @@ await test('flower cancellation stacks multiply next successful win and reset', 
   const base = g.evaluate(ctx, [...g.players[0].hand, ctx.tile]).value;
   g.mem.cancelStacks0 = 3;
   await g.declareWin(ctx);
-  assert.equal(g.wins[0].breakdown.value, base * 8); assert.equal(g.mem.cancelStacks0, 0);
+  assert.equal(g.wins[0].breakdown.value, Math.min(200, base * 8)); assert.equal(g.mem.cancelStacks0, 0);
 });
 await test('sacrifice: first yes retires, cancels, and doubles eventual opponent win', async () => {
   const { g, ctx, controllers, tile, events } = winning('vi-06');
@@ -148,7 +149,7 @@ await test('sacrifice: first yes retires, cancels, and doubles eventual opponent
   assert.ok(events.some(e => e.t === 'exit' && e.seat === 1));
   ctx.tile = tile(28); ctx.from = 3; g.players[3].discards.push({ id: ctx.tile, flipped: false });
   await g.declareWin(ctx);
-  assert.equal(g.wins[0].breakdown.value, 2 * value);
+  assert.equal(g.wins[0].breakdown.value, Math.min(200, 2 * value));
   assert.equal(g.deltas[0], g.deltas[2]);
 });
 await test('betrayal dissolves only that pair and imposes extra payment to winning team', async () => {
@@ -237,27 +238,18 @@ await test('emotion/reason scoring counts directional claims and clamps hua to z
     }
   }
 });
-await test('ting locks discard, blocks claims and wins until partner declares', async () => {
-  const { g, tile, events } = fixture('vi-09');
+await test('qiao alliance blocks wins until partner declares', async () => {
+  const { g, ctx } = winning('vi-09');
   await g.hooks.setup!(g);
-  const p = g.players[0];
-  p.hand = [0, 1, 2, 9, 10, 11, 18, 19, 20, 27, 27, 27, 28, 29].map(tile);
-  assert.ok(g.selfOptions(0, true).some(o => o.type === 'declare' && o.what === 'ting'));
-  await g.hooks.onDeclare!(g, 0, { type: 'declare', what: 'ting' });
-  const chosen = g.mem.tingDiscard0;
-  const banned = new Set<number>(); g.hooks.bannedDiscards!(g, 0, new Set([p.hand[p.hand.length - 1]]), banned);
-  assert.deepEqual(p.hand.filter(id => !banned.has(id)), [chosen]);
-  assert.equal(g.hooks.canHu!(g, 0, null), false); assert.equal(g.hooks.canCall!(g, 0), false);
-  p.hand.splice(p.hand.indexOf(chosen), 1); p.discards.push({ id: chosen, flipped: false });
-  await g.hooks.afterNormalTurn!(g, 0);
-  const fresh = tile(3); p.hand.push(fresh);
-  banned.clear(); g.hooks.bannedDiscards!(g, 0, new Set([fresh]), banned);
-  assert.deepEqual(p.hand.filter(id => !banned.has(id)), [fresh]);
-  g.mem.ting2 = true;
-  assert.equal(g.hooks.canHu!(g, 0, null), true); assert.equal(g.hooks.canHu!(g, 0, 2), false);
-  assert.ok(events.some(e => e.t === 'ting'));
+  g.players[2].qiao = false;
+  assert.equal(g.hooks.canHu!(g, 0, null), false);
+  assert.equal(g.canRon(0, 1, ctx.tile), false);
+  g.players[2].qiao = true;
+  assert.equal(g.hooks.canHu!(g, 0, null), true);
+  assert.equal(g.hooks.canHu!(g, 0, 2), false);
+  assert.ok(g.evaluate(ctx, [...g.players[0].hand, ctx.tile]).steps.some(s => s.label === '姐姐等你'));
 });
-await test('AI never cancels partner; cancel, sacrifice, betrayal, ting and kumu decisions', async () => {
+await test('AI never cancels partner; cancel, sacrifice, betrayal, qiao and kumu decisions', async () => {
   const { g } = fixture('vi-04'); await g.hooks.setup!(g);
   const ai = new AIController();
   const options = [{ skill: 'test', ids: [] }];
@@ -267,8 +259,7 @@ await test('AI never cancels partner; cancel, sacrifice, betrayal, ting and kumu
   assert.equal(await ai.ask(g, 0, { type: 'sacrifice', winner: 1 }), 1);
   g.mem.pendingWinValue--;
   assert.equal(await ai.ask(g, 0, { type: 'sacrifice', winner: 1 }), 0);
-  g.mem.ting2 = true;
-  assert.deepEqual(await ai.selfAction(g, 0, [{ type: 'declare', what: 'ting' }]), { type: 'declare', what: 'ting' });
+  assert.deepEqual(await ai.selfAction(g, 0, [{ type: 'qiao' }]), { type: 'qiao' });
 });
 await test('same-tile cancel is once per hand and replacement flowers go to flower area', async () => {
   const { g, ctx, tile, controllers, events } = winning('vii-04');

@@ -113,7 +113,7 @@ function alliance(roles?: string[]): SkillHooks {
       const payers = ctx.selfDraw ? opponents : [ctx.from!];
       return payers.flatMap(from => {
         if (winners.includes(from)) return [];
-        const amount = bd.value * (from === g.dealer && ctx.seat !== g.dealer ? 2 : 1) / winners.length;
+        const amount = bd.value / winners.length;
         if (!Number.isSafeInteger(amount) || amount % 10) throw new Error('invalid alliance split');
         return winners.map(to => ({ from, to, amount, notes: ['赢队平分'] }));
       });
@@ -360,7 +360,7 @@ const IMPL: Record<string, SkillHooks> = {
         const qing = payer.claimsFrom[ctx.seat];
         const hen = w.claimsFrom[pm.from];
         const factor = bd.mult + qing - hen;
-        let amount = bd.hua * factor * (pm.from === g.dealer && ctx.seat !== g.dealer ? 2 : 1);
+        const amount = Math.round(bd.hua * factor);
         const notes = [...pm.notes, `情天${qing} 恨海${hen} → ×${factor}`];
         if (amount >= 0) out.push({ ...pm, amount, notes });
         else out.push({ from: ctx.seat, to: pm.from, amount: -amount, notes: [...notes, '倒贴'] });
@@ -584,32 +584,11 @@ const IMPL: Record<string, SkillHooks> = {
   'vi-09': {
     ...alliance(),
     canHu(g, seat, from) {
-      return (from === null || !g.allies(seat).includes(from)) && (!g.mem['ting' + seat] || g.allies(seat).every(s => g.mem['ting' + s]));
+      return (from === null || !g.allies(seat).includes(from)) && g.allies(seat).every(s => g.players[s].qiao);
     },
-    canCall: (g, seat) => !g.mem['ting' + seat],
-    declareOptions(g, seat, normal) {
-      const p = g.players[seat];
-      return normal && !g.mem['ting' + seat] && p.hand.some(id => g.shantenOf(seat, p.hand.filter(x => x !== id)) === 0) ? [{ type: 'declare', what: 'ting' }] : [];
-    },
-    async onDeclare(g, seat) {
-      const p = g.players[seat];
-      const banned = new Set(p.hand.filter(id => g.shantenOf(seat, p.hand.filter(x => x !== id)) !== 0));
-      let id = await g.ctrl[seat].discard(g, seat, banned);
-      if (!p.hand.includes(id) || banned.has(id)) id = p.hand.find(x => !banned.has(x))!;
-      g.mem['tingDiscard' + seat] = id;
-      g.mem['ting' + seat] = true;
-      await g.emit({ t: 'ting', seat });
-    },
-    bannedDiscards(g, seat, fresh, banned) {
-      if (!g.mem['ting' + seat]) return;
-      const drawn = [...fresh];
-      const id = g.mem['tingDiscard' + seat] ?? drawn[drawn.length - 1];
-      for (const x of g.players[seat].hand) if (x !== id) banned.add(x);
-    },
-    async afterNormalTurn(g, seat) { delete g.mem['tingDiscard' + seat]; },
     scoreSteps(g, ctx, f, steps) {
       alliance().scoreSteps!(g, ctx, f, steps);
-      if (g.mem['ting' + ctx.seat] && g.allies(ctx.seat).every(s => g.mem['ting' + s])) steps.push(X2('姐姐等你'));
+      if (g.players[ctx.seat].qiao && g.allies(ctx.seat).every(s => g.players[s].qiao)) steps.push(X2('姐姐等你'));
     },
   },
 

@@ -2,6 +2,8 @@ export interface Persona {
   id: string; name: string; gender: 'f' | 'm' | 'x';
   age: 'young' | 'mid' | 'old'; pitch: 'low' | 'mid' | 'high'; rare?: boolean;
 }
+// The human voice is fixed at seat zero and never enters the opponent pool.
+export const me: Persona = { id: 'me', name: '我', gender: 'f', age: 'mid', pitch: 'low' };
 // Unknown-age 鹃 occupies the elder timbre bucket; this is a casting trait, not lore.
 export const personas: Persona[] = [
   { id: 'bailu', name: '白露', gender: 'f', age: 'young', pitch: 'high' },

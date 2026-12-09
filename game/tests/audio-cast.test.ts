@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { drawCast, personas, contrasting } from '../src/audio/personas.ts';
+import { drawCast, personas, contrasting, me } from '../src/audio/personas.ts';
+assert.equal(me.id, 'me');
+assert(!personas.some(p => p.id === me.id), 'human is outside the AI casting pool');
+assert(!me.rare);
 let state = 0x12345678;
 const rng = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 const history: string[][] = [];

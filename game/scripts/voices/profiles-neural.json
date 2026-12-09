@@ -1,0 +1,18 @@
+{
+  "bailu": {"backend":"edge", "voice":"zh-CN-XiaoyiNeural"},
+  "shen": {"backend":"edge", "voice":"zh-TW-YunJheNeural"},
+  "arong": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "rate":"+12%"},
+  "laozhou": {"backend":"edge", "voice":"zh-CN-YunyangNeural", "pitch":"-12Hz", "rate":"-12%"},
+  "kiki": {"backend":"edge", "voice":"en-US-AvaMultilingualNeural"},
+  "hetai": {"backend":"edge", "voice":"zh-HK-HiuMaanNeural"},
+  "xiaolin": {"backend":"edge", "voice":"zh-CN-YunxiNeural"},
+  "lu": {"backend":"edge", "voice":"zh-TW-HsiaoChenNeural", "pitch":"-3Hz"},
+  "pangge": {"backend":"edge", "voice":"zh-CN-YunjianNeural", "pitch":"-4Hz"},
+  "juan": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "pitch":"-14Hz", "rate":"-15%"},
+  "me": {
+    "backend":"cosy", "space":"FunAudioLLM/Fun-CosyVoice3-0.5B",
+    "instruct":"You are a helpful assistant. 请用上海话表达。<|endofprompt|>",
+    "voice":"zh-CN-XiaoxiaoNeural", "pitch":"-6Hz", "rate":"-5%",
+    "reference_text":"晚上好，茶已经沏好了，请坐下来慢慢说。"
+  }
+}

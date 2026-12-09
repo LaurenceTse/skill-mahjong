@@ -7,9 +7,8 @@ export type Sfx =
   | 'tap' | 'select' | 'draw' | 'discard' | 'clack' | 'chi' | 'peng' | 'gang' | 'hu' | 'zimo' | 'flower' | 'tick'
   | 'claimOpen' | 'pass' | 'coin' | 'mult' | 'stamp' | 'cancel' | 'lose' | 'reveal' | 'shuffle' | 'dice' | 'lottery'
   | 'skill' | 'fanfare' | 'fail' | 'nailSwap';
-export type VoiceEvent =
-  | 'discard' | 'chi' | 'peng' | 'gang' | 'hu' | 'zimo' | 'ting' | 'flower' | 'dealIn' | 'beChi' | 'bePeng' | 'cancel'
-  | 'beCancelled' | 'ally' | 'betray' | 'beBetrayed' | 'concede' | 'praise' | 'gasp' | 'start';
+export type { VoiceEvent } from '../audio/index';
+import type { VoiceEvent, VoiceOptions, ReactionRoles } from '../audio/index';
 export type MusicState = 'title' | 'table' | 'tense' | 'win' | 'lose' | 'settle' | 'off';
 export interface Persona { id: string; name: string; gender: string; age: string; pitch: string; rare?: boolean }
 
@@ -57,12 +56,13 @@ export const sound = {
     if (A.sfx) A.sfx(name, opts);
     else OLD_SFX[name]?.();
   },
-  say(seat: number, ev: VoiceEvent, tileKind?: number): Promise<void> {
-    return A.say ? Promise.resolve(A.say(seat, ev, tileKind)).catch(() => {}) : Promise.resolve();
+  say(seat: number, ev: VoiceEvent, tileKind?: number, opts?: VoiceOptions): Promise<void> {
+    return A.say ? Promise.resolve(A.say(seat, ev, tileKind, opts)).catch(() => {}) : Promise.resolve();
   },
-  react(ev: VoiceEvent, roles: { initiator: number; target?: number }): Promise<void> {
+  react(ev: VoiceEvent, roles: ReactionRoles): Promise<void> {
     return A.react ? Promise.resolve(A.react(ev, roles)).catch(() => {}) : Promise.resolve();
   },
+  urge(seat = 0): Promise<void> { return A.urge ? Promise.resolve(A.urge(seat)).catch(() => {}) : Promise.resolve(); },
   set humanDeciding(v: boolean) { if ('humanDeciding' in A || A.say) A.humanDeciding = v; },
   get personas(): Persona[] { return A.personas ?? FALLBACK_PERSONAS; },
   drawCast(history: string[][]): string[] {

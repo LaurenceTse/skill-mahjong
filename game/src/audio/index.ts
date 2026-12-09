@@ -1,11 +1,17 @@
 import { drawCast, personas } from './cast';
 import { Synth, type MusicState, type Sfx } from './synthesis';
-export { drawCast, personas } from './cast';
+export { drawCast, personas, me } from './cast';
 export type { Persona } from './cast';
 export type { MusicState, Sfx } from './synthesis';
-export type VoiceEvent = 'discard'|'chi'|'peng'|'gang'|'hu'|'zimo'|'ting'|'flower'|'dealIn'|'beChi'|'bePeng'|'cancel'|'beCancelled'|'ally'|'betray'|'beBetrayed'|'concede'|'praise'|'gasp'|'start';
+export type VoiceEvent = 'discard'|'chi'|'peng'|'gang'|'hu'|'zimo'|'ting'|'flower'|'dealIn'|'beChi'|'bePeng'|'cancel'|'beCancelled'|'ally'|'betray'|'beBetrayed'|'concede'|'praise'|'gasp'|'start'|'qiao'|'beGang'|'snatch'|'beSnatched'|'qiaoReact'|'urge'|'urgeReply'|'bigSkill'|'winBig'|'loseBig';
+export interface VoiceOptions { target?: number }
+export interface ReactionRoles { initiator: number; target?: number }
+export function relativeSeat(seat: number, target: number): 'shang' | 'dui' | 'xia' | undefined {
+  if (![seat, target].every(s => Number.isInteger(s) && s >= 0 && s < 4)) return;
+  return ({ 3: 'shang', 2: 'dui', 1: 'xia' } as const)[((target - seat + 4) % 4) as 1 | 2 | 3];
+}
 type Manifest = { personas: Record<string, Record<string, Record<string, string[]>>> };
-const calls = new Set<string>(['discard', 'chi', 'peng', 'gang', 'hu', 'zimo', 'ting', 'flower']);
+const calls = new Set<string>(['discard', 'chi', 'peng', 'gang', 'hu', 'zimo', 'ting', 'qiao', 'flower']);
 const clamp = (v: number) => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
 const voiceBase = () => `${(import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'}voices/`;
 const db = (n: number) => 10 ** (n / 20);
@@ -15,7 +21,16 @@ class AudioEngine {
   readonly drawCast = drawCast;
   private deciding = false;
   get humanDeciding(): boolean { return this.deciding; }
-  set humanDeciding(value: boolean) { this.deciding = value; if (value && this.active?.reaction) this.stopVoice(); }
+  set humanDeciding(value: boolean) {
+    if (value !== this.deciding) { this.decision++; if (value) this.urgeCount = 0; }
+    this.deciding = value;
+    if (value && this.active?.reaction) this.stopVoice();
+  }
+  private decision = 0;
+  private urgeCount = 0;
+  private lastUrgeAt = -Infinity;
+  private reactionAt = -Infinity;
+  private pendingCalls = 0;
   private volumes = { music: 0.65, sfx: 0.8, voice: 1 };
   private musicBus?: GainNode;
   private sfxBus?: GainNode;
@@ -24,7 +39,7 @@ class AudioEngine {
   private effectsDuck?: GainNode;
   private synth?: Synth;
   private state: MusicState = 'off';
-  private cast: (string | null)[] = [null, null, null, null];
+  private cast: (string | null)[] = ['me', null, null, null];
   private manifest?: Promise<Manifest | null>;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private active?: { source: AudioBufferSourceNode; priority: number; reaction: boolean; finish: () => void };
@@ -89,8 +104,9 @@ class AudioEngine {
     gain.linearRampToValueAtTime(1, this.duckUntil + 0.3);
   }
   setCast(seatPersona: (string | null)[]): void {
-    this.stopVoice(); this.hand++; this.lastReaction.clear();
+    this.stopVoice(); this.hand++; this.decision++; this.urgeCount = 0; this.lastReaction.clear();
     this.cast = Array.from({ length: 4 }, (_, i) => {
+      if (i === 0) return 'me';
       const id = seatPersona[i]; return id === 'narrator' || personas.some(p => p.id === id) ? id! : null;
     });
     for (const [key, hand] of this.used) if (this.hand - hand > 5) this.used.delete(key);
@@ -132,33 +148,41 @@ class AudioEngine {
     });
   }
   private stopVoice() { this.request++; this.active?.finish(); }
-  say(seat: number, ev: VoiceEvent, tileKind?: number): Promise<void> {
-    const speech = this.speak(seat, ev, tileKind, !calls.has(ev));
-    if (calls.has(ev) || ['cancel', 'betray'].includes(ev)) this.lastCall = speech;
+  say(seat: number, ev: VoiceEvent, tileKind?: number, opts: VoiceOptions = {}): Promise<void> {
+    const isCall = calls.has(ev) || ['cancel', 'betray'].includes(ev);
+    if (isCall) this.pendingCalls++;
+    const rel = opts.target === undefined ? undefined : relativeSeat(seat, opts.target);
+    const targeted = rel && ['hu', 'gang', 'peng'].includes(ev) ? `${ev}_from_${rel}` : undefined;
+    const speech = this.speak(seat, ev, tileKind, !isCall, targeted).then(() => {}).finally(() => { if (isCall) this.pendingCalls--; });
+    if (isCall) this.lastCall = speech;
     return speech;
   }
-  private async speak(seat: number, ev: string, tileKind: number | undefined, reaction: boolean): Promise<void> {
+  private async speak(seat: number, ev: string, tileKind: number | undefined, reaction: boolean, targeted?: string, urging = false): Promise<boolean> {
     const ctx = this.ctx, id = this.cast[seat];
-    if (!ctx || ctx.state !== 'running' || !this.volumes.voice || !id) return;
-    if (this.humanDeciding && seat !== 0 && ev !== 'discard') return;
-    if (reaction && this.event - (this.lastReaction.get(id) ?? -100) < 3) return;
-    if (ev === 'discard' && (!Number.isInteger(tileKind) || tileKind! < 0 || tileKind! > 41)) return;
+    if (!ctx || ctx.state !== 'running' || !this.volumes.voice || !id) return false;
+    if (this.humanDeciding && ev !== 'discard' && !urging && (reaction || seat !== 0)) return false;
+    if (reaction && (this.pendingCalls || this.active || (!urging && Date.now() - this.reactionAt < 2500))) return false;
+    if (reaction && !urging && this.event - (this.lastReaction.get(id) ?? -100) < 3) return false;
+    if (ev === 'discard' && (!Number.isInteger(tileKind) || tileKind! < 0 || tileKind! > 41)) return false;
     const priority = reaction ? 1 : seat === 0 ? 3 : calls.has(ev) ? 2 : 1;
-    if (this.active && this.active.priority > priority) return;
+    if (this.active && this.active.priority > priority) return false;
     const token = ++this.request;
     const manifest = await this.getManifest();
-    if (token !== this.request || !manifest) return;
-    const group = manifest.personas[id]?.[ev];
+    if (token !== this.request || !manifest) return false;
+    const groups = manifest.personas[id];
+    const group = (targeted && groups?.[targeted]?.default?.length ? groups[targeted] : undefined) ?? groups?.[ev];
     const files = group?.[ev === 'discard' || ev === 'flower' && tileKind !== undefined ? String(tileKind) : 'default'] ?? group?.default;
-    if (!files?.length) return;
-    const available = reaction ? files.filter(f => this.hand - (this.used.get(f) ?? -100) >= 5) : files;
-    if (!available.length) return;
+    if (!files?.length) return false;
+    const fresh = files.filter(f => this.hand - (this.used.get(f) ?? -100) >= 1);
+    const available = reaction && fresh.length ? fresh : files;
+    if (!available.length) return false;
     const file = available[Math.floor(Math.random() * available.length)];
     const buffer = await this.load(id, file);
-    if (!buffer || token !== this.request || !this.volumes.voice || ctx.state !== 'running' || (this.humanDeciding && seat !== 0 && ev !== 'discard')) return;
-    if (this.active && this.active.priority > priority) return;
+    if (!buffer || token !== this.request || !this.volumes.voice || ctx.state !== 'running' || (this.humanDeciding && ev !== 'discard' && !urging && (reaction || seat !== 0))) return false;
+    if (this.active && this.active.priority > priority) return false;
+    if (reaction && (this.pendingCalls || this.active || (!urging && Date.now() - this.reactionAt < 2500))) return false;
     this.active?.finish();
-    if (reaction) { this.used.set(file, this.hand); this.lastReaction.set(id, this.event); }
+    if (reaction) { this.reactionAt = Date.now(); this.used.set(file, this.hand); this.lastReaction.set(id, this.event); }
     const source = ctx.createBufferSource(); source.buffer = buffer;
     const pan = ctx.createStereoPanner(); pan.pan.value = [0, 0.3, 0, -0.3][seat] ?? 0;
     const distance = ctx.createGain(); distance.gain.value = seat === 2 ? 0.86 : 1;
@@ -183,35 +207,52 @@ class AudioEngine {
       };
       this.active = { source, priority, reaction, finish }; source.onended = finish; source.start();
     });
+    return true;
   }
-  async react(ev: VoiceEvent, roles: { initiator: number; target?: number }): Promise<void> {
+  async react(ev: VoiceEvent, roles: ReactionRoles): Promise<void> {
     const hand = this.hand;
     this.event++;
     await this.lastCall;
     if (hand !== this.hand || this.humanDeciding || !this.volumes.voice) return;
-    const others = [1, 2, 3].filter(s => s !== roles.initiator && s !== roles.target && this.cast[s]);
+    const others = [0, 1, 2, 3].filter(s => s !== roles.initiator && s !== roles.target && this.cast[s]);
     const observer = () => others[Math.floor(Math.random() * others.length)];
     let seat: number | undefined, event: string | undefined;
     const r = Math.random();
     switch (ev) {
-      case 'chi': if (r < .3) { seat = roles.initiator; event = 'chiReaction'; } break;
-      case 'peng': if (r < .15) { seat = roles.target; event = 'bePeng'; } break;
-      case 'gang':
-        if (r < .6) { seat = roles.initiator; event = 'gangReaction'; }
-        else if (r < .8) { seat = roles.target; event = 'gasp'; }
-        else if (r < .9) { seat = observer(); event = 'gasp'; }
-        break;
-      case 'ting': if (r < .2) { seat = observer(); event = 'gasp'; } break;
-      case 'zimo': if (r < .5) { seat = observer(); event = 'concede'; } break;
-      case 'hu': seat = roles.target ?? (roles.initiator === 0 ? observer() : undefined); event = roles.target === undefined ? 'praise' : 'dealIn'; break;
+      case 'chi': if (r < .65) { seat = roles.target; event = 'beChi'; } break;
+      case 'peng': if (r < .75) { seat = roles.target; event = 'bePeng'; } break;
+      case 'gang': if (r < .85) { seat = roles.target ?? observer(); event = roles.target === undefined ? 'gasp' : 'beGang'; } break;
+      case 'snatch': if (r < .9) { seat = roles.target; event = 'beSnatched'; } break;
+      case 'qiao': if (r < .5) { seat = observer(); event = 'qiaoReact'; } break;
+      case 'ting': if (r < .3) { seat = observer(); event = 'gasp'; } break;
+      case 'zimo': if (r < .75) { seat = observer(); event = 'concede'; } break;
+      case 'hu': seat = roles.target ?? observer(); event = roles.target === undefined ? 'praise' : 'dealIn'; break;
+      case 'bigSkill': if (r < .8) { seat = roles.target ?? observer(); event = 'gasp'; } break;
+      case 'winBig': seat = roles.initiator; event = 'winBig'; break;
+      case 'loseBig': seat = roles.target ?? roles.initiator; event = 'loseBig'; break;
       case 'cancel': seat = roles.target; event = 'beCancelled'; break;
       case 'betray': seat = roles.target; event = 'beBetrayed'; break;
       case 'ally': seat = roles.initiator; event = 'ally'; break;
       default: break;
     }
-    const id = seat === undefined ? null : this.cast[seat];
-    if (seat === undefined || seat === 0 || !id || !event || this.event - (this.lastReaction.get(id) ?? -100) < 3) return;
+    if (seat === undefined || !event) return;
     await this.speak(seat, event, undefined, true);
+  }
+
+  /** Call after eight seconds of a human decision. Toggle humanDeciding between decisions. */
+  async urge(seat = 0): Promise<void> {
+    if (seat !== 0 || !this.humanDeciding || this.urgeCount >= 2 || Date.now() - this.lastUrgeAt < 12000 ||
+        !this.ctx || this.ctx.state !== 'running' || !this.volumes.voice || this.active || this.pendingCalls) return;
+    const bots = [1, 2, 3].filter(s => this.cast[s]);
+    if (!bots.length) return;
+    this.lastUrgeAt = Date.now(); this.urgeCount++;
+    const decision = this.decision, hand = this.hand;
+    const request = this.request + 1;
+    const spoken = await this.speak(bots[Math.floor(Math.random() * bots.length)], 'urge', undefined, true, undefined, true);
+    if (!spoken || request !== this.request || Math.random() >= .5) return;
+    await new Promise<void>(resolve => setTimeout(resolve, 1200));
+    if (request !== this.request || decision !== this.decision || hand !== this.hand || !this.humanDeciding) return;
+    await this.speak(0, 'urgeReply', undefined, true, undefined, true);
   }
 
   // Existing UI compatibility. New callers use music/sfx/setVolumes.

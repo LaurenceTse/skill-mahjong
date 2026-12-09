@@ -1,8 +1,8 @@
 {
-  "title": ["table-b.m4a"],
+  "title": ["title.m4a"],
   "table": ["table-a.m4a", "table-b.m4a"],
-  "tense": ["table-a.m4a"],
+  "tense": ["tense.m4a"],
   "win": ["win.m4a"],
-  "lose": ["table-b.m4a"],
-  "settle": ["table-b.m4a"]
+  "lose": ["lose.m4a"],
+  "settle": ["settle.m4a"]
 }

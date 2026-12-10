@@ -40,15 +40,15 @@ if (layer !== 'bg') {
   const tile = (k: number, w: number, x: number, y: number, rot: number, z: number, glow = '') =>
     `<img src="${tileUri(k, 1, 'face')}" style="position:absolute;left:${x - w / 2}px;top:${y - w * 0.75}px;width:${w}px;height:${w * 1.5}px;transform:rotate(${rot}deg);transform-origin:50% 95%;z-index:${z};filter:drop-shadow(0 18px 22px rgba(20,0,0,.6))${glow}">`;
   fg.innerHTML =
-    tile(31, 175, 405, 375, -19, 1) + tile(38, 175, 619, 375, 19, 1) +
-    tile(32, 205, 512, 355, 0, 2, ' drop-shadow(0 0 26px rgba(255,214,120,.85))') +
+    tile(31, Number(q.get('sw') ?? 250), 512 - Number(q.get('dx') ?? 132), Number(q.get('sy') ?? 420), -17, 3) + tile(38, Number(q.get('sw') ?? 250), 512 + Number(q.get('dx') ?? 132), Number(q.get('sy') ?? 420), 17, 3) +
+    tile(32, Number(q.get('cw') ?? 295), 512, Number(q.get('cy') ?? 400), 0, 4, ' drop-shadow(0 0 30px rgba(255,214,120,.9))') +
     // 珍珠链：从左上垂到右上，挂在牌扇前
     `<svg viewBox="0 0 1024 1024" width="1024" height="1024" style="position:absolute;inset:0;z-index:2">${Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2, x = 512 + 312 * Math.cos(a), y = 470 + 282 * Math.sin(a); return `<circle cx="${x}" cy="${y}" r="${i % 4 === 0 ? 11 : 7.5}" fill="url(#pearl2)" stroke="#a88a5c" stroke-width="1.2"/>`; }).join('')}<defs><radialGradient id="pearl2" cx="35%" cy="30%"><stop stop-color="#fffdf6"/><stop offset=".6" stop-color="#f0e1cc"/><stop offset="1" stop-color="#b59c7d"/></radialGradient></defs></svg>`;
   root.appendChild(fg);
   const look = { mode: 'same', styles: [q.get('nail') ?? 'faberge'], perFinger: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], shape: 'stiletto', length: 'l', skin: 1 } as any;
   const HW = Number(q.get('hw') ?? 1000);
   const hands = fingertips({ pose: 'tryon', width: HW, height: HW * 0.508, look });
-  hands.style.cssText = `position:absolute;left:${(1024 - HW) / 2 + Number(q.get('hx') ?? -12)}px;top:${Number(q.get('hy') ?? 462)}px;z-index:3;`+'filter:drop-shadow(0 -10px 30px rgba(30,0,0,.55))';
+  hands.style.cssText = `position:absolute;left:${(1024 - HW) / 2 + Number(q.get('hx') ?? -12)}px;top:${Number(q.get('hy') ?? 470)}px;z-index:5;`+'filter:drop-shadow(0 -10px 30px rgba(30,0,0,.55))';
   if (q.get('pose') === 'pinch') {
     // 单手捏牌：拇指与食指钳住中间的「發」，手掌在右下画外
     const K = Number(q.get('k') ?? 5.0), cxp = 512, cyp = 360;

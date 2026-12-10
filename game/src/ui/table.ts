@@ -10,6 +10,9 @@ import { DUR } from '../design/tokens';
 import { amt, esc, sleep } from './dom';
 import { Layout, computeLayout } from './layout';
 import { personaName, sound, vibrate, VoiceEvent } from './sound';
+
+/** 不触发动作的事件：不用等语音 */
+const SILENT = new Set<GameEvent['t']>(['turn', 'window', 'update', 'team', 'ting']);
 import type { StageGeo } from './stage';
 import { tileH, tileHTML } from './tiles';
 
@@ -636,9 +639,12 @@ export class TableUI implements View {
   }
 
   // ================= View：事件节奏 =================
+
   async emit(e: GameEvent) {
     const g = this.g;
     const T = (ms: number) => this.dir.sleep(ms);
+    // 语音与动作同步：上一句说完，才进行下一个动作
+    if (!SILENT.has(e.t)) await sound.settle();
     switch (e.t) {
       case 'deal':
         this.qiaoAt.clear();

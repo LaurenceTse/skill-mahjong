@@ -62,6 +62,7 @@ export const sound = {
   react(ev: VoiceEvent, roles: ReactionRoles): Promise<void> {
     return A.react ? Promise.resolve(A.react(ev, roles)).catch(() => {}) : Promise.resolve();
   },
+  settle(maxMs?: number): Promise<void> { return A.settle ? Promise.resolve(A.settle(maxMs)).catch(() => {}) : Promise.resolve(); },
   urge(seat = 0): Promise<void> { return A.urge ? Promise.resolve(A.urge(seat)).catch(() => {}) : Promise.resolve(); },
   set humanDeciding(v: boolean) { if ('humanDeciding' in A || A.say) A.humanDeciding = v; },
   get personas(): Persona[] { return A.personas ?? FALLBACK_PERSONAS; },

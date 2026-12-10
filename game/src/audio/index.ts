@@ -46,6 +46,7 @@ class AudioEngine {
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private active?: { source: AudioBufferSourceNode; priority: number; reaction: boolean; finish: () => void };
   private lastCall: Promise<void> = Promise.resolve();
+  private inflight = new Set<Promise<unknown>>();
   private request = 0;
   private hand = 0;
   private event = 0;
@@ -164,7 +165,21 @@ class AudioEngine {
     const targeted = rel && ['hu', 'gang', 'peng'].includes(ev) ? `${ev}_from_${rel}` : undefined;
     const speech = this.speak(seat, ev, tileKind, !isCall, targeted).then(() => {}).finally(() => { if (isCall) this.pendingCalls--; });
     if (isCall) this.lastCall = speech;
-    return speech;
+    return this.track(speech);
+  }
+  private track<T>(p: Promise<T>): Promise<T> {
+    this.inflight.add(p);
+    const done = () => { this.inflight.delete(p); };
+    p.then(done, done);
+    return p;
+  }
+  /** Resolves once every line already queued (calls, discards, reactions) has finished. The table waits on it before the next action. */
+  async settle(maxMs = 4000): Promise<void> {
+    const until = Date.now() + maxMs;
+    while (this.inflight.size) {
+      const left = until - Date.now(); if (left <= 0) return;
+      await Promise.race([Promise.allSettled([...this.inflight]), new Promise(r => setTimeout(r, left))]);
+    }
   }
   private async speak(seat: number, ev: string, tileKind: number | undefined, reaction: boolean, targeted?: string, urging = false): Promise<boolean> {
     const ctx = this.ctx, id = this.cast[seat];
@@ -218,7 +233,8 @@ class AudioEngine {
     });
     return true;
   }
-  async react(ev: VoiceEvent, roles: ReactionRoles): Promise<void> {
+  react(ev: VoiceEvent, roles: ReactionRoles): Promise<void> { return this.track(this.reactNow(ev, roles)); }
+  private async reactNow(ev: VoiceEvent, roles: ReactionRoles): Promise<void> {
     const hand = this.hand;
     this.event++;
     await this.lastCall;

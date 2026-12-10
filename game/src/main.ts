@@ -283,12 +283,37 @@ function newMatch(): SaveState {
   };
 }
 
+// 跨轮的抽取记录：最近抽到的降权，从没抽到过的加权，让 50 个技能轮着出现
+const SKILL_LOG_KEY = 'skill-mahjong-skill-log-v1';
+type SkillLog = { recent: string[]; count: Record<string, number> };
+function loadSkillLog(): SkillLog {
+  const l = loadRaw<SkillLog>(SKILL_LOG_KEY);
+  return l && Array.isArray(l.recent) && l.count && typeof l.count === 'object' ? l : { recent: [], count: {} };
+}
+function skillWeight(id: string, log: SkillLog, poolSize: number): number {
+  const window = Math.max(1, Math.min(40, Math.floor(poolSize * 0.8)));
+  const age = log.recent.indexOf(id); // 0 = 上一次
+  let w = age < 0 || age >= window ? 1 : 0.01 + 0.99 * ((age + 1) / (window + 1)) ** 3;
+  const counts = Object.values(log.count);
+  const avg = counts.length ? counts.reduce((a, b) => a + b, 0) / Math.max(poolSize, counts.length) : 0;
+  const c = log.count[id] ?? 0;
+  if (c < avg) w *= 1 + Math.min(1.5, (avg - c) * 0.5); // 出现次数偏少的补一点
+  return w;
+}
 function pickSkill(st: SaveState): SkillDef | null {
   const list = IMPLEMENTED.filter((s) => pool.has(s.id));
   if (!list.length) return null;
   const fresh = list.filter((s) => !st.stats.skills.includes(s.id));
   const from = fresh.length ? fresh : list;
-  return from[Math.floor(Math.random() * from.length)];
+  const log = loadSkillLog();
+  const ws = from.map((s) => skillWeight(s.id, log, list.length));
+  let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+  let pick = from[from.length - 1];
+  for (let i = 0; i < from.length; i++) { r -= ws[i]; if (r < 0) { pick = from[i]; break; } }
+  log.recent = [pick.id, ...log.recent.filter((id) => id !== pick.id)].slice(0, 60);
+  log.count[pick.id] = (log.count[pick.id] ?? 0) + 1;
+  store(SKILL_LOG_KEY, log);
+  return pick;
 }
 
 async function playMatch(st: SaveState) {

@@ -103,29 +103,41 @@ export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number
   );
   const strip = el.querySelector('.strip') as HTMLElement;
   const ROW = 62;
-  const fill = (center: string) => {
-    const list: string[] = [];
-    for (let i = -3; i <= 3; i++) list.push(i === 0 ? center : names[Math.floor(Math.random() * names.length)]);
-    strip.innerHTML = list.map((n, i) => `<div class="cell d${Math.abs(i - 3)}">${esc(n)}</div>`).join('');
-    strip.style.transform = `translateY(${-ROW * 3 + 0}px)`;
-  };
-  let speed = 46;
-  const started = performance.now();
-  while (speed < 280) {
-    fill(names[Math.floor(Math.random() * names.length)]);
-    sound.sfx('lottery');
-    strip.animate([{ transform: `translateY(${-ROW * 3 + ROW}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: speed, easing: 'linear' });
-    await sleep(speed);
-    if (performance.now() - started > 1500) speed *= 1.28;
-  }
-  fill(chosen.name);
-  strip.animate([{ transform: `translateY(${-ROW * 3 + ROW * 0.6}px)` }, { transform: `translateY(${-ROW * 3}px)` }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
-  await sleep(520);
+  // 一次性铺好整条卷轴（随机名 → 落点技能 → 尾部垫几格），只动 transform，避免逐帧重排造成卡顿
+  const rnd = () => names[Math.floor(Math.random() * names.length)];
+  const SPIN = 34;
+  const cells = [...Array.from({ length: SPIN }, rnd), chosen.name, rnd(), rnd(), rnd()];
+  strip.innerHTML = cells.map((n, i) => `<div class="cell${i === SPIN ? ' hit' : ''}">${esc(n)}</div>`).join('');
+  strip.style.willChange = 'transform';
+  const from = 3, to = SPIN;
+  const T = 3300;
+  const pos = (u: number) => from + (to - from) * (1 - Math.pow(1 - u, 3.2)); // 先快后慢的匀减速
+  await new Promise<void>((done) => {
+    const t0 = performance.now();
+    let lastRow = from, lastTick = 0;
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / T);
+      const y = pos(u);
+      strip.style.transform = `translate3d(0, ${(-y * ROW).toFixed(2)}px, 0)`;
+      const row = Math.floor(y + 0.5);
+      if (row !== lastRow && now - lastTick > 55) {
+        sound.sfx('lottery');
+        lastTick = now;
+      }
+      lastRow = row;
+      if (u < 1) requestAnimationFrame(step);
+      else done();
+    };
+    requestAnimationFrame(step);
+  });
+  strip.animate([{ transform: `translate3d(0, ${-to * ROW}px, 0)` }, { transform: `translate3d(0, ${-to * ROW - 9}px, 0)` }, { transform: `translate3d(0, ${-to * ROW}px, 0)` }], { duration: 360, easing: 'ease-out' });
+  strip.querySelector('.hit')?.classList.add('on');
+  await sleep(480);
   sound.sfx('skill');
   el.classList.add('revealed');
-  // 阅读时间随规则长短，轻点任意处提前开局
-  const read = Math.min(6500, 2600 + chosen.rule.length * 55);
-  await Promise.race([sleep(read), new Promise<void>((r) => el.addEventListener('pointerdown', () => r(), { once: true }))]);
+  // 读完技能，轻点屏幕再开局（不设倒计时、不加文字提示）
+  await sleep(450);
+  await new Promise<void>((r) => el.addEventListener('pointerdown', () => r(), { once: true }));
   await close(el);
 }
 /** 规则里的 ×N 用数字字体 */
@@ -192,14 +204,6 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   const stageW = st.classList.contains('pad') ? 844 : parseFloat(getComputedStyle(st).getPropertyValue('--W')) || 844;
   const avail = mine ? stageW * 0.62 : stageW - 120;
   const W = Math.max(22, Math.min(mine ? 32 : 40, Math.floor(avail / units)));
-  if (!mine && rec.ctx.from === 0) {
-    // 我点炮：牌桌褪色下沉
-    document.getElementById('table')?.classList.add('lose-veil');
-    sound.sfx('lose');
-    sound.music('lose');
-    await sleep(DUR['dur-lose']);
-    document.getElementById('table')?.classList.remove('lose-veil');
-  }
   sound.music(mine ? 'win' : 'settle');
   const el = mine
     ? open(
@@ -231,9 +235,9 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
         'win-screen',
       );
   if (mine) mountHands?.(el.querySelector('.win-hands') as HTMLElement);
-  sound.sfx(rec.ctx.selfDraw ? 'zimo' : 'hu');
+  // 胡的音效与喊声已在牌桌「胡牌亮相」时播出
   const fromSeat = rec.ctx.from !== null && !rec.ctx.selfDraw ? rec.ctx.from : undefined;
-  void sound.say(seat, rec.ctx.selfDraw ? 'zimo' : 'hu', undefined, { target: fromSeat }).then(() => {
+  void sleep(900).then(() => {
     // 大牌：赢家得意一句，或付得多的人（含玩家自己）心疼一句
     const big = bd.value >= 120;
     const biggest = [...payers.entries()].sort((a, b) => b[1] - a[1])[0];

@@ -37,10 +37,9 @@
 .lottery .round-label { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font: 700 11px/1 var(--font-sans); letter-spacing: .3em; color: var(--gilt-ink); }
 .moon.big { width: 334px; height: 334px; margin-top: 22px; padding: 5px; }
 .reel { position: absolute; inset: 0; overflow: hidden; -webkit-mask: linear-gradient(transparent 4%, #000 34%, #000 66%, transparent 96%); mask: linear-gradient(transparent 4%, #000 34%, #000 66%, transparent 96%); }
-.strip { position: absolute; left: 0; right: 0; top: calc(50% - 31px); }
+.strip { position: absolute; left: 0; right: 0; top: calc(50% - 31px); backface-visibility: hidden; }
 .strip .cell { height: 62px; display: flex; align-items: center; justify-content: center; font: 400 26px/1 var(--font-display); letter-spacing: .2em; color: rgba(244,234,214,.6); }
-.strip .cell.d0 { color: var(--ivory-light); font-size: 30px; }
-.strip .cell.d2, .strip .cell.d3 { filter: blur(1.5px); }
+.strip .cell.hit.on { color: var(--ivory-light); transition: color .3s; }
 .win-band { position: absolute; left: 0; right: 0; top: calc(50% - 31px); height: 62px; background: rgba(58,45,24,.55); box-shadow: inset 0 1px 0 var(--gilt), inset 0 -1px 0 var(--gilt); pointer-events: none; }
 .win-band .tri { position: absolute; top: 50%; width: 0; height: 0; border: 9px solid transparent; transform: translateY(-50%); }
 .win-band .tri.l { left: 2px; border-left: 10px solid var(--gilt-light); }

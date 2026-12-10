@@ -49,6 +49,8 @@ interface SaveState {
   castHistory: string[][];
   currentSkill?: string;
   currentCast?: string[];
+  /** 一轮（8 局）固定的三位对手，第一局抽定 */
+  matchCast?: string[];
 }
 const load = <T>(k: string, d: T): T => {
   try {
@@ -289,7 +291,9 @@ async function playMatch(st: SaveState) {
     const saved = st.currentSkill;
     const skill = saved !== undefined ? (saved ? skillById(saved) : null) : pickSkill(st);
     st.currentSkill = skill ? skill.id : '';
-    const cast = st.currentCast ?? sound.drawCast(st.castHistory);
+    // 同一轮 8 局对手固定：沿用第一局抽到的三位
+    const cast = st.matchCast ?? st.currentCast ?? sound.drawCast(st.castHistory);
+    st.matchCast = cast;
     st.currentCast = cast;
     store(SAVE_KEY, st);
     const listForRoll = IMPLEMENTED.filter((s) => pool.has(s.id));
@@ -327,12 +331,10 @@ async function playMatch(st: SaveState) {
     }
     if (skill) st.stats.skills.push(skill.id);
     st.castHistory = [...st.castHistory, cast].slice(-6);
-    let nextDealer = st.dealer;
-    if (res.dealerWon) st.streak++;
-    else {
-      nextDealer = (st.dealer + 1) % 4;
-      st.streak = 0;
-    }
+    // 赢家坐庄：上一局谁先胡谁做庄；流局庄家不变
+    const nextDealer = res.firstWinner ?? st.dealer;
+    if (res.firstWinner !== null && res.firstWinner === st.dealer) st.streak++;
+    else if (res.firstWinner !== null) st.streak = 0;
     await handSummary(res, st.scores, st.handNo, TOTAL_HANDS, nextDealer, st.streak, skill?.name ?? null);
     st.dealer = nextDealer;
     st.prevWinner = res.firstWinner;

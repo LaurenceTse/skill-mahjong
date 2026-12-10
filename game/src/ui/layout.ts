@@ -2,7 +2,7 @@
 // 座位：0 我（下）· 1 下家（右）· 2 对家（上）· 3 上家（左）
 import type { StageGeo } from './stage';
 
-export interface RiverBox { x: number; y: number; w: number; per: number; rows: number; align: 'l' | 'r' }
+export interface RiverBox { x: number; y: number; w: number; per: number; rows: number; align: 'l' | 'r'; hmax?: number }
 export interface PlaqueBox { x: number; y: number; align: 'l' | 'r' }
 export interface Layout {
   geo: StageGeo;
@@ -43,10 +43,11 @@ export function computeLayout(geo: StageGeo): Layout {
         { x: S + 45, y: 84, align: 'l' },
       ],
       rivers: [
-        { x: cx - 106, y: 222, w: 212, per: 6, rows: 1, align: 'l' },
-        { x: cx + 48, y: 130, w: 106, per: 3, rows: 2, align: 'l' },
-        { x: cx - 106, y: 82, w: 212, per: 6, rows: 1, align: 'l' },
-        { x: cx - 155, y: 130, w: 106, per: 3, rows: 2, align: 'r' },
+        // hmax：该家牌河可用的最大高度；牌多时在此范围内缩牌、压行
+        { x: cx - 150, y: 222, w: 300, per: 6, rows: 1, align: 'l', hmax: 84 },
+        { x: cx + 48, y: 130, w: 142, per: 3, rows: 2, align: 'l', hmax: 88 },
+        { x: cx - 150, y: 82, w: 300, per: 6, rows: 1, align: 'l', hmax: 51 },
+        { x: cx - 190, y: 130, w: 142, per: 3, rows: 2, align: 'r', hmax: 88 },
       ],
       compassAt: { x: cx - 42, y: 134 },
       omeld: [

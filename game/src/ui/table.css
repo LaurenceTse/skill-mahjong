@@ -328,4 +328,43 @@
 #stage.pad .plaque .qiao-seal { width: 30px; height: 30px; top: -12px; }
 #stage.pad .plaque .qiao-seal b { font-size: 19px; }
 @keyframes qiaoBreath { 50% { box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.9), 0 2px 0 #4a0b07, 0 0 12px rgba(224,98,79,.8); } }
-.river .rv.qiao .tile { transform: rotate(90deg) scale(.74); filter: drop-shadow(0 0 3px rgba(194,58,46,.9)); }
+.river .rv.qiao::before { content: ''; position: absolute; left: 18%; right: 18%; top: -3px; height: 3px; border-radius: 2px; background: var(--cinnabar); box-shadow: 0 0 5px rgba(194,58,46,.9); }
+.river .rv.qiao .tile { box-shadow: 0 0 0 1px rgba(194,58,46,.85); border-radius: 4px; }
+
+/* 胡牌亮相：牌在原处弹起放光（无文字） */
+.hu-fx { position: absolute; width: 0; height: 0; z-index: var(--z-particles); pointer-events: none; }
+.hu-fx .hf-tile { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(.6); filter: drop-shadow(0 0 0 rgba(240,212,138,0));
+  animation: hfPop .5s var(--ease-spring) forwards, hfGlow 1.6s ease-in-out .35s infinite alternate; }
+.hu-fx .hf-tile .tile { box-shadow: 0 0 0 2px var(--gilt-light), 0 0 22px 6px rgba(240,212,138,.75), 0 10px 24px rgba(0,0,0,.6); }
+@keyframes hfPop { 0% { transform: translate(-50%, -50%) scale(.6) translateY(10px); } 60% { transform: translate(-50%, -50%) scale(1.75) translateY(-6px); } 100% { transform: translate(-50%, -50%) scale(1.5) translateY(-4px); } }
+@keyframes hfGlow { to { filter: drop-shadow(0 0 14px rgba(240,212,138,.9)); } }
+.hu-fx .hf-rays { position: absolute; left: 0; top: 0; width: 360px; height: 360px; transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(240,212,138,.55) 0deg 5deg, rgba(240,212,138,0) 5deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, rgba(0,0,0,.6) 32%, transparent 66%); mask: radial-gradient(circle, #000 0 18%, rgba(0,0,0,.6) 32%, transparent 66%);
+  animation: hfRays 1.9s cubic-bezier(.2,.8,.2,1) forwards; }
+.hu-fx.ron .hf-rays { background: repeating-conic-gradient(from 0deg, rgba(255,140,110,.5) 0deg 5deg, rgba(240,212,138,0) 5deg 18deg); }
+@keyframes hfRays { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); } 18% { opacity: 1; } 100% { opacity: .55; transform: translate(-50%, -50%) scale(1.1) rotate(40deg); } }
+.hu-fx .hf-ring { position: absolute; left: 0; top: 0; width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--gilt-light); transform: translate(-50%, -50%) scale(.3); opacity: 0;
+  box-shadow: 0 0 20px rgba(240,212,138,.8), inset 0 0 14px rgba(240,212,138,.5); animation: hfRing .75s cubic-bezier(.1,.7,.2,1) forwards; }
+.hu-fx .hf-ring.r2 { animation-delay: .14s; border-width: 1.5px; }
+.hu-fx.ron .hf-ring { border-color: #ffb39c; box-shadow: 0 0 22px rgba(194,58,46,.8); }
+@keyframes hfRing { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); } }
+.hu-fx .hs { position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--gilt-light); box-shadow: 0 0 8px var(--gilt-light); opacity: 0;
+  animation: hfSpark .9s cubic-bezier(.15,.7,.3,1) .05s forwards; }
+@keyframes hfSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(1.2); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
+.hu-fx.out { opacity: 0; transition: opacity .25s; }
+.hu-flash { position: absolute; inset: 0; z-index: var(--z-particles); pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,248,230,.55), rgba(255,248,230,.15) 60%, transparent);
+  animation: huFlash .38s ease-out forwards; }
+@keyframes huFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.plaque.dealt { animation: dealtHit .9s ease-out; }
+@keyframes dealtHit { 0%, 30% { box-shadow: 0 0 0 2px var(--cinnabar), 0 0 22px rgba(194,58,46,.85); } 100% { box-shadow: none; } }
+
+/* 敲：一步到位的方案预览（打 X → 胡 Y、Z，右下角是还剩几张） */
+.act .act-prev.rich { left: auto; right: -6px; transform: none; align-items: flex-end; gap: 5px; }
+.act .act-prev.rich .ap { align-items: center; gap: 3px; padding: 4px 7px 5px; white-space: nowrap; }
+.act .act-prev.rich .ql { font: 400 12px/1 var(--font-display); color: var(--gilt-ink); margin: 0 2px; letter-spacing: 0; }
+.act .act-prev.rich .ql + .tile.out { box-shadow: 0 0 0 1.5px var(--cinnabar); border-radius: 3px; }
+.act .act-prev.rich .qw { position: relative; display: inline-block; }
+.act .act-prev.rich .qw em { position: absolute; right: -3px; bottom: -3px; min-width: 12px; height: 12px; padding: 0 2px; border-radius: 6px; font: 700 9px/12px var(--font-numeral); font-style: normal; text-align: center;
+  color: var(--ink-on-gilt); background: var(--gilt-light); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+#stage.pad .act .act-prev.rich .ql { font-size: 16px; }

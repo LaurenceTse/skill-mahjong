@@ -69,7 +69,7 @@ export class BotController implements Controller {
 }
 
 type Resolver<T> = (v: T) => void;
-interface Btn { kind: 'chi' | 'peng' | 'gang' | 'hu' | 'skill' | 'pass' | 'qiao'; label: string; on: () => void; ring?: boolean; sub?: number[][]; prev?: number[][]; hot?: number; pick?: (i: number) => void }
+interface Btn { kind: 'chi' | 'peng' | 'gang' | 'hu' | 'skill' | 'pass' | 'qiao'; label: string; on: () => void; ring?: boolean; sub?: number[][]; prev?: number[][]; prevHTML?: string[]; hot?: number; pick?: (i: number) => void }
 
 const callKind = (label: string): 'chi' | 'peng' | 'gang' | null =>
   label.includes('杠') ? 'gang' : label.includes('碰') ? 'peng' : label.includes('吃') ? 'chi' : null;
@@ -215,55 +215,51 @@ export class TableUI implements View {
   }
 
   /** 弃牌河三档：34 → 全桌降到 28 → 旧行垫底（露 3px，最多 3 层）+N 计数 */
-  private riverTier() {
-    const L = this.L;
-    const fits = this.g.players.every((p, s) => p.discards.length + p.sealed.length <= L.rivers[s].per * L.rivers[s].rows);
-    return fits ? L.river : L.riverCompact;
+  /** 牌河自适应：牌多时先缩牌、加列，再让行与行压叠——每张牌至少露出上半张（看得出是什么牌），绝不整张盖住 */
+  private riverFit() {
+    const L = this.L, g = this.g;
+    const base = L.river;
+    const fitFor = (s: number, tw: number) => {
+      const box = L.rivers[s];
+      const n = g.players[s].discards.length + g.players[s].sealed.length;
+      const th = tileH(tw);
+      const per = Math.max(box.per, Math.floor((box.w + 1) / (tw + 1)));
+      const R = Math.max(1, Math.ceil(n / per));
+      const Hbox = box.hmax ?? (box.rows - 1) * Math.round(base * 0.86) + tileH(base);
+      const natural = Math.round(tw * 0.86);
+      const step = R > 1 ? Math.min(natural, Math.floor((Hbox - th) / (R - 1))) : natural;
+      return { per, step, ok: R === 1 || step >= th * 0.5 };
+    };
+    let tw = base;
+    const minW = Math.max(18, Math.round(base * 0.6));
+    while (tw > minW && ![0, 1, 2, 3].every((s) => fitFor(s, tw).ok)) tw--;
+    return { tw, seats: [0, 1, 2, 3].map((s) => fitFor(s, tw)) };
   }
   private renderRivers() {
     const g = this.g, L = this.L;
-    const tw = this.riverTier();
+    const fit = this.riverFit();
     const last = this.lastDiscard?.id ?? -1;
-    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${tw}|${L.W}|${[...this.qiaoAt].join(';')}`;
-    this.paint('rivers', sig, () => [0, 1, 2, 3].map((s) => this.riverHTML(s, tw)).join(''));
+    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${fit.tw}|${L.W}|${[...this.qiaoAt].join(';')}`;
+    this.paint('rivers', sig, () => [0, 1, 2, 3].map((s) => this.riverHTML(s, fit.tw, fit.seats[s].per, fit.seats[s].step)).join(''));
   }
-  private riverHTML(s: number, tw: number) {
+  private riverHTML(s: number, tw: number, per: number, rowStep: number) {
     const g = this.g, L = this.L, box = L.rivers[s], p = g.players[s];
     const items = [...p.discards.map((d) => ({ id: d.id, k: d.flipped ? null : g.k(d.id), sealed: false })), ...p.sealed.map((id) => ({ id, k: g.k(id), sealed: true }))];
-    const per = box.per, gap = 1, rowStep = Math.round(tw * 0.86);
+    const gap = 1;
     const th = tileH(tw);
-    // 敲牌：敲之后留在河里的第一张横放（若那张被吃碰走，顺延下一张）
+    // 敲：敲之后留在河里的第一张加朱砂标记（若那张被吃碰走，顺延下一张）
     const qiaoId = this.qiaoAt.has(s) ? p.discards[this.qiaoAt.get(s)!]?.id : undefined;
-    const capacity = per * box.rows;
     const tile = (it: { id: number; k: number | null; sealed: boolean }, x: number, y: number, z: number) =>
       `<span class="rv ${it.id === this.lastDiscard?.id ? 'fresh' : ''} ${it.sealed ? 'sealed' : ''} ${it.id === qiaoId ? 'qiao' : ''}" data-id="${it.id}" style="left:${x}px;top:${y}px;z-index:${z}">${tileHTML(it.k, tw)}</span>`;
     const xOf = (i: number, n: number) => (box.align === 'r' ? box.w - (n - i) * (tw + gap) : i * (tw + gap));
     let html = '';
-    let extra = 0;
-    if (items.length <= capacity) {
-      items.forEach((it, i) => {
-        const r = Math.floor(i / per), c = i % per;
-        const n = Math.min(per, items.length - r * per);
-        html += tile(it, xOf(c, box.align === 'r' ? n : per) + (box.align === 'r' ? 0 : 0), r * rowStep, r + 1);
-      });
-    } else {
-      // 压叠：最新一行完整，旧行垫在下面每层露 3px
-      const rows: (typeof items)[] = [];
-      for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per));
-      const newest = rows.pop()!;
-      const under = rows.slice(-3);
-      const baseY = (box.rows - 1) * rowStep;
-      under.forEach((row, li) => {
-        const depth = under.length - li; // 越旧越靠上
-        row.forEach((it, i) => (html += tile(it, xOf(i, box.align === 'r' ? row.length : per), baseY - depth * 3, 1 + li)));
-      });
-      newest.forEach((it, i) => (html += tile(it, xOf(i, box.align === 'r' ? newest.length : per), baseY, 10)));
-      extra = items.length - newest.length;
-    }
-    const badgeX = box.align === 'r' ? -30 : Math.min(box.w, per * (tw + gap)) + 4;
-    return `<div class="river s${s}" data-river="${s}" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${(box.rows - 1) * rowStep + th}px">${html}${
-      extra ? `<em class="more" style="left:${badgeX}px;top:${(box.rows - 1) * rowStep + th / 2 - 12}px">+${extra}</em>` : ''
-    }</div>`;
+    const R = Math.max(1, Math.ceil(items.length / per));
+    items.forEach((it, i) => {
+      const r = Math.floor(i / per), c = i % per;
+      const n = Math.min(per, items.length - r * per);
+      html += tile(it, xOf(c, box.align === 'r' ? n : per), r * rowStep, r + 1);
+    });
+    return `<div class="river s${s}" data-river="${s}" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${(R - 1) * rowStep + th}px">${html}</div>`;
   }
 
   private renderPlaques() {
@@ -366,6 +362,28 @@ export class TableUI implements View {
   }
 
   /** 听牌提示：选中一张时显示打掉它后的听张；13 张时显示当前听张。数字 = 场上未现张数 */
+  /** 敲的方案：打掉哪张能听牌、听哪些、各剩几张（按剩余总数排序，最多 5 行） */
+  private qiaoPlans() {
+    const g = this.g, p = g.players[0];
+    const vis = g.visibleCounts(0);
+    const seen = new Set<number>();
+    const plans: { id: number; waits: [number, number][]; left: number }[] = [];
+    for (const id of p.hand) {
+      const kd = g.k(id);
+      if (seen.has(kd)) continue;
+      seen.add(kd);
+      const c = g.counts(p.hand.filter((x) => x !== id));
+      const waits: [number, number][] = [];
+      for (let k = 0; k < N_PLAY; k++) {
+        if (c[k] >= 4) continue;
+        c[k]++;
+        if (canWin(c, g.need(0), g.cr, g.sevenPairsOk(0))) waits.push([k, Math.max(0, 4 - vis[k])]);
+        c[k]--;
+      }
+      if (waits.length) plans.push({ id, waits: waits.slice(0, 6), left: waits.reduce((a, w) => a + w[1], 0) });
+    }
+    return plans.sort((a, b) => b.left - a.left).slice(0, 5);
+  }
   private renderTing() {
     const g = this.g, L = this.L, p = g.players[0];
     let rest: number[] | null = null;
@@ -519,6 +537,50 @@ export class TableUI implements View {
     );
     await fly.finished.catch(() => {});
     el.remove();
+  }
+  /** 胡牌亮相：那张胡的牌在原处弹起放光（光芒、冲击环、金屑）+ 闪白 + 震屏 + 音效与喊声，再进结算 */
+  private async huMoment(rec: { ctx: { seat: number; tile: number; selfDraw: boolean; from: number | null }; breakdown: { value: number } }) {
+    const g = this.g, L = this.L;
+    const { seat, tile, selfDraw } = rec.ctx;
+    const from = !selfDraw && rec.ctx.from !== null && rec.ctx.from !== seat ? rec.ctx.from : null;
+    // 渲染前先找到那张牌的位置（点炮的牌即将被从河里拿走）
+    const pick = this.root.querySelector(`.river .rv[data-id="${tile}"]`) ?? this.root.querySelector(`.myhand .ht[data-id="${tile}"]`);
+    let at: { x: number; y: number; w: number; h: number };
+    if (pick) at = this.rectIn(pick);
+    else {
+      const a = this.seatAnchor(seat);
+      const w = L.river;
+      at = { x: a.x + a.w / 2 - w / 2, y: a.y + a.h / 2 - tileH(w) / 2, w, h: tileH(w) };
+    }
+    this.render();
+    const tw = Math.round(Math.max(at.w, 30) * 1.15);
+    const cx = Math.max(tw * 1.4, Math.min(L.W - tw * 1.4, at.x + at.w / 2));
+    const cy = Math.max(tileH(tw) * 1.3, Math.min(L.H - tileH(tw) * 1.1, at.y + at.h / 2));
+    const fx = document.createElement('div');
+    fx.className = `hu-fx ${selfDraw ? 'zimo' : 'ron'}`;
+    fx.style.cssText = `left:${cx}px;top:${cy}px`;
+    const sparks = Array.from({ length: 14 }, (_, i) => `<i class="hs" style="--a:${(i * 360) / 14 + (i % 2) * 9}deg;--d:${60 + (i % 3) * 26}px"></i>`).join('');
+    fx.innerHTML = `<i class="hf-rays"></i><i class="hf-ring"></i><i class="hf-ring r2"></i>${sparks}<div class="hf-tile">${tileHTML(g.k(tile), tw)}</div>`;
+    const flash = document.createElement('div');
+    flash.className = 'hu-flash';
+    // 顿帧：先静一拍
+    await this.dir.sleep(DUR['hitstop-hu'] ?? 180);
+    this.region('fx').appendChild(fx);
+    this.region('fx').appendChild(flash);
+    sound.sfx(selfDraw ? 'zimo' : 'hu');
+    void sound.say(seat, selfDraw ? 'zimo' : 'hu', undefined, { target: from ?? undefined });
+    vibrate(selfDraw ? [30, 40, 60] : [50, 30, 30]);
+    this.root.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'translate(0,0)' }], { duration: 260 });
+    this.glowSeat = seat;
+    this.pulseSeat(seat, 1800);
+    this.render();
+    if (from !== null) this.root.querySelector(`.plaque[data-seat="${from}"]`)?.classList.add('dealt');
+    await this.dir.sleep(1500);
+    fx.classList.add('out');
+    await this.dir.sleep(260);
+    fx.remove();
+    flash.remove();
+    this.glowSeat = null;
   }
   /** 人类长考：8 秒后由 AI 催一下（音频层自带节流） */
   private armUrge() {
@@ -703,7 +765,7 @@ export class TableUI implements View {
         await T(450);
         break;
       case 'win':
-        this.render();
+        await this.huMoment(e.record);
         if (this.onWin) await this.onWin(e, g);
         this.sigs.clear();
         this.render();
@@ -849,11 +911,11 @@ export class TableUI implements View {
       el.className = `act ${b.kind} ${b.ring ? 'ring' : ''}`;
       el.innerHTML = b.kind === 'hu' ? `<svg class="rim" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><span>${esc(b.label)}</span>` : `<span>${esc(b.label)}</span>`;
       // 预览：吃 / 碰 / 杠之后桌面上那一组牌，多种吃法各一行，可直接点选
-      if (b.prev?.length) {
+      if (b.prev?.length || b.prevHTML?.length) {
         const pw = L.pad ? 30 : 21;
         const pv = document.createElement('span');
-        pv.className = 'act-prev';
-        pv.innerHTML = b.prev.map((ks, i) => `<i class="ap" data-i="${i}">${ks.map((k, j) => tileHTML(k, pw, k === b.hot && j === ks.indexOf(b.hot!) ? 'hot' : '', '', 'face', 2)).join('')}</i>`).join('');
+        pv.className = `act-prev ${b.prevHTML ? 'rich' : ''}`;
+        pv.innerHTML = b.prevHTML ? b.prevHTML.map((h, i) => `<i class="ap" data-i="${i}">${h}</i>`).join('') : (b.prev ?? []).map((ks, i) => `<i class="ap" data-i="${i}">${ks.map((k, j) => tileHTML(k, pw, k === b.hot && j === ks.indexOf(b.hot!) ? 'hot' : '', '', 'face', 2)).join('')}</i>`).join('');
         pv.addEventListener('click', (ev) => {
           const i = (ev.target as HTMLElement).closest('.ap') as HTMLElement | null;
           if (!i) return;
@@ -919,7 +981,20 @@ export class TableUI implements View {
       const zimo = opts.find((o) => o.type === 'zimo');
       if (zimo) btns.push({ kind: 'hu', label: '胡', on: () => done(zimo) });
       const qiao = opts.find((o) => o.type === 'qiao');
-      if (qiao) btns.push({ kind: 'qiao', label: '敲', on: () => done(qiao) });
+      if (qiao) {
+        // 敲一步到位：每行 = 打哪张 → 胡哪几张（右下角是场上还剩几张），点一行即敲并打出那张
+        const plans = this.qiaoPlans();
+        const pw = this.L.pad ? 30 : 21;
+        const go = (id: number | null) => {
+          if (id !== null) this.pendingDiscard = id;
+          done(qiao);
+        };
+        btns.push({
+          kind: 'qiao', label: '敲', on: () => go(plans.length === 1 ? plans[0].id : null),
+          prevHTML: plans.map((pl) => `<b class="ql">打</b>${tileHTML(this.g.k(pl.id), pw, 'out', '', 'face', 2)}<b class="ql">胡</b>${pl.waits.map(([k, n]) => `<span class="qw">${tileHTML(k, pw, '', '', 'face', 2)}<em>${n}</em></span>`).join('')}`),
+          pick: (i) => go(plans[i].id),
+        });
+      }
       const gangs = opts.filter((o) => o.type === 'angang' || o.type === 'bgang');
       if (gangs.length) {
         const ks = gangs.map((o) => { const k = o.type === 'angang' ? o.kind : this.g.k((o as any).id); return [k, k, k, k]; });
@@ -969,7 +1044,7 @@ export class TableUI implements View {
       this.respondPending = { tile, from, opts, resolve: done };
       const btns: Btn[] = [];
       const hu = opts.find((o) => o.type === 'hu');
-      if (hu) btns.push({ kind: 'hu', label: hu.type === 'hu' && hu.seal ? '封' : '胡', on: () => done(hu), ring: true });
+      if (hu) btns.push({ kind: 'hu', label: hu.type === 'hu' && hu.seal ? '封' : '胡', on: () => done(hu) });
       const tk = this.g.k(tile);
       const gang = opts.find((o) => o.type === 'gang');
       if (gang) btns.push({ kind: 'gang', label: '杠', on: () => done(gang), prev: [[tk, tk, tk, tk]], hot: tk });
@@ -981,7 +1056,7 @@ export class TableUI implements View {
       btns.push({ kind: 'pass', label: '过', on: () => done(null) });
       if (hu) vibrate([20, 40, 20]);
       sound.sfx('claimOpen');
-      this.setActions(btns, true, DUR['claim-human'], () => done(null));
+      this.setActions(btns, true); // 吃碰杠胡不限时：玩家不操作就一直等
     });
   }
 

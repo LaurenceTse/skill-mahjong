@@ -8,15 +8,19 @@ const hands = +(process.argv[2] || 30);
 const only = process.argv[3];
 const skills: (SkillDef | null)[] = only ? SKILLS.filter((s) => s.id === only) : [null, ...SKILLS];
 if (skills.some(s => s && !s.implemented)) throw new Error('unimplemented skill');
-let total = 0;
+let total = 0, totalDraws = 0, totalWins = 0, totalWinningDraws = 0;
+let endShanten = 0, endSeats = 0, drawEndShanten = 0, drawEndSeats = 0;
 const t0 = Date.now();
 for (const sk of skills) {
   let wins = 0, draws = 0, maxV = 0, sumDelta = 0;
   const titles = new Map<string, number>();
   for (let h = 0; h < hands; h++) {
     const ai = new AIController(0);
+    let drawsToWin = 0, firstWinDraws = 0;
     const view = {
-      emit: async () => {
+      emit: async (event: import('../src/core/engine').GameEvent) => {
+        if (event.t === 'draw') drawsToWin++;
+        if (event.t === 'win' && !firstWinDraws) firstWinDraws = drawsToWin;
         if (g.deltas.some(d => !Number.isSafeInteger(d)) || g.deltas.reduce((a, b) => a + b, 0) !== 0) throw new Error('event zero-sum broken');
         const ids = [...g.wall, ...g.removed, ...(g.mem.wonTiles || []), ...g.players.flatMap(p => [...p.hand, ...p.flowers, ...p.sealed, ...p.discards.map(d => d.id), ...p.melds.flatMap(m => m.tiles)])];
         if (new Set(ids).size !== TOTAL_TILES) throw new Error(`duplicate or missing tile skill=${sk?.id}`);
@@ -30,7 +34,14 @@ for (const sk of skills) {
     const sd = res.deltas.reduce((a, b) => a + b, 0);
     if (sd !== 0) throw new Error('zero-sum broken');
     sumDelta += Math.abs(sd);
-    if (res.drawGame) draws++;
+    if (res.drawGame) {
+      draws++; totalDraws++;
+      for (const p of g.players) if (!p.out) { drawEndShanten += g.shantenOf(p.seat); drawEndSeats++; }
+    }
+    if (res.wins.length) { totalWins++; totalWinningDraws += firstWinDraws || drawsToWin; }
+    for (const p of g.players) if (!p.out && !res.wins.some(w => w.ctx.seat === p.seat)) {
+      endShanten += g.shantenOf(p.seat); endSeats++;
+    }
     wins += res.wins.length;
     for (const w of res.wins) { maxV = Math.max(maxV, w.breakdown.value); titles.set(w.breakdown.title, (titles.get(w.breakdown.title) || 0) + 1); }
     total++;
@@ -39,3 +50,5 @@ for (const sk of skills) {
   console.log(`${(sk?.code || 'BASE').padEnd(6)} ${(sk?.name || '无技能').padEnd(6)} wins=${wins} draws=${draws} maxV=${maxV} ${top}`);
 }
 console.log(`OK ${total} hands in ${Date.now() - t0}ms`);
+
+console.log(`METRICS draw-game=${(100 * totalDraws / total).toFixed(2)}% mean-draws-to-first-win=${(totalWinningDraws / totalWins).toFixed(2)} mean-nonwinner-end-shanten=${(endShanten / endSeats).toFixed(3)} mean-draw-end-shanten=${drawEndSeats ? (drawEndShanten / drawEndSeats).toFixed(3) : 'n/a'}`);

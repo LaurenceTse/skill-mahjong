@@ -257,7 +257,7 @@ await test('AI never cancels partner; cancel, sacrifice, betrayal, qiao and kumu
   assert.equal(await ai.ask(g, 0, { type: 'cancelWin', winner: 1, tile: 0, options }), 0);
   g.mem.pendingWinValue = BASE_SETTLE * 2;
   assert.equal(await ai.ask(g, 0, { type: 'sacrifice', winner: 1 }), 1);
-  g.mem.pendingWinValue--;
+  g.shantenOf = () => 0;
   assert.equal(await ai.ask(g, 0, { type: 'sacrifice', winner: 1 }), 0);
   assert.deepEqual(await ai.selfAction(g, 0, [{ type: 'qiao' }]), { type: 'qiao' });
 });

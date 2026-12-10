@@ -44,10 +44,11 @@ export function computeLayout(geo: StageGeo): Layout {
       ],
       rivers: [
         // hmax：该家牌河可用的最大高度；牌多时在此范围内缩牌、压行
-        { x: cx - 150, y: 222, w: 300, per: 6, rows: 1, align: 'l', hmax: 84 },
-        { x: cx + 48, y: 130, w: 142, per: 3, rows: 2, align: 'l', hmax: 88 },
-        { x: cx - 150, y: 82, w: 300, per: 6, rows: 1, align: 'l', hmax: 51 },
-        { x: cx - 190, y: 130, w: 142, per: 3, rows: 2, align: 'r', hmax: 88 },
+        // 与 2.1 相同的牌河位置/宽度（不侵入对家、上下家的明牌区）；hmax：牌多时只在本区域内纵向压行
+        { x: cx - 106, y: 222, w: 212, per: 6, rows: 1, align: 'l', hmax: 80 },
+        { x: cx + 48, y: 130, w: 106, per: 3, rows: 2, align: 'l', hmax: 88 },
+        { x: cx - 106, y: 82, w: 212, per: 6, rows: 1, align: 'l', hmax: 50 },
+        { x: cx - 155, y: 130, w: 106, per: 3, rows: 2, align: 'r', hmax: 88 },
       ],
       compassAt: { x: cx - 42, y: 134 },
       omeld: [

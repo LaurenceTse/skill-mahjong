@@ -7,7 +7,7 @@
   "hetai": {"backend":"edge", "voice":"zh-HK-HiuGaaiNeural"},
   "xiaolin": {"backend":"edge", "voice":"zh-CN-YunxiNeural"},
   "lu": {"backend":"edge", "voice":"zh-TW-HsiaoChenNeural", "pitch":"-3Hz"},
-  "pangge": {"backend":"edge", "voice":"zh-CN-YunjianNeural", "pitch":"-4Hz"},
-  "juan": {"backend":"edge", "voice":"zh-CN-shaanxi-XiaoniNeural", "pitch":"-6Hz", "rate":"-8%"},
+  "pangge": {"backend":"edge", "voice":"zh-HK-WanLungNeural", "pitch":"-6Hz"},
+  "juan": {"backend":"edge", "voice":"zh-HK-HiuMaanNeural", "pitch":"-10Hz", "rate":"-10%"},
   "me": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "pitch":"-4Hz", "rate":"+6%"}
 }

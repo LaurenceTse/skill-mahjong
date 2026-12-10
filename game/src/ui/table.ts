@@ -356,7 +356,7 @@ export class TableUI implements View {
         })
         .join('');
       const melds = p.melds.map((m) => `<span class="mm">${this.meldTiles(m, mw, '')}</span>`).join('');
-      return `<div class="myhand ${active ? 'active' : ''}" style="bottom:${L.H - L.handBottom}px;--tw:${tw}px">
+      return `<div class="myhand ${active ? 'active' : ''} ${p.qiao && !g.over ? 'qlock' : ''}" style="bottom:${L.H - L.handBottom}px;--tw:${tw}px">
         <div class="hts">${tiles}</div>${melds ? `<div class="mms">${melds}</div>` : ''}</div>`;
     });
   }
@@ -400,10 +400,12 @@ export class TableUI implements View {
       }
     }
     if (waits.length > 6) waits = waits.slice(0, 6);
-    this.paint('ting', JSON.stringify(waits) + L.W, () => {
+    const locked = p.qiao && !g.over && !p.out;
+    this.paint('ting', JSON.stringify(waits) + L.W + locked, () => {
       if (!waits.length) return '';
       const w = L.pad ? 34 : 22;
-      return `<div class="ting ${L.pad ? 'pad' : ''}" style="right:${L.W - L.ting.x}px;top:${L.ting.y}px"><b>听</b>${waits.map(([k, n]) => `<span>${tileHTML(k, w, '', '', 'face', 2)}<em>${n}</em></span>`).join('')}</div>`;
+      // 敲后：显示「敲 · 自动摸打」，提示已进入自动出牌（胡不胡仍由玩家决定）
+      return `<div class="ting ${L.pad ? 'pad' : ''} ${locked ? 'locked' : ''}" style="right:${L.W - L.ting.x}px;top:${L.ting.y}px">${locked ? '<i class="tl-seal">敲</i><small class="tl-auto">自动摸打</small>' : '<b>听</b>'}${waits.map(([k, n]) => `<span>${tileHTML(k, w, '', '', 'face', 2)}<em>${n}</em></span>`).join('')}</div>`;
     });
   }
 
@@ -1013,6 +1015,15 @@ export class TableUI implements View {
     });
   }
 
+  /** 敲后自动摸打：亮出摸到的牌停一拍，再自动打出（不让玩家看不清就飞走） */
+  async autoQiaoDiscard(id: number): Promise<number> {
+    this.selected = id;
+    this.renderHand();
+    this.root.querySelector(`.myhand .ht[data-id="${id}"]`)?.classList.add('auto-pick');
+    await this.dir.sleep(950);
+    this.selected = null;
+    return id;
+  }
   discard(banned: Set<number>): Promise<number> {
     if (this.pendingDiscard !== null && this.g.players[0].hand.includes(this.pendingDiscard) && !banned.has(this.pendingDiscard)) {
       const id = this.pendingDiscard;

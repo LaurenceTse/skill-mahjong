@@ -170,6 +170,10 @@ class Human implements Controller {
       await table.dir.sleep(450);
       return ai.discard(g, seat, banned);
     }
+    // 敲后手牌已锁定：只能打摸到的那张时自动打出（有节奏地亮一下）；胡不胡仍由玩家在 selfAction 里决定
+    const p = g.players[seat];
+    const legal = p.hand.filter((id) => !banned.has(id));
+    if (p.qiao && legal.length === 1) return table.autoQiaoDiscard(legal[0]);
     return table.discard(banned);
   }
   async respond(g: Engine, seat: number, tile: number, from: number, opts: ClaimOpt[]) {

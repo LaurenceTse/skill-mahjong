@@ -59,12 +59,10 @@
         ],
         "18": [
           "me/discard_18_0.m4a",
-          "me/discard_18_1.m4a",
-          "me/discard_18_2.m4a"
+          "me/discard_18_1.m4a"
         ],
         "19": [
-          "me/discard_19_0.m4a",
-          "me/discard_19_1.m4a"
+          "me/discard_19_0.m4a"
         ],
         "20": [
           "me/discard_20_0.m4a"
@@ -100,16 +98,13 @@
           "me/discard_30_0.m4a"
         ],
         "31": [
-          "me/discard_31_0.m4a",
-          "me/discard_31_1.m4a"
+          "me/discard_31_0.m4a"
         ],
         "32": [
-          "me/discard_32_0.m4a",
-          "me/discard_32_1.m4a"
+          "me/discard_32_0.m4a"
         ],
         "33": [
-          "me/discard_33_0.m4a",
-          "me/discard_33_1.m4a"
+          "me/discard_33_0.m4a"
         ],
         "34": [
           "me/discard_34_0.m4a"
@@ -453,8 +448,7 @@
           "bailu/discard_18_2.m4a"
         ],
         "19": [
-          "bailu/discard_19_0.m4a",
-          "bailu/discard_19_1.m4a"
+          "bailu/discard_19_0.m4a"
         ],
         "20": [
           "bailu/discard_20_0.m4a"
@@ -840,8 +834,7 @@
           "shen/discard_18_2.m4a"
         ],
         "19": [
-          "shen/discard_19_0.m4a",
-          "shen/discard_19_1.m4a"
+          "shen/discard_19_0.m4a"
         ],
         "20": [
           "shen/discard_20_0.m4a"
@@ -1198,7 +1191,8 @@
           "arong/discard_9_1.m4a"
         ],
         "10": [
-          "arong/discard_10_0.m4a"
+          "arong/discard_10_0.m4a",
+          "arong/discard_10_1.m4a"
         ],
         "11": [
           "arong/discard_11_0.m4a"
@@ -1223,12 +1217,10 @@
         ],
         "18": [
           "arong/discard_18_0.m4a",
-          "arong/discard_18_1.m4a",
-          "arong/discard_18_2.m4a"
+          "arong/discard_18_1.m4a"
         ],
         "19": [
-          "arong/discard_19_0.m4a",
-          "arong/discard_19_1.m4a"
+          "arong/discard_19_0.m4a"
         ],
         "20": [
           "arong/discard_20_0.m4a"
@@ -1264,16 +1256,13 @@
           "arong/discard_30_0.m4a"
         ],
         "31": [
-          "arong/discard_31_0.m4a",
-          "arong/discard_31_1.m4a"
+          "arong/discard_31_0.m4a"
         ],
         "32": [
-          "arong/discard_32_0.m4a",
-          "arong/discard_32_1.m4a"
+          "arong/discard_32_0.m4a"
         ],
         "33": [
-          "arong/discard_33_0.m4a",
-          "arong/discard_33_1.m4a"
+          "arong/discard_33_0.m4a"
         ],
         "34": [
           "arong/discard_34_0.m4a"
@@ -1585,7 +1574,8 @@
           "laozhou/discard_9_1.m4a"
         ],
         "10": [
-          "laozhou/discard_10_0.m4a"
+          "laozhou/discard_10_0.m4a",
+          "laozhou/discard_10_1.m4a"
         ],
         "11": [
           "laozhou/discard_11_0.m4a"
@@ -1610,12 +1600,10 @@
         ],
         "18": [
           "laozhou/discard_18_0.m4a",
-          "laozhou/discard_18_1.m4a",
-          "laozhou/discard_18_2.m4a"
+          "laozhou/discard_18_1.m4a"
         ],
         "19": [
-          "laozhou/discard_19_0.m4a",
-          "laozhou/discard_19_1.m4a"
+          "laozhou/discard_19_0.m4a"
         ],
         "20": [
           "laozhou/discard_20_0.m4a"
@@ -1655,12 +1643,10 @@
           "laozhou/discard_31_1.m4a"
         ],
         "32": [
-          "laozhou/discard_32_0.m4a",
-          "laozhou/discard_32_1.m4a"
+          "laozhou/discard_32_0.m4a"
         ],
         "33": [
-          "laozhou/discard_33_0.m4a",
-          "laozhou/discard_33_1.m4a"
+          "laozhou/discard_33_0.m4a"
         ],
         "34": [
           "laozhou/discard_34_0.m4a"
@@ -2001,8 +1987,7 @@
           "kiki/discard_18_2.m4a"
         ],
         "19": [
-          "kiki/discard_19_0.m4a",
-          "kiki/discard_19_1.m4a"
+          "kiki/discard_19_0.m4a"
         ],
         "20": [
           "kiki/discard_20_0.m4a"
@@ -2356,10 +2341,12 @@
         ],
         "9": [
           "hetai/discard_9_0.m4a",
-          "hetai/discard_9_1.m4a"
+          "hetai/discard_9_1.m4a",
+          "hetai/discard_9_2.m4a"
         ],
         "10": [
-          "hetai/discard_10_0.m4a"
+          "hetai/discard_10_0.m4a",
+          "hetai/discard_10_1.m4a"
         ],
         "11": [
           "hetai/discard_11_0.m4a"
@@ -2384,15 +2371,16 @@
         ],
         "18": [
           "hetai/discard_18_0.m4a",
-          "hetai/discard_18_1.m4a",
-          "hetai/discard_18_2.m4a"
+          "hetai/discard_18_1.m4a"
         ],
         "19": [
           "hetai/discard_19_0.m4a",
-          "hetai/discard_19_1.m4a"
+          "hetai/discard_19_1.m4a",
+          "hetai/discard_19_2.m4a"
         ],
         "20": [
-          "hetai/discard_20_0.m4a"
+          "hetai/discard_20_0.m4a",
+          "hetai/discard_20_1.m4a"
         ],
         "21": [
           "hetai/discard_21_0.m4a"
@@ -2407,7 +2395,8 @@
           "hetai/discard_24_0.m4a"
         ],
         "25": [
-          "hetai/discard_25_0.m4a"
+          "hetai/discard_25_0.m4a",
+          "hetai/discard_25_1.m4a"
         ],
         "26": [
           "hetai/discard_26_0.m4a"
@@ -2425,16 +2414,15 @@
           "hetai/discard_30_0.m4a"
         ],
         "31": [
-          "hetai/discard_31_0.m4a",
-          "hetai/discard_31_1.m4a"
+          "hetai/discard_31_0.m4a"
         ],
         "32": [
-          "hetai/discard_32_0.m4a",
-          "hetai/discard_32_1.m4a"
+          "hetai/discard_32_0.m4a"
         ],
         "33": [
           "hetai/discard_33_0.m4a",
-          "hetai/discard_33_1.m4a"
+          "hetai/discard_33_1.m4a",
+          "hetai/discard_33_2.m4a"
         ],
         "34": [
           "hetai/discard_34_0.m4a"
@@ -2775,8 +2763,7 @@
           "xiaolin/discard_18_2.m4a"
         ],
         "19": [
-          "xiaolin/discard_19_0.m4a",
-          "xiaolin/discard_19_1.m4a"
+          "xiaolin/discard_19_0.m4a"
         ],
         "20": [
           "xiaolin/discard_20_0.m4a"
@@ -3162,8 +3149,7 @@
           "lu/discard_18_2.m4a"
         ],
         "19": [
-          "lu/discard_19_0.m4a",
-          "lu/discard_19_1.m4a"
+          "lu/discard_19_0.m4a"
         ],
         "20": [
           "lu/discard_20_0.m4a"
@@ -3517,10 +3503,12 @@
         ],
         "9": [
           "pangge/discard_9_0.m4a",
-          "pangge/discard_9_1.m4a"
+          "pangge/discard_9_1.m4a",
+          "pangge/discard_9_2.m4a"
         ],
         "10": [
-          "pangge/discard_10_0.m4a"
+          "pangge/discard_10_0.m4a",
+          "pangge/discard_10_1.m4a"
         ],
         "11": [
           "pangge/discard_11_0.m4a"
@@ -3545,15 +3533,16 @@
         ],
         "18": [
           "pangge/discard_18_0.m4a",
-          "pangge/discard_18_1.m4a",
-          "pangge/discard_18_2.m4a"
+          "pangge/discard_18_1.m4a"
         ],
         "19": [
           "pangge/discard_19_0.m4a",
-          "pangge/discard_19_1.m4a"
+          "pangge/discard_19_1.m4a",
+          "pangge/discard_19_2.m4a"
         ],
         "20": [
-          "pangge/discard_20_0.m4a"
+          "pangge/discard_20_0.m4a",
+          "pangge/discard_20_1.m4a"
         ],
         "21": [
           "pangge/discard_21_0.m4a"
@@ -3568,7 +3557,8 @@
           "pangge/discard_24_0.m4a"
         ],
         "25": [
-          "pangge/discard_25_0.m4a"
+          "pangge/discard_25_0.m4a",
+          "pangge/discard_25_1.m4a"
         ],
         "26": [
           "pangge/discard_26_0.m4a"
@@ -3586,16 +3576,15 @@
           "pangge/discard_30_0.m4a"
         ],
         "31": [
-          "pangge/discard_31_0.m4a",
-          "pangge/discard_31_1.m4a"
+          "pangge/discard_31_0.m4a"
         ],
         "32": [
-          "pangge/discard_32_0.m4a",
-          "pangge/discard_32_1.m4a"
+          "pangge/discard_32_0.m4a"
         ],
         "33": [
           "pangge/discard_33_0.m4a",
-          "pangge/discard_33_1.m4a"
+          "pangge/discard_33_1.m4a",
+          "pangge/discard_33_2.m4a"
         ],
         "34": [
           "pangge/discard_34_0.m4a"
@@ -3904,10 +3893,12 @@
         ],
         "9": [
           "juan/discard_9_0.m4a",
-          "juan/discard_9_1.m4a"
+          "juan/discard_9_1.m4a",
+          "juan/discard_9_2.m4a"
         ],
         "10": [
-          "juan/discard_10_0.m4a"
+          "juan/discard_10_0.m4a",
+          "juan/discard_10_1.m4a"
         ],
         "11": [
           "juan/discard_11_0.m4a"
@@ -3932,15 +3923,16 @@
         ],
         "18": [
           "juan/discard_18_0.m4a",
-          "juan/discard_18_1.m4a",
-          "juan/discard_18_2.m4a"
+          "juan/discard_18_1.m4a"
         ],
         "19": [
           "juan/discard_19_0.m4a",
-          "juan/discard_19_1.m4a"
+          "juan/discard_19_1.m4a",
+          "juan/discard_19_2.m4a"
         ],
         "20": [
-          "juan/discard_20_0.m4a"
+          "juan/discard_20_0.m4a",
+          "juan/discard_20_1.m4a"
         ],
         "21": [
           "juan/discard_21_0.m4a"
@@ -3955,7 +3947,8 @@
           "juan/discard_24_0.m4a"
         ],
         "25": [
-          "juan/discard_25_0.m4a"
+          "juan/discard_25_0.m4a",
+          "juan/discard_25_1.m4a"
         ],
         "26": [
           "juan/discard_26_0.m4a"
@@ -3973,16 +3966,15 @@
           "juan/discard_30_0.m4a"
         ],
         "31": [
-          "juan/discard_31_0.m4a",
-          "juan/discard_31_1.m4a"
+          "juan/discard_31_0.m4a"
         ],
         "32": [
-          "juan/discard_32_0.m4a",
-          "juan/discard_32_1.m4a"
+          "juan/discard_32_0.m4a"
         ],
         "33": [
           "juan/discard_33_0.m4a",
-          "juan/discard_33_1.m4a"
+          "juan/discard_33_1.m4a",
+          "juan/discard_33_2.m4a"
         ],
         "34": [
           "juan/discard_34_0.m4a"

@@ -106,7 +106,19 @@ export async function lottery(pool: SkillDef[], chosen: SkillDef, handNo: number
   // 一次性铺好整条卷轴（随机名 → 落点技能 → 尾部垫几格），只动 transform，避免逐帧重排造成卡顿
   const rnd = () => names[Math.floor(Math.random() * names.length)];
   const SPIN = 34;
-  const cells = [...Array.from({ length: SPIN }, rnd), chosen.name, rnd(), rnd(), rnd()];
+  // 相邻格（以及屏上同时可见的 3 格内）不重复：按洗牌顺序循环取名，并避开落点技能附近的重名
+  const cells: string[] = [];
+  const near = (i: number, n: string) => cells.slice(Math.max(0, i - 2), i).includes(n);
+  const LEN = SPIN + 4;
+  for (let i = 0; i < LEN; i++) {
+    if (i === SPIN) { cells.push(chosen.name); continue; }
+    let n = rnd(), tries = 0;
+    while ((near(i, n) || (Math.abs(i - SPIN) <= 2 && n === chosen.name)) && tries++ < 40) n = rnd();
+    cells.push(n);
+  }
+  // 落点前两格回头校验（落点是固定写入的）
+  for (const i of [SPIN + 1, SPIN + 2]) if (cells[i] === chosen.name || cells[i] === cells[i - 1]) cells[i] = names.find((n) => n !== chosen.name && n !== cells[i - 1] && n !== cells[i + 1]) ?? cells[i];
+  void rnd;
   strip.innerHTML = cells.map((n, i) => `<div class="cell${i === SPIN ? ' hit' : ''}">${esc(n)}</div>`).join('');
   strip.style.willChange = 'transform';
   const from = 3, to = SPIN;
@@ -168,12 +180,12 @@ function laidRow(g: Engine, rec: WinRecord, w: number) {
   const p = g.players[rec.ctx.seat];
   const win = rec.ctx.tile;
   const hand = sortIds(p.hand.filter((id) => id !== win));
-  const melds = p.melds.map((m) => `<span class="lg">${m.tiles.map((id, i) => tileHTML((m.type === 'agang' && (i === 0 || i === 3)) || m.faceDown?.includes(id) ? null : g.k(id), Math.round(w * 0.86), '', '', m.type === 'agang' && (i === 0 || i === 3) ? 'laidBack' : 'laid')).join('')}</span>`).join('');
-  const flowers = p.flowers.map((id) => tileHTML(g.k(id), Math.round(w * 0.72), '', '', 'laid')).join('');
+  const melds = p.melds.map((m) => `<span class="lg">${m.tiles.map((id, i) => tileHTML((m.type === 'agang' && (i === 0 || i === 3)) || m.faceDown?.includes(id) ? null : g.k(id), Math.round(w * 0.86), '', '', (m.type === 'agang' && (i === 0 || i === 3)) || m.faceDown?.includes(id) ? 'back' : 'face')).join('')}</span>`).join('');
+  const flowers = p.flowers.map((id) => tileHTML(g.k(id), Math.round(w * 0.72), '', '', 'face')).join('');
   return `<div class="laid-row">
-    <span class="lg">${hand.map((id) => tileHTML(g.k(id), w, '', '', 'laid')).join('')}</span>
+    <span class="lg">${hand.map((id) => tileHTML(g.k(id), w, '', '', 'face')).join('')}</span>
     ${melds}
-    <span class="lg win">${p.hand.includes(win) || true ? tileHTML(g.k(win), w, 'win-tile', '', 'laid') : ''}</span>
+    <span class="lg win">${p.hand.includes(win) || true ? tileHTML(g.k(win), w, 'win-tile', '', 'face') : ''}</span>
     ${flowers ? `<span class="lg fl">${flowers}</span>` : ''}
   </div>`;
 }
@@ -314,7 +326,7 @@ export async function finalSettlement(scores: number[], stats: MatchStats, mount
     ? open(
         `<div class="frame final champ">
           <section class="champ-felt"><h1>冠 军</h1><small>八局大结算</small>
-            ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, mb.kinds.length > 14 ? 24 : 27, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'laid')).join('')}</div>` : ''}
+            ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, mb.kinds.length > 14 ? 24 : 27, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'face')).join('')}</div>` : ''}
             <div class="champ-hands"></div>
             <div class="champ-meta">${mb ? `<small>你的最大一手 · 第 ${mb.handNo + 1} 局</small><h3>${esc(mb.title)} <b>${mb.value.toLocaleString('en-US')}</b></h3>` : ''}<small>八局总分</small><b class="total">${amt(scores[0])}</b></div>
           </section>

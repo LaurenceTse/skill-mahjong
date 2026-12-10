@@ -257,5 +257,9 @@
 .fr .sc.neg { color: var(--cinnabar-ink); }
 .ranks .fr:first-of-type { padding-left: 26px; }
 .champ-felt .laid-row .win-tile { margin-left: 6px; }
-.champ-meta .total .amt i { -webkit-background-clip: border-box; background-clip: border-box; font-size: .6em; }
 .champ-meta .total .amt.down { -webkit-text-fill-color: #ff6b5a; }
+
+/* 胡牌亮牌：立牌 + 统一透视（整排共用一个灭点，略向后仰，像推倒前的亮牌），不再用压扁的躺牌 */
+.laid-row { perspective: 640px; perspective-origin: 50% -40%; }
+.laid-row .lg { transform: rotateX(14deg); transform-origin: 50% 100%; }
+.laid-row .lg .tile { display: block; }

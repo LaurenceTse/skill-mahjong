@@ -172,4 +172,34 @@ for (const hu of [false, true]) {
   assert.deepEqual(snatch, { t: 'snatch', seat: hu ? 1 : 2, losers: [hu ? 2 : 1], label: hu ? '胡' : '碰', from: 0 });
   assert.equal(events[events.indexOf(snatch!) - 1].t, hu ? 'win' : 'call');
 }
+// 敲后：摸到与碰过刻子同样的牌可加杠；暗杠只在不改听时出现
+{
+  const { g, tile } = fixture([0, 1, 2, 9, 10, 11, 18, 19, 20, 28]);
+  const p = g.players[1];
+  const pk = [tile(27), tile(27), tile(27)];
+  p.melds.push({ type: 'peng', pattern: { kinds: [27, 27, 27], type: 'pung' }, tiles: pk, from: 0, claimed: pk[2] });
+  p.qiao = true; p.qiaoWaits = [28];
+  const d = tile(27); p.hand.push(d);
+  const o = g.selfOptions(1, true, true, d);
+  assert.ok(o.some(x => x.type === 'bgang'));
+  p.hand.pop(); const other = tile(5); p.hand.push(other);
+  assert.ok(!g.selfOptions(1, true, true, other).some(x => x.type === 'bgang' || x.type === 'angang'));
+}
+{
+  // 已有暗刻、单骑听：摸到第四张暗杠不改听，可以杠
+  const { g, tile } = fixture([0, 0, 0, 9, 10, 11, 18, 19, 20, 27, 27, 27, 28]);
+  const p = g.players[1]; p.qiao = true; p.qiaoWaits = [28];
+  const d = tile(0); p.hand.push(d);
+  assert.ok(g.selfOptions(1, true, true, d).some(x => x.type === 'angang'));
+}
+// 包三口：B(2) 喂了 A(1) 三口 → A 要付的钱全部由 B 代付；付给 B 的免付
+{
+  const { g, tile } = fixture();
+  const A = g.players[1];
+  for (const k of [0, 9, 18]) { const t = [tile(k), tile(k), tile(k)]; A.melds.push({ type: 'peng', pattern: { kinds: [k, k, k], type: 'pung' }, tiles: t, from: 2, claimed: t[2] }); }
+  assert.equal(g.baoBy(1), 2);
+  const pays = g.redirectBao([{ from: 1, to: 3, amount: 50, notes: [] }, { from: 1, to: 2, amount: 50, notes: [] }, { from: 0, to: 3, amount: 50, notes: [] }]);
+  assert.deepEqual(pays.map(p => [p.from, p.to, p.amount]), [[2, 3, 50], [1, 2, 0], [0, 3, 50]]);
+  A.melds[2].from = 0; assert.equal(g.baoBy(1), null); assert.equal(g.baoNear(1), 2);
+}
 console.log('rules: dealer, qiao, flowers, caps and snatch passed');

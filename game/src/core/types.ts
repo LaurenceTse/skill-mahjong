@@ -121,6 +121,8 @@ export interface Payment {
   to: number;
   amount: number;
   notes: string[];
+  /** 包三口：原本该付钱的被包者 */
+  baoFor?: number;
 }
 
 export interface WinRecord {

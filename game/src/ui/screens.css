@@ -263,3 +263,48 @@
 .laid-row { perspective: 640px; perspective-origin: 50% -40%; }
 .laid-row .lg { transform: rotateX(14deg); transform-origin: 50% 100%; }
 .laid-row .lg .tile { display: block; }
+
+.bao-tag { margin-left: 6px; font: 600 10px/1 var(--font-sans); font-style: normal; color: #f3d892; padding: 2px 5px; border-radius: 6px; background: rgba(163, 36, 27, .85); vertical-align: 1px; }
+.bao-free { font: 600 11px/1.6 var(--font-sans) !important; color: #e9c66f; opacity: .85; }
+.sk-now-box { margin: 10px 0 4px; padding: 8px 10px; border-radius: 8px; background: rgba(233, 198, 111, .1); box-shadow: inset 0 0 0 1px rgba(233, 198, 111, .35); }
+.sk-now-box h5 { margin: 0 0 4px; font: 600 11px/1 var(--font-sans); letter-spacing: .2em; color: #e9c66f; }
+.sk-now-box p { margin: 2px 0; font: 600 13px/1.5 var(--font-sans); color: var(--ink); }
+
+/* ===== 结算逐项累加 ===== */
+.tallying .steps li { opacity: 0; transform: translateX(-10px); }
+.tallying .pay-col, .tallying .mc-pay { opacity: 0; }
+.steps li { transition: opacity .18s ease-out, transform .22s cubic-bezier(.2,1.6,.4,1); }
+.steps li.in { opacity: 1; transform: none; }
+.steps li.t-mult b { color: #ffd77a; }
+.pay-col.in, .mc-pay.in { opacity: 1; transition: opacity .35s ease-out .1s; }
+.pop { animation: t-pop .26s cubic-bezier(.2,1.8,.4,1); }
+.slam { animation: t-slam .42s cubic-bezier(.2,1.6,.35,1); }
+.boom { animation: t-boom .7s cubic-bezier(.2,1.5,.35,1); }
+@keyframes t-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes t-slam { 0% { transform: scale(2.4) rotate(-8deg); opacity: .2; filter: brightness(2); } 55% { transform: scale(.88) rotate(2deg); opacity: 1; } 100% { transform: none; filter: none; } }
+@keyframes t-boom { 0% { transform: scale(1); } 30% { transform: scale(1.7); filter: brightness(1.8) drop-shadow(0 0 14px #ffe08a); } 60% { transform: scale(.92); } 100% { transform: scale(1); filter: none; } }
+.mult-big b, .mc-total b, .fan-total b { display: inline-block; transform-origin: 50% 60%; }
+.shk1 { animation: t-shk .25s linear; } .shk2 { animation: t-shk .35s linear 2; } .shk3 { animation: t-shk3 .32s linear 3; }
+@keyframes t-shk { 0%,100% { transform: none; } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, -1px); } }
+@keyframes t-shk3 { 0%,100% { transform: none; } 20% { transform: translate(-5px, 2px) rotate(-.4deg); } 45% { transform: translate(5px, -3px) rotate(.4deg); } 70% { transform: translate(-3px, -2px); } }
+.fw-layer { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.fw { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c), 0 0 12px var(--c); opacity: 0; animation: fw 1.15s cubic-bezier(.15,.7,.3,1) forwards; transform: scale(var(--s)); }
+@keyframes fw { 0% { opacity: 1; transform: translate(0,0) scale(var(--s)); } 70% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * .3)); } }
+.fw-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255,236,170,.55), transparent 65%); animation: fwf .6s ease-out forwards; }
+@keyframes fwf { from { opacity: 1; } to { opacity: 0; } }
+/* 结算卡：倍数一排小签，不重复列名，给付款名单留位置 */
+.mult-card .mc-note, .mult-col p { display: none; }
+.mult-card { padding: 12px 14px 10px; }
+.mult-card .steps li { line-height: 1.45; }
+.mult-card .steps li.t-mult, .fan .steps li.t-mult { display: inline-flex; gap: 3px; margin: 4px 8px 0 0; padding: 1px 6px; border-radius: 9px; background: rgba(233,198,111,.14); box-shadow: inset 0 0 0 1px rgba(233,198,111,.4); font-size: 11px; line-height: 1.5; }
+.steps li.t-mult b { font-size: 12px; }
+.mult-card .mc-pay { margin-top: 6px; max-height: 64px; }
+.mult-card .mc-pay li { display: flex; justify-content: space-between; line-height: 1.35; }
+/* 继续按钮挪到结算卡左侧，不再压住付款名单 */
+.win-felt.mine .btn.br { right: 232px; bottom: 10px; width: 128px; }
+.mult-card .mc-total b { font-size: 46px; }
+.fan-in { top: 22px; }
+.fan .steps li { line-height: 1.4; }
+.fan .steps li.t-mult { margin-top: 2px; }
+.fan-total { margin-top: 3px; padding-top: 3px; }
+.fan { height: 172px; border-radius: 172px 172px 0 0; width: 330px; left: calc(50% - 165px); }

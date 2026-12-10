@@ -377,6 +377,24 @@
           "me/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "me/beBao_default_0.m4a",
+          "me/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "me/baoGot_default_0.m4a",
+          "me/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "me/baoPay_default_0.m4a",
+          "me/baoPay_default_1.m4a"
+        ]
+      },
       "urgeReply": {
         "default": [
           "me/urgeReply_default_0.m4a",
@@ -762,6 +780,24 @@
         "default": [
           "bailu/loseBig_default_0.m4a",
           "bailu/loseBig_default_1.m4a"
+        ]
+      },
+      "beBao": {
+        "default": [
+          "bailu/beBao_default_0.m4a",
+          "bailu/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "bailu/baoGot_default_0.m4a",
+          "bailu/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "bailu/baoPay_default_0.m4a",
+          "bailu/baoPay_default_1.m4a"
         ]
       },
       "urge": {
@@ -1150,6 +1186,24 @@
           "shen/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "shen/beBao_default_0.m4a",
+          "shen/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "shen/baoGot_default_0.m4a",
+          "shen/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "shen/baoPay_default_0.m4a",
+          "shen/baoPay_default_1.m4a"
+        ]
+      },
       "urge": {
         "default": [
           "shen/urge_default_0.m4a",
@@ -1531,6 +1585,24 @@
         "default": [
           "arong/loseBig_default_0.m4a",
           "arong/loseBig_default_1.m4a"
+        ]
+      },
+      "beBao": {
+        "default": [
+          "arong/beBao_default_0.m4a",
+          "arong/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "arong/baoGot_default_0.m4a",
+          "arong/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "arong/baoPay_default_0.m4a",
+          "arong/baoPay_default_1.m4a"
         ]
       },
       "urge": {
@@ -1917,6 +1989,24 @@
           "laozhou/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "laozhou/beBao_default_0.m4a",
+          "laozhou/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "laozhou/baoGot_default_0.m4a",
+          "laozhou/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "laozhou/baoPay_default_0.m4a",
+          "laozhou/baoPay_default_1.m4a"
+        ]
+      },
       "urge": {
         "default": [
           "laozhou/urge_default_0.m4a",
@@ -2301,6 +2391,24 @@
         "default": [
           "kiki/loseBig_default_0.m4a",
           "kiki/loseBig_default_1.m4a"
+        ]
+      },
+      "beBao": {
+        "default": [
+          "kiki/beBao_default_0.m4a",
+          "kiki/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "kiki/baoGot_default_0.m4a",
+          "kiki/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "kiki/baoPay_default_0.m4a",
+          "kiki/baoPay_default_1.m4a"
         ]
       },
       "urge": {
@@ -2693,6 +2801,24 @@
           "hetai/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "hetai/beBao_default_0.m4a",
+          "hetai/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "hetai/baoGot_default_0.m4a",
+          "hetai/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "hetai/baoPay_default_0.m4a",
+          "hetai/baoPay_default_1.m4a"
+        ]
+      },
       "urge": {
         "default": [
           "hetai/urge_default_0.m4a",
@@ -3079,6 +3205,24 @@
           "xiaolin/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "xiaolin/beBao_default_0.m4a",
+          "xiaolin/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "xiaolin/baoGot_default_0.m4a",
+          "xiaolin/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "xiaolin/baoPay_default_0.m4a",
+          "xiaolin/baoPay_default_1.m4a"
+        ]
+      },
       "urge": {
         "default": [
           "xiaolin/urge_default_0.m4a",
@@ -3463,6 +3607,24 @@
         "default": [
           "lu/loseBig_default_0.m4a",
           "lu/loseBig_default_1.m4a"
+        ]
+      },
+      "beBao": {
+        "default": [
+          "lu/beBao_default_0.m4a",
+          "lu/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "lu/baoGot_default_0.m4a",
+          "lu/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "lu/baoPay_default_0.m4a",
+          "lu/baoPay_default_1.m4a"
         ]
       },
       "urge": {
@@ -3855,6 +4017,24 @@
           "pangge/loseBig_default_1.m4a"
         ]
       },
+      "beBao": {
+        "default": [
+          "pangge/beBao_default_0.m4a",
+          "pangge/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "pangge/baoGot_default_0.m4a",
+          "pangge/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "pangge/baoPay_default_0.m4a",
+          "pangge/baoPay_default_1.m4a"
+        ]
+      },
       "urge": {
         "default": [
           "pangge/urge_default_0.m4a",
@@ -4243,6 +4423,24 @@
         "default": [
           "juan/loseBig_default_0.m4a",
           "juan/loseBig_default_1.m4a"
+        ]
+      },
+      "beBao": {
+        "default": [
+          "juan/beBao_default_0.m4a",
+          "juan/beBao_default_1.m4a"
+        ]
+      },
+      "baoGot": {
+        "default": [
+          "juan/baoGot_default_0.m4a",
+          "juan/baoGot_default_1.m4a"
+        ]
+      },
+      "baoPay": {
+        "default": [
+          "juan/baoPay_default_0.m4a",
+          "juan/baoPay_default_1.m4a"
         ]
       },
       "urge": {

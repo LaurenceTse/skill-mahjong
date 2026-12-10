@@ -4,7 +4,7 @@ import { TrackPlayer } from './tracks';
 export { drawCast, personas, me } from './cast';
 export type { Persona } from './cast';
 export type { MusicState, Sfx } from './synthesis';
-export type VoiceEvent = 'discard'|'chi'|'peng'|'gang'|'hu'|'zimo'|'ting'|'flower'|'dealIn'|'beChi'|'bePeng'|'cancel'|'beCancelled'|'ally'|'betray'|'beBetrayed'|'concede'|'praise'|'gasp'|'start'|'qiao'|'beGang'|'snatch'|'beSnatched'|'qiaoReact'|'urge'|'urgeReply'|'bigSkill'|'winBig'|'loseBig';
+export type VoiceEvent = 'discard'|'chi'|'peng'|'gang'|'hu'|'zimo'|'ting'|'flower'|'dealIn'|'beChi'|'bePeng'|'cancel'|'beCancelled'|'ally'|'betray'|'beBetrayed'|'concede'|'praise'|'gasp'|'start'|'qiao'|'beGang'|'snatch'|'beSnatched'|'qiaoReact'|'urge'|'urgeReply'|'bigSkill'|'winBig'|'loseBig'|'bao'|'baoPay';
 export interface VoiceOptions { target?: number }
 export interface ReactionRoles { initiator: number; target?: number }
 export function relativeSeat(seat: number, target: number): 'shang' | 'dui' | 'xia' | undefined {
@@ -47,6 +47,8 @@ class AudioEngine {
   private active?: { source: AudioBufferSourceNode; priority: number; reaction: boolean; finish: () => void };
   private lastCall: Promise<void> = Promise.resolve();
   private inflight = new Set<Promise<unknown>>();
+  /** 四家都敲后的快节奏：只留唱牌与吃碰杠胡，闲聊反应都不说 */
+  quiet = false;
   private request = 0;
   private hand = 0;
   private event = 0;
@@ -185,6 +187,7 @@ class AudioEngine {
     const ctx = this.ctx, id = this.cast[seat];
     if (!ctx || ctx.state !== 'running' || !this.volumes.voice || !id) return false;
     if (this.humanDeciding && ev !== 'discard' && !urging && (reaction || seat !== 0)) return false;
+    if (this.quiet && reaction) return false;
     if (reaction && (this.pendingCalls || this.active || (!urging && Date.now() - this.reactionAt < 2500))) return false;
     if (reaction && !urging && this.event - (this.lastReaction.get(id) ?? -100) < 3) return false;
     if (ev === 'discard' && (!Number.isInteger(tileKind) || tileKind! < 0 || tileKind! > 41)) return false;
@@ -258,6 +261,12 @@ class AudioEngine {
       case 'cancel': seat = roles.target; event = 'beCancelled'; break;
       case 'betray': seat = roles.target; event = 'beBetrayed'; break;
       case 'ally': seat = roles.initiator; event = 'ally'; break;
+      case 'bao': {
+        // 承包人先认一句，被包的人再接一句（两句都要说完，不受反应冷却限制）
+        if (roles.target !== undefined && await this.speak(roles.target, 'beBao', undefined, true, undefined, true) && hand === this.hand) await this.speak(roles.initiator, 'baoGot', undefined, true, undefined, true);
+        return;
+      }
+      case 'baoPay': seat = roles.initiator; event = 'baoPay'; break;
       default: break;
     }
     if (seat === undefined || !event) return;

@@ -243,7 +243,7 @@ table.onMenu = async () => {
     location.reload();
   }
 };
-table.onSkillInfo = () => skillInfo(table.info.skill);
+table.onSkillInfo = () => skillInfo(table.info.skill, table.skillNow().lines);
 table.onRiverRecord = () => {
   const el = h(`<div class="screen modal in river-pop">${table.riverRecordHTML()}</div>`);
   el.addEventListener('click', () => el.remove());
@@ -438,6 +438,6 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.sus
 
 // 开发调试：?auto=1 让玩家席也由 AI 代打
 if (new URLSearchParams(location.search).get('auto') === '1') table.autoOn = true;
-if (import.meta.env.DEV) (window as any).__sm = { table, personaName, winSequence, finalSettlement, mountWinHands, Human };
+if (import.meta.env.DEV) (window as any).__sm = { table, sound, personaName, winSequence, finalSettlement, mountWinHands, Human };
 
 home();

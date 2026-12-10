@@ -97,7 +97,7 @@
 
 /* 弃牌河 */
 .river { position: absolute; cursor: pointer; }
-.river .rv { position: absolute; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
+.river .rv { position: absolute; line-height: 0; border-radius: 14% / 10%; box-shadow: 0 2px 1.5px rgba(0,0,0,.35); } /* box-shadow：比每张牌一个 filter 省得多 */
 .river .rv.fresh { animation: catchup var(--catchup-glow) ease-out forwards; z-index: 20 !important; }
 .river .rv.sealed { filter: saturate(.35) brightness(.9) hue-rotate(110deg); }
 @keyframes catchup {
@@ -378,3 +378,16 @@
 .ting .tl-seal { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; font: 400 14px/1 var(--font-display); font-style: normal; color: var(--gilt-light);
   background: radial-gradient(circle at 34% 28%, #e0624f, var(--cinnabar) 50%, #7a150f); box-shadow: inset 0 0 0 1px rgba(240,212,138,.9); }
 .ting .tl-auto { font: 400 11px/1.1 var(--font-display); color: var(--cinnabar-ink); letter-spacing: .1em; writing-mode: vertical-rl; margin-right: 2px; }
+
+/* 包三口 / 副露来源 */
+.omeld .om, .myhand .mm { position: relative; }
+.msrc { position: absolute; left: 50%; top: 0; transform: translate(-50%, -78%); font: 700 9px/13px var(--font-sans); font-style: normal; min-width: 13px; height: 13px; padding: 0 2px; text-align: center; border-radius: 7px; color: #f6e6c0; background: rgba(40, 8, 6, .78); box-shadow: 0 0 0 1px rgba(233, 198, 111, .55); pointer-events: none; }
+.plaque .chip.bao { color: #fff3d6; background: #a3241b; box-shadow: 0 0 0 1px #e9c66f inset; font-weight: 700; }
+.plaque .chip.bao.giver { background: #5d120d; }
+.plaque .chip.bao.near { background: transparent; color: #e9c66f; opacity: .7; box-shadow: 0 0 0 1px rgba(233, 198, 111, .5) inset; font-weight: 500; }
+
+/* 技能名牌上的本局条件（常驻，小字） */
+.skill-plaque .sk-now { display: block; margin-top: 1px; font: 600 9px/1.1 var(--font-sans); letter-spacing: .04em; color: #f3d892; opacity: .9; white-space: nowrap; }
+.skillpanel .sk-now-lines { margin-top: 6px; color: #f3d892; font-weight: 600; }
+.skill-plaque:has(.sk-now) { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 17px; }
+.skill-plaque .sk-now { text-indent: 0; }

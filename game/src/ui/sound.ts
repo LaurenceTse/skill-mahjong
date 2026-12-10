@@ -64,6 +64,7 @@ export const sound = {
   },
   settle(maxMs?: number): Promise<void> { return A.settle ? Promise.resolve(A.settle(maxMs)).catch(() => {}) : Promise.resolve(); },
   urge(seat = 0): Promise<void> { return A.urge ? Promise.resolve(A.urge(seat)).catch(() => {}) : Promise.resolve(); },
+  set quiet(v: boolean) { if (A.say) A.quiet = v; },
   set humanDeciding(v: boolean) { if ('humanDeciding' in A || A.say) A.humanDeciding = v; },
   get personas(): Persona[] { return A.personas ?? FALLBACK_PERSONAS; },
   drawCast(history: string[][]): string[] {

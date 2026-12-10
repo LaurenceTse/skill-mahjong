@@ -4,13 +4,13 @@ import { N_PLAY, isWind, suitOf } from './tiles';
 import type { Breakdown, Features, Meld, ScoreStep, WinCtx } from './types';
 
 export const CAP = 200;
-export const BASE_HUA = 2; // 底花（花数）
+export const BASE_HUA = 1; // 底花（花数）
 export const HUA_UNIT = 10; // 每 1 花计 10 分：花的部分全部 ×10，倍率不变
 export const BASE_SETTLE = BASE_HUA * HUA_UNIT; // 基础结算（不含庄家）
 
 export const RULE_TABLE = {
   hua: [
-    ['底花', '每手胡牌固定 +20'],
+    ['底花', '每手胡牌固定 +10'],
     ['花牌', '春夏秋冬梅兰竹菊、中发白，每张 +10'],
     ['风牌刻子', '碰出 +10，暗刻 +20'],
     ['杠', '明杠 +10，暗杠 +20；风牌杠再 +20'],

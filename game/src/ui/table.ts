@@ -4,7 +4,7 @@ import { AIController } from '../core/ai';
 import type { Controller, Engine, GameEvent, Question, View } from '../core/engine';
 import { canWin } from '../core/melds';
 import type { SkillDef } from '../core/skills';
-import { N_PLAY, sortIds } from '../core/tiles';
+import { N_PLAY, sortIds, suitName } from '../core/tiles';
 import type { ClaimOpt, Meld, SelfOpt } from '../core/types';
 import { DUR } from '../design/tokens';
 import { amt, esc, sleep } from './dom';
@@ -33,9 +33,12 @@ const PAN = [0, 0.3, 0, -0.3];
 export class Director {
   speed = 1;
   ff = false;
+  /** 四家都敲了：摸打提速 */
+  rush = false;
+  get pace() { return this.speed * (this.rush ? 0.55 : 1); }
   private cur: (() => void) | null = null;
   sleep(ms: number): Promise<void> {
-    const t = ms * this.speed * (this.ff ? 0.25 : 1);
+    const t = ms * this.pace * (this.ff ? 0.25 : 1);
     if (t <= 0) return Promise.resolve();
     return new Promise((res) => {
       const done = () => {
@@ -182,9 +185,10 @@ export class TableUI implements View {
   private renderHud() {
     const { hud } = this.L;
     const sk = this.info.skill;
-    this.paint('hud', `${this.info.handNo}|${sk?.id}|${this.autoOn}|${this.L.W}`, () =>
+    const now = this.skillNow().tag;
+    this.paint('hud', `${this.info.handNo}|${sk?.id}|${this.autoOn}|${this.L.W}|${now}`, () =>
       `<div class="round-pill" style="left:${hud.pillX}px;top:${hud.pillY}px;height:${hud.pillH}px">第 <b>${this.info.handNo + 1}</b> / ${this.info.totalHands} 局</div>
-       <button class="skill-plaque ${sk ? '' : 'none'}" data-act="skill" style="top:${hud.plaqueY}px;height:${hud.plaqueH}px">${sk ? esc(sk.name) : '素局'}</button>
+       <button class="skill-plaque ${sk ? '' : 'none'}" data-act="skill" style="top:${hud.plaqueY}px;height:${hud.plaqueH}px">${sk ? esc(sk.name) : '素局'}${now ? `<small class="sk-now">${esc(now)}</small>` : ''}</button>
        <button class="hud-btn ${this.autoOn ? 'on' : ''}" data-act="auto" style="left:${hud.autoX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px">托管</button>
        <button class="hud-btn menu" data-act="menu" style="left:${hud.menuX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px"><i></i><i></i><i></i></button>`);
   }
@@ -196,9 +200,11 @@ export class TableUI implements View {
     this.paint('walls', `${nTop}|${nSide}|${L.W}`, () => {
       const ws = L.wallSide;
       const top = Array.from({ length: nTop }, (_, i) => `<span style="left:${L.wallTop.x + i * (L.wall + 0.5)}px;top:${L.wallTop.y}px">${tileHTML(null, L.wall, '', '', 'back')}</span>`).join('');
-      const side = (x: number) =>
-        Array.from({ length: nSide }, (_, i) => `<span style="left:${x}px;top:${ws.y + i * ws.step}px">${tileHTML(null, ws.w, '', '', 'wallSide')}</span>`).join('');
-      return `<div class="wall">${top}${side(ws.xL)}${side(ws.xR)}</div>`;
+      // 上下家牌墙：和对家同一款牌背，只是转 90°（不再用侧看的立体剖面）
+      const tw = Math.max(8, ws.step - 0.5), th = tileH(tw, 'back');
+      const side = (x: number, rot: number) =>
+        Array.from({ length: nSide }, (_, i) => `<span class="ws" style="left:${x + (ws.w - th) / 2}px;top:${ws.y + i * ws.step}px;width:${th}px;height:${tw}px">${tileHTML(null, tw, '', `style="position:absolute;left:${(th - tw) / 2}px;top:${(tw - th) / 2}px;transform:rotate(${rot}deg)"`, 'back')}</span>`).join('');
+      return `<div class="wall">${top}${side(ws.xL, 90)}${side(ws.xR, -90)}</div>`;
     });
   }
 
@@ -233,17 +239,30 @@ export class TableUI implements View {
       const step = R > 1 ? Math.min(natural, Math.floor((Hbox - th) / (R - 1))) : natural;
       return { per, step, ok: R === 1 || step >= th * 0.5 };
     };
-    let tw = base;
+    // 牌宽只取几档（不逐像素缩），一局最多换几次尺寸，避免整桌河牌反复重新栅格化
     const minW = Math.max(18, Math.round(base * 0.6));
-    while (tw > minW && ![0, 1, 2, 3].every((s) => fitFor(s, tw).ok)) tw--;
+    const steps = [base, Math.round(base * 0.88), Math.round(base * 0.76), minW].filter((w, i, a) => w >= minW && a.indexOf(w) === i);
+    let tw = steps[steps.length - 1];
+    for (const w of steps) if ([0, 1, 2, 3].every((s) => fitFor(s, w).ok)) { tw = w; break; }
     return { tw, seats: [0, 1, 2, 3].map((s) => fitFor(s, tw)) };
   }
   private renderRivers() {
     const g = this.g, L = this.L;
     const fit = this.riverFit();
     const last = this.lastDiscard?.id ?? -1;
-    const sig = g.players.map((p) => p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',')).join('|') + `|${last}|${fit.tw}|${L.W}|${[...this.qiaoAt].join(';')}`;
-    this.paint('rivers', sig, () => [0, 1, 2, 3].map((s) => this.riverHTML(s, fit.tw, fit.seats[s].per, fit.seats[s].step)).join(''));
+    const host = this.region('rivers');
+    if (this.sigs.get('rivers-host') !== `${L.W}`) { this.sigs.set('rivers-host', `${L.W}`); host.innerHTML = ''; for (let s = 0; s < 4; s++) this.sigs.delete('river' + s); }
+    // 每家单独比对、单独重画：打一张牌只动那一家（加上一张「刚打出」高亮被摘掉的那家）
+    for (let s = 0; s < 4; s++) {
+      const p = g.players[s];
+      const mineLast = p.discards.some((d) => d.id === last) || p.sealed.includes(last) ? last : -1;
+      const sig = p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',') + `|${mineLast}|${fit.tw}|${fit.seats[s].per}|${fit.seats[s].step}|${this.qiaoAt.get(s) ?? ''}`;
+      if (this.sigs.get('river' + s) === sig) continue;
+      this.sigs.set('river' + s, sig);
+      const html = this.riverHTML(s, fit.tw, fit.seats[s].per, fit.seats[s].step);
+      const old = host.querySelector(`.river[data-river="${s}"]`);
+      if (old) old.outerHTML = html; else host.insertAdjacentHTML('beforeend', html);
+    }
   }
   private riverHTML(s: number, tw: number, per: number, rowStep: number) {
     const g = this.g, L = this.L, box = L.rivers[s], p = g.players[s];
@@ -271,7 +290,7 @@ export class TableUI implements View {
     const sig = [0, 1, 2, 3]
       .map((s) => {
         const p = g.players[s];
-        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.join('.'), p.flowersVoid, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], p.qiao, this.glowSeat].join(',');
+        return [this.info.scores[s] + g.deltas[s], g.current === s && !g.over, g.dealer, p.flowers.join('.'), p.flowersVoid, p.out, p.countdown?.left, p.countdown?.failed, p.role, teams?.[s], p.wins, g.mem.tree === s, g.mem['sealed' + s], p.qiao, this.glowSeat, p.melds.map((m) => m.from).join('.')].join(',');
       })
       .join('|') + this.info.cast.join(',') + L.W;
     this.paint('plaques', sig, () => [0, 1, 2, 3].map((s) => this.plaqueHTML(s)).join(''));
@@ -286,6 +305,12 @@ export class TableUI implements View {
     if (p.countdown) chips.push(`<i class="chip ${p.countdown.failed ? 'dead' : 'hot'}">${{ huaxian: '花仙', duixian: '对仙', ranshi: '染师' }[p.countdown.type]}${p.countdown.failed ? '' : ' ' + p.countdown.left}</i>`);
     if (g.mem.tree === s) chips.push('<i class="chip">大树</i>');
     if (p.wins) chips.push(`<i class="chip">胡 ${p.wins}</i>`);
+    // 包三口：承包人 / 被包者常驻小印；差一口成包时淡色预警
+    const by = g.baoBy(s);
+    if (by !== null) chips.push(`<i class="chip bao">${esc(this.seatGlyph(by))}包</i>`);
+    for (const t of [0, 1, 2, 3]) if (t !== s && g.baoBy(t) === s) chips.push(`<i class="chip bao giver">包${esc(this.seatGlyph(t))}</i>`);
+    const near = g.baoNear(s);
+    if (near !== null) chips.push(`<i class="chip bao near">${esc(this.seatGlyph(near))}·2口</i>`);
     // 花牌逐张亮出（不只是数字）：小牌横排，最新一张在外侧
     const fw = L.pad ? 21 : 15;
     const flowers = p.flowers.length
@@ -299,6 +324,11 @@ export class TableUI implements View {
       ${p.qiao ? '<i class="qiao-seal"><b>敲</b></i>' : ''}${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
   }
 
+  /** 副露来源：小字标出是从谁那里吃碰杠来的 */
+  private meldSrc(seat: number, m: Meld) {
+    if (m.from === null || m.from === seat || m.type === 'agang') return '';
+    return `<i class="msrc">${esc(this.seatGlyph(m.from))}</i>`;
+  }
   private meldTiles(m: Meld, w: number, cls: string) {
     const g = this.g;
     return m.tiles
@@ -315,7 +345,7 @@ export class TableUI implements View {
       [1, 2, 3]
         .map((s) => {
           const p = g.players[s], box = L.omeld[s];
-          const melds = p.melds.map((m) => `<span class="om">${this.meldTiles(m, L.oppMeld, '')}</span>`).join('');
+          const melds = p.melds.map((m) => `<span class="om">${this.meldTiles(m, L.oppMeld, '')}${this.meldSrc(s, m)}</span>`).join('');
           const shown = p.revealed.filter((id) => p.hand.includes(id)).map((id) => tileHTML(g.k(id), L.oppMeld, 'shown')).join('');
           if (!melds && !shown) return '';
           const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
@@ -358,7 +388,7 @@ export class TableUI implements View {
           return `<span class="${cls}" data-id="${id}">${tileHTML(g.k(id), tw)}</span>`;
         })
         .join('');
-      const melds = p.melds.map((m) => `<span class="mm">${this.meldTiles(m, mw, '')}</span>`).join('');
+      const melds = p.melds.map((m) => `<span class="mm">${this.meldTiles(m, mw, '')}${this.meldSrc(0, m)}</span>`).join('');
       return `<div class="myhand ${active ? 'active' : ''} ${p.qiao && !g.over ? 'qlock' : ''}" style="bottom:${L.H - L.handBottom}px;--tw:${tw}px">
         <div class="hts">${tiles}</div>${melds ? `<div class="mms">${melds}</div>` : ''}</div>`;
     });
@@ -412,11 +442,32 @@ export class TableUI implements View {
     });
   }
 
+  /** 本局技能的「开局选定 / 本局状态」：tag 常驻在技能名牌上，lines 放进技能窗 */
+  skillNow(): { tag: string; lines: string[] } {
+    const g = this.g, sk = this.info?.skill;
+    if (!g || !sk) return { tag: '', lines: [] };
+    const tags: string[] = [], lines: string[] = [];
+    const nm = (s: number) => this.seatName(s);
+    if (g.mem.richSuit !== undefined) { tags.push(`${suitName(g.mem.richSuit)}`); lines.push(`本局暴富花色：${suitName(g.mem.richSuit)}。纯${suitName(g.mem.richSuit)}的每组面子 +2 花。`); }
+    if (g.mem.luckyRank !== undefined) { tags.push(`${g.mem.luckyRank} 点`); lines.push(`本局幸运点数：${g.mem.luckyRank} 点。每张 ${g.mem.luckyRank} 点数牌 +1 花。`); }
+    const teams = g.mem.teams as (number | null)[] | undefined;
+    if (teams && teams[0] !== null && teams[0] !== undefined) {
+      const ally = [1, 2, 3].find((t) => teams[t] === teams[0]);
+      if (ally !== undefined) { tags.push(`盟友${nm(ally)}`); lines.push(`你的盟友：${nm(ally)}${g.players[0].role ? `；你是「${g.players[0].role}」` : ''}${g.players[ally].role ? `，${nm(ally)}是「${g.players[ally].role}」` : ''}。`); }
+    }
+    if (g.mem.tree !== undefined && g.mem.tree !== null) { tags.push(`大树${nm(g.mem.tree)}`); lines.push(`本局大树：${nm(g.mem.tree)}。`); }
+    g.players.forEach((p, s) => {
+      if (p.countdown?.type === 'ranshi' && p.countdown.suit !== undefined) { tags.push(`染${suitName(p.countdown.suit)}`); lines.push(`染师：${nm(s)}，染${suitName(p.countdown.suit)}${p.countdown.failed ? '（已失败）' : `，还剩 ${p.countdown.left} 次`}。`); }
+      if (p.lockTarget !== null && p.lockTarget !== undefined) { if (s === 0) tags.push(`只胡${nm(p.lockTarget)}`); lines.push(`${nm(s)}只能荣和${p.lockTarget === 0 ? '你' : nm(p.lockTarget)}的牌。`); }
+    });
+    return { tag: tags.slice(0, 2).join(' · '), lines };
+  }
   private renderSkillPanel() {
     const L = this.L, sk = this.info.skill;
-    this.paint('skillpanel', `${sk?.id}|${L.W}|${L.pad}`, () => {
+    const now = this.skillNow().lines;
+    this.paint('skillpanel', `${sk?.id}|${L.W}|${L.pad}|${now.join('/')}`, () => {
       if (!L.skillPanel || !sk) return '';
-      return `<div class="skillpanel" data-act="skill" style="left:${L.skillPanel.x}px;bottom:${L.H - L.skillPanel.y}px;width:${L.skillPanel.w + 24}px"><small>本局技能</small><h4>${esc(sk.name)}</h4><p>${esc(sk.rule)}</p></div>`;
+      return `<div class="skillpanel" data-act="skill" style="left:${L.skillPanel.x}px;bottom:${L.H - L.skillPanel.y}px;width:${L.skillPanel.w + 24}px"><small>本局技能</small><h4>${esc(sk.name)}</h4><p>${esc(sk.rule)}</p>${now.length ? `<p class="sk-now-lines">${now.map(esc).join('<br>')}</p>` : ''}</div>`;
     });
   }
 
@@ -455,7 +506,7 @@ export class TableUI implements View {
         { transform: `translate(${src.x - to.x}px, ${src.y - to.y}px) scale(${sc})`, opacity: seat === 0 ? 1 : 0.2 },
         { transform: 'translate(0,0) scale(1)', opacity: 1 },
       ],
-      { duration: DUR['dur-discard'] * this.dir.speed, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' },
+      { duration: DUR['dur-discard'] * this.dir.pace, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' },
     );
     await anim.finished.catch(() => {});
     target.style.visibility = '';
@@ -474,7 +525,7 @@ export class TableUI implements View {
     svg.style.cssText = `position:absolute;left:${-tile.x * k}px;top:${-top * k}px;overflow:visible;pointer-events:none;transform-origin:${(tile.x + tile.w / 2) * k}px ${tile.bottom * k}px`;
     fly.style.overflow = 'visible';
     fly.appendChild(svg);
-    const sp = this.dir.speed;
+    const sp = this.dir.pace;
     const dx = src.x - to.x, dy = src.y - to.y;
     // 1) 手指伸入、扣住（牌在手牌位置，轻微抬起）
     const reach = svg.animate([{ transform: `translateY(${70 * k}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 170 * sp, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
@@ -516,7 +567,7 @@ export class TableUI implements View {
     el.style.cssText = `left:${x - size / 2}px;top:${cy - size / 2}px;width:${size}px;height:${size}px`;
     el.innerHTML = '<i class="qf-ring"></i><div class="qf-seal"><b>敲</b></div>';
     this.region('fx').appendChild(el);
-    const sp = this.dir.speed;
+    const sp = this.dir.pace;
     const seal = el.querySelector('.qf-seal') as HTMLElement;
     const drop = seal.animate(
       [
@@ -643,11 +694,15 @@ export class TableUI implements View {
   async emit(e: GameEvent) {
     const g = this.g;
     const T = (ms: number) => this.dir.sleep(ms);
+    // 四家都敲了：全局提速，只留唱牌和吃碰杠胡
+    const rush = !g.over && e.t !== 'win' && e.t !== 'exhaust' && g.activeSeats().length > 1 && g.activeSeats().every((s) => g.players[s].qiao);
+    if (rush !== this.dir.rush) { this.dir.rush = rush; sound.quiet = rush; }
     // 语音与动作同步：上一句说完，才进行下一个动作
-    if (!SILENT.has(e.t)) await sound.settle();
+    if (!SILENT.has(e.t)) await sound.settle(rush ? 1500 : 4000);
     switch (e.t) {
       case 'deal':
         this.qiaoAt.clear();
+        this.dir.rush = false; sound.quiet = false;
         this.wall0 = Math.max(1, g.wallLeft);
         this.render();
         sound.sfx('shuffle');
@@ -743,6 +798,14 @@ export class TableUI implements View {
         this.pulseSeat(e.seat, 1200);
         this.render();
         await this.burst('背刺', 'red');
+        break;
+      case 'bao':
+        this.render();
+        sound.sfx('stamp');
+        vibrate(30);
+        this.pulseSeat(e.by, 1400);
+        void sound.react('bao', { initiator: e.seat, target: e.by });
+        await this.burst('包三口', 'red', 1300);
         break;
       case 'team':
         this.render();

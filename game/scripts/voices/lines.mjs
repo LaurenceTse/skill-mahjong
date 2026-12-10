@@ -2,7 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-export const reactionEvents = ['dealIn','beChi','bePeng','beGang','snatch','beSnatched','qiaoReact','bigSkill','cancel','beCancelled','ally','betray','beBetrayed','concede','praise','gasp','start','winBig','loseBig'];
+export const reactionEvents = ['dealIn','beChi','bePeng','beGang','snatch','beSnatched','qiaoReact','bigSkill','cancel','beCancelled','ally','betray','beBetrayed','concede','praise','gasp','start','winBig','loseBig','beBao','baoGot','baoPay'];
 export const scripts = {
   me: {
     chi:['吃！','吃，难为侬啊。','这张我要了。'], peng:['碰！','碰——拿来。','碰，正好。'], gang:['杠！','杠，干脆点。','杠，一张也覅少。'],
@@ -311,6 +311,22 @@ export const scripts = {
     urge:["太太，莫誤吉時。","太太，時辰到喇。","太太，菩薩等緊。"],
   },
 };
+
+// 包三口：beBao = 喂满三口、从此替对方付钱的人；baoGot = 被包的人；baoPay = 承包人代付时
+const BAO = {
+  me:{beBao:['哎呀，包牢侬了。','喂了三口，认了。'],baoGot:['三口了，侬包我哦。','难为侬一路喂牌。'],baoPay:['好伐，我来付。','包牢的，我出钞票。']},
+  bailu:{beBao:['哎呀，喂出感情啦～','人家包你啦～'],baoGot:['你要包人家啦～','三口喂饱饱啦～'],baoPay:['人家替你买单嘛～','小费我来出啦～']},
+  shen:{beBao:['OK，担保责任。','My god，被套牢。'],baoGot:['三口，你来担保。','OK，风险转移。'],baoPay:['OK，代偿。','担保人买单。']},
+  arong:{beBao:['喂仔三口哉。','倷要我包哉？'],baoGot:['三口哉，倷包我。','难为倷喂牌。'],baoPay:['我来付哉。','包牢仔，勿赖。']},
+  laozhou:{beBao:['嘿，喂出包来了。','得，爷包了。'],baoGot:['三口齐了，您包着。','得嘞，您兜着。'],baoPay:['得，爷兜着。','认账，爷付。']},
+  kiki:{beBao:['Mon dieu，三口了？','Bon，我包你。'],baoGot:['Merci，三口啦。','Chérie，你包我哦。'],baoPay:['Bon，我来付。',"C'est la vie，我买单。"]},
+  hetai:{beBao:['餵咗三口，算我嘅。','包你喇，得未？'],baoGot:['三口喇，你包晒。','多得你餵牌。'],baoPay:['我嚟找數。','包咗就要畀。']},
+  xiaolin:{beBao:['三口？本少爷包了。','小意思，我兜着。'],baoGot:['三口了，你兜着。','喂得好，有赏。'],baoPay:['本少爷买单。','记我爹账上。']},
+  lu:{beBao:['三口，伏笔成了。','这章，我担。'],baoGot:['三口，你来担。','伏笔收了。'],baoPay:['这笔，我付。','稿费抵了。']},
+  pangge:{beBao:['餵咗三口，衰咗！','包你呀，大佬。'],baoGot:['三口喇，你包。','多謝晒老細。'],baoPay:['我埋單！','算我嘅，唔該。']},
+  juan:{beBao:['三口成局，命中注定。','包你，係緣分。'],baoGot:['三口，你包我。','天意，你埋單。'],baoPay:['破財擋災。','我嚟還。']},
+};
+for (const [id, ev] of Object.entries(BAO)) Object.assign(scripts[id], ev);
 const columns = ['persona_id','line_id','category','event','role','tile_code','text','subtitle_zh','duration_ms','file','instruct'];
 const tiles = ['万','筒','条'].flatMap(s => [...'一二三四五六七八九'].map(d => d+s)).concat(['东风','南风','西风','北风','红中','发财','白板']);
 const flowers = [...'春夏秋冬梅兰竹菊'];
@@ -319,7 +335,7 @@ export const lines = [];
 function add(id, event, texts, tile = '', reaction = false, role = 'initiator') {
   texts.forEach((text, variant) => {
     const line_id = `${event}_${tile === '' ? 'default' : tile}_${variant}`;
-    const hints = {hu:'happy',zimo:'happy',winBig:'happy',ally:'soft',start:'soft',beBetrayed:'angry',beSnatched:'angry',qiao:'fast',urgeReply:'fast',loseBig:'soft'};
+    const hints = {hu:'happy',zimo:'happy',winBig:'happy',ally:'soft',start:'soft',beBetrayed:'angry',beSnatched:'angry',qiao:'fast',urgeReply:'fast',loseBig:'soft',beBao:'soft',baoGot:'happy',baoPay:'soft'};
     lines.push({persona_id:id,line_id,category:reaction?'reaction':'call',event,role,tile_code:tile,text,subtitle_zh:'',duration_ms:0,file:`${id}/${line_id}.m4a`,instruct:id==='me'?(hints[event]??''):''});
   });
 }
@@ -357,7 +373,7 @@ for (const [id, script] of Object.entries(scripts)) {
     const templates = script.targeted?.[ev] ?? {hu:['多谢{rel}点炮。','{rel}，承让啦。'],gang:['杠，谢{rel}。','{rel}，凑齐了。'],peng:['碰，借{rel}的。','{rel}，好眼光。']}[ev];
     add(id,`${ev}_from_${rel}`,templates.map(t=>t.replace('{rel}',loc)));
   }
-  reactionEvents.forEach(ev=>add(id,ev,script[ev],'',true,['dealIn','beChi','bePeng','beGang','beSnatched','beCancelled','beBetrayed','loseBig'].includes(ev)?'target':['praise','gasp','qiaoReact','concede'].includes(ev)?'observer':'initiator'));
+  reactionEvents.forEach(ev=>add(id,ev,script[ev],'',true,['dealIn','beChi','bePeng','beGang','beSnatched','beCancelled','beBetrayed','loseBig','beBao','baoPay'].includes(ev)?'target':['praise','gasp','qiaoReact','concede'].includes(ev)?'observer':'initiator'));
   for (const ev of ['urge','urgeReply']) if(script[ev]) add(id,ev,script[ev],'',true);
 }
 export async function writeCSV() {

@@ -49,6 +49,7 @@ export type GameEvent =
   | { t: 'flower'; seat: number; id: number }
   | { t: 'discard'; seat: number; id: number }
   | { t: 'call'; seat: number; meld: Meld; from: number | null; label: string }
+  | { t: 'bao'; seat: number; by: number }
   | { t: 'dice'; seat: number; dice: [number, number]; ok: boolean; action: string }
   | { t: 'seal'; seat: number; id: number }
   | { t: 'win'; record: WinRecord; index: number }
@@ -389,7 +390,7 @@ export class Engine {
     let qiaoOffered = false;
     // 自身行动：自摸 / 暗杠 / 加杠 / 宣告
     for (let loop = 0; loop < 12; loop++) {
-      const opts = this.selfOptions(seat, next.mode === 'normal' || next.mode === 'gang' || next.draw > 0, next.mode === 'normal');
+      const opts = this.selfOptions(seat, next.mode === 'normal' || next.mode === 'gang' || next.draw > 0, next.mode === 'normal', lastDrawn);
       if (opts.some(o => o.type === 'qiao')) qiaoOffered = true;
       if (!opts.length) break;
       const choice = await this.ctrl[seat].selfAction(this, seat, opts);
@@ -573,7 +574,7 @@ export class Engine {
     return waits;
   }
 
-  selfOptions(seat: number, drew: boolean, normal = true): SelfOpt[] {
+  selfOptions(seat: number, drew: boolean, normal = true, drawnId: number | null = null): SelfOpt[] {
     const p = this.players[seat];
     const opts: SelfOpt[] = [];
     const { heaven, earth } = this.openingWin(seat);
@@ -589,6 +590,21 @@ export class Engine {
           if (id !== undefined) opts.push({ type: 'bgang', meldIndex: i, id });
         }
       });
+    }
+    // 敲后：只用刚摸到的那张杠，且不改变听牌（碰过的刻子加杠总是不改听）
+    if (p.qiao && drew && drawnId !== null && p.hand.includes(drawnId) && this.wall.length > 0) {
+      const k = this.k(drawnId);
+      const mi = p.melds.findIndex((m) => m.type === 'peng' && m.pattern.type === 'pung' && m.pattern.kinds[0] === k);
+      if (mi >= 0) opts.push({ type: 'bgang', meldIndex: mi, id: drawnId });
+      else if (k < N_PLAY && this.counts(p.hand)[k] === 4) {
+        const hand = p.hand;
+        p.hand = hand.filter((id) => this.k(id) !== k);
+        p.melds.push({ type: 'agang', pattern: { kinds: [k, k, k], type: 'pung' }, tiles: [], from: null, claimed: null });
+        const w = this.waitKinds(seat);
+        p.melds.pop(); p.hand = hand;
+        const same = w.length > 0 && w.length === p.qiaoWaits.length && w.every((x) => p.qiaoWaits.includes(x));
+        if (same) opts.push({ type: 'angang', kind: k });
+      }
     }
     if (!p.qiao && this.hooks.declareOptions && !this.hooks.beforeNormalDraw) opts.push(...this.hooks.declareOptions(this, seat, normal));
     return opts;
@@ -737,12 +753,14 @@ export class Engine {
       const ids = take(a.use);
       meld = { type: a.type, pattern: a.pattern, tiles: [...ids, id], from, claimed: id };
     }
+    const baoBefore = this.baoBy(seat);
     p.melds.push(meld);
     p.revealed = p.revealed.filter((x) => !meld.tiles.includes(x));
     p.claimsFrom[from]++;
     p.callsMade++;
     this.anyCall = true;
     await this.emit({ t: 'call', seat, meld, from, label });
+    if (baoBefore === null && this.baoBy(seat) === from) await this.emit({ t: 'bao', seat, by: from });
     await snatch(label);
     if (this.hooks.onClaim) await this.hooks.onClaim(this, seat, from, meld);
     await this.hooks.onContestedClaim?.(this, seat, cands.filter((c, i) => c.seat !== seat && answers[i] && answers[i]!.type !== 'hu').map(c => c.seat));
@@ -788,6 +806,31 @@ export class Engine {
       const amount = value;
       if (!ctx.selfDraw) notes.unshift('点炮');
       return { from: s, to: ctx.seat, amount, notes };
+    });
+  }
+
+  /** 包三口：seat 亮出的吃/碰/明杠里有 3 副来自同一家，返回那一家（承包人），否则 null */
+  baoBy(seat: number): number | null {
+    const n = [0, 0, 0, 0];
+    for (const m of this.players[seat].melds) if (m.from !== null && m.from !== seat && m.type !== 'agang') n[m.from]++;
+    const b = n.findIndex((x) => x >= 3);
+    return b < 0 ? null : b;
+  }
+  /** 同一家已喂了 2 副（再喂一副就成包）的那一家 */
+  baoNear(seat: number): number | null {
+    if (this.baoBy(seat) !== null) return null;
+    const n = [0, 0, 0, 0];
+    for (const m of this.players[seat].melds) if (m.from !== null && m.from !== seat && m.type !== 'agang') n[m.from]++;
+    const b = n.findIndex((x) => x === 2);
+    return b < 0 ? null : b;
+  }
+  /** 被包的人要付的钱一律由承包人代付；付给承包人本人的就免了 */
+  redirectBao(pays: Payment[]): Payment[] {
+    return pays.map((pm) => {
+      const b = this.baoBy(pm.from);
+      if (b === null) return pm;
+      if (b === pm.to) return { ...pm, amount: 0, notes: [...pm.notes, '包三口免付'], baoFor: pm.from };
+      return { ...pm, from: b, notes: [...pm.notes, '包三口代付'], baoFor: pm.from };
     });
   }
 
@@ -839,6 +882,7 @@ export class Engine {
     }
     let payments = this.basicPayments(ctx, breakdown.value);
     if (this.hooks.payments) payments = this.hooks.payments(this, ctx, breakdown, payments);
+    payments = this.redirectBao(payments);
     const record: WinRecord = { ctx, breakdown, payments };
     this.wins.push(record);
     this.applyPayments(payments);
@@ -889,7 +933,7 @@ export class Engine {
       meldPatterns: [],
       pair: -1,
     });
-    const payments = payers.map((s) => ({ from: s, to: seat, amount: breakdown.value, notes: [note] }));
+    const payments = this.redirectBao(payers.map((s) => ({ from: s, to: seat, amount: breakdown.value, notes: [note] })));
     const ctx: WinCtx = { seat, tile: -1, selfDraw: true, from: null, gangFlower: false, lastTile: false, robbing: false, heaven: false, earth: false };
     const record: WinRecord = { ctx, breakdown, payments, special: label };
     this.wins.push(record);

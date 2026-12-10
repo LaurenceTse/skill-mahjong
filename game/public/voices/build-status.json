@@ -1,16 +1,10 @@
 {
-  "status": "partial",
+  "status": "complete",
   "expected": 1481,
   "selected": [
-    "arong",
-    "bailu",
-    "kiki",
-    "laozhou",
-    "lu",
-    "shen",
-    "xiaolin"
+    "me"
   ],
-  "rendered": 1480,
+  "rendered": 1481,
   "fallbacks": [],
   "lines": {
     "me/discard_0_0.m4a": {
@@ -18,7 +12,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 810,
       "instruct": ""
     },
     "me/discard_1_0.m4a": {
@@ -26,7 +20,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 680,
       "instruct": ""
     },
     "me/discard_2_0.m4a": {
@@ -42,7 +36,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 680,
       "instruct": ""
     },
     "me/discard_4_0.m4a": {
@@ -50,7 +44,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 420,
+      "duration_ms": 590,
       "instruct": ""
     },
     "me/discard_5_0.m4a": {
@@ -58,7 +52,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 810,
       "instruct": ""
     },
     "me/discard_6_0.m4a": {
@@ -66,7 +60,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 460,
       "instruct": ""
     },
     "me/discard_7_0.m4a": {
@@ -74,7 +68,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 420,
+      "duration_ms": 510,
       "instruct": ""
     },
     "me/discard_8_0.m4a": {
@@ -82,7 +76,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 810,
       "instruct": ""
     },
     "me/discard_9_0.m4a": {
@@ -90,7 +84,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/discard_10_0.m4a": {
@@ -98,7 +92,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 720,
       "instruct": ""
     },
     "me/discard_11_0.m4a": {
@@ -106,7 +100,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 550,
+      "duration_ms": 640,
       "instruct": ""
     },
     "me/discard_12_0.m4a": {
@@ -114,7 +108,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 550,
+      "duration_ms": 760,
       "instruct": ""
     },
     "me/discard_13_0.m4a": {
@@ -122,7 +116,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 760,
       "instruct": ""
     },
     "me/discard_14_0.m4a": {
@@ -130,7 +124,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/discard_15_0.m4a": {
@@ -138,7 +132,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/discard_16_0.m4a": {
@@ -162,7 +156,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 420,
       "instruct": ""
     },
     "me/discard_19_0.m4a": {
@@ -170,7 +164,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 460,
       "instruct": ""
     },
     "me/discard_20_0.m4a": {
@@ -178,7 +172,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 550,
+      "duration_ms": 510,
       "instruct": ""
     },
     "me/discard_21_0.m4a": {
@@ -186,7 +180,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 550,
+      "duration_ms": 590,
       "instruct": ""
     },
     "me/discard_22_0.m4a": {
@@ -194,7 +188,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/discard_23_0.m4a": {
@@ -202,7 +196,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 550,
       "instruct": ""
     },
     "me/discard_24_0.m4a": {
@@ -210,7 +204,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 1020,
       "instruct": ""
     },
     "me/discard_25_0.m4a": {
@@ -218,7 +212,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 640,
       "instruct": ""
     },
     "me/discard_26_0.m4a": {
@@ -226,7 +220,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 680,
       "instruct": ""
     },
     "me/discard_27_0.m4a": {
@@ -234,7 +228,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 510,
       "instruct": ""
     },
     "me/discard_28_0.m4a": {
@@ -242,7 +236,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 760,
       "instruct": ""
     },
     "me/discard_29_0.m4a": {
@@ -250,7 +244,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 810,
       "instruct": ""
     },
     "me/discard_30_0.m4a": {
@@ -258,7 +252,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 680,
       "instruct": ""
     },
     "me/discard_31_0.m4a": {
@@ -266,7 +260,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 590,
       "instruct": ""
     },
     "me/discard_32_0.m4a": {
@@ -274,7 +268,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 420,
       "instruct": ""
     },
     "me/discard_33_0.m4a": {
@@ -282,7 +276,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 850,
       "instruct": ""
     },
     "me/discard_9_1.m4a": {
@@ -290,15 +284,19 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 510,
+      "duration_ms": 810,
       "instruct": ""
+    },
+    "me/discard_10_1.m4a": {
+      "status": "existing",
+      "duration_ms": 850
     },
     "me/discard_18_1.m4a": {
       "status": "existing",
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 550,
+      "duration_ms": 590,
       "instruct": ""
     },
     "me/discard_34_0.m4a": {
@@ -306,7 +304,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 340,
       "instruct": ""
     },
     "me/flower_34_0.m4a": {
@@ -314,7 +312,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/discard_35_0.m4a": {
@@ -322,7 +320,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 340,
+      "duration_ms": 510,
       "instruct": ""
     },
     "me/flower_35_0.m4a": {
@@ -330,7 +328,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 980,
       "instruct": ""
     },
     "me/discard_36_0.m4a": {
@@ -338,7 +336,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 340,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/flower_36_0.m4a": {
@@ -346,7 +344,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 890,
       "instruct": ""
     },
     "me/discard_37_0.m4a": {
@@ -354,7 +352,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 250,
+      "duration_ms": 420,
       "instruct": ""
     },
     "me/flower_37_0.m4a": {
@@ -362,7 +360,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 1150,
       "instruct": ""
     },
     "me/discard_38_0.m4a": {
@@ -370,7 +368,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 250,
+      "duration_ms": 550,
       "instruct": ""
     },
     "me/flower_38_0.m4a": {
@@ -378,7 +376,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 890,
+      "duration_ms": 1100,
       "instruct": ""
     },
     "me/discard_39_0.m4a": {
@@ -386,7 +384,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 640,
       "instruct": ""
     },
     "me/flower_39_0.m4a": {
@@ -394,7 +392,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/discard_40_0.m4a": {
@@ -402,7 +400,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/flower_40_0.m4a": {
@@ -418,7 +416,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 590,
       "instruct": ""
     },
     "me/flower_41_0.m4a": {
@@ -426,7 +424,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1020,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/flower_default_0.m4a": {
@@ -434,7 +432,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 460,
+      "duration_ms": 680,
       "instruct": ""
     },
     "me/chi_default_0.m4a": {
@@ -450,7 +448,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1230,
+      "duration_ms": 1740,
       "instruct": ""
     },
     "me/chi_default_2.m4a": {
@@ -458,7 +456,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 890,
+      "duration_ms": 980,
       "instruct": ""
     },
     "me/peng_default_0.m4a": {
@@ -474,7 +472,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 810,
       "instruct": ""
     },
     "me/peng_default_2.m4a": {
@@ -482,7 +480,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 890,
       "instruct": ""
     },
     "me/gang_default_0.m4a": {
@@ -490,7 +488,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 380,
       "instruct": ""
     },
     "me/gang_default_1.m4a": {
@@ -498,7 +496,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1150,
+      "duration_ms": 1100,
       "instruct": ""
     },
     "me/gang_default_2.m4a": {
@@ -506,7 +504,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1400,
+      "duration_ms": 1790,
       "instruct": ""
     },
     "me/hu_default_0.m4a": {
@@ -514,7 +512,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 340,
+      "duration_ms": 290,
       "instruct": "happy"
     },
     "me/hu_default_1.m4a": {
@@ -522,7 +520,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1100,
+      "duration_ms": 1360,
       "instruct": "happy"
     },
     "me/hu_default_2.m4a": {
@@ -538,7 +536,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 420,
+      "duration_ms": 590,
       "instruct": "happy"
     },
     "me/zimo_default_1.m4a": {
@@ -546,7 +544,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1570,
+      "duration_ms": 2090,
       "instruct": "happy"
     },
     "me/zimo_default_2.m4a": {
@@ -554,7 +552,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 1790,
       "instruct": "happy"
     },
     "me/qiao_default_0.m4a": {
@@ -562,7 +560,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 290,
+      "duration_ms": 590,
       "instruct": "fast"
     },
     "me/qiao_default_1.m4a": {
@@ -570,7 +568,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1280,
+      "duration_ms": 1660,
       "instruct": "fast"
     },
     "me/qiao_default_2.m4a": {
@@ -578,7 +576,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1280,
+      "duration_ms": 1100,
       "instruct": "fast"
     },
     "me/ting_default_0.m4a": {
@@ -586,7 +584,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1190,
+      "duration_ms": 1150,
       "instruct": ""
     },
     "me/hu_from_shang_default_0.m4a": {
@@ -594,7 +592,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 810,
+      "duration_ms": 1190,
       "instruct": ""
     },
     "me/hu_from_shang_default_1.m4a": {
@@ -602,7 +600,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1450,
+      "duration_ms": 1700,
       "instruct": ""
     },
     "me/hu_from_dui_default_0.m4a": {
@@ -610,7 +608,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 810,
+      "duration_ms": 980,
       "instruct": ""
     },
     "me/hu_from_dui_default_1.m4a": {
@@ -618,7 +616,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1400,
+      "duration_ms": 1660,
       "instruct": ""
     },
     "me/hu_from_xia_default_0.m4a": {
@@ -626,7 +624,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 810,
+      "duration_ms": 1020,
       "instruct": ""
     },
     "me/hu_from_xia_default_1.m4a": {
@@ -634,7 +632,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1400,
+      "duration_ms": 1700,
       "instruct": ""
     },
     "me/gang_from_shang_default_0.m4a": {
@@ -642,7 +640,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1530,
+      "duration_ms": 2260,
       "instruct": ""
     },
     "me/gang_from_shang_default_1.m4a": {
@@ -650,7 +648,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 2130,
       "instruct": ""
     },
     "me/gang_from_dui_default_0.m4a": {
@@ -658,7 +656,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 1790,
       "instruct": ""
     },
     "me/gang_from_dui_default_1.m4a": {
@@ -666,7 +664,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1450,
+      "duration_ms": 1620,
       "instruct": ""
     },
     "me/gang_from_xia_default_0.m4a": {
@@ -674,7 +672,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1530,
+      "duration_ms": 2170,
       "instruct": ""
     },
     "me/gang_from_xia_default_1.m4a": {
@@ -682,7 +680,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 1570,
       "instruct": ""
     },
     "me/peng_from_shang_default_0.m4a": {
@@ -690,7 +688,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1320,
+      "duration_ms": 1700,
       "instruct": ""
     },
     "me/peng_from_shang_default_1.m4a": {
@@ -698,7 +696,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1620,
+      "duration_ms": 1740,
       "instruct": ""
     },
     "me/peng_from_dui_default_0.m4a": {
@@ -706,7 +704,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1320,
+      "duration_ms": 1530,
       "instruct": ""
     },
     "me/peng_from_dui_default_1.m4a": {
@@ -714,7 +712,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1530,
+      "duration_ms": 1570,
       "instruct": ""
     },
     "me/peng_from_xia_default_0.m4a": {
@@ -722,7 +720,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1320,
+      "duration_ms": 1920,
       "instruct": ""
     },
     "me/peng_from_xia_default_1.m4a": {
@@ -730,7 +728,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1570,
+      "duration_ms": 1400,
       "instruct": ""
     },
     "me/dealIn_default_0.m4a": {
@@ -738,7 +736,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1280,
+      "duration_ms": 1620,
       "instruct": ""
     },
     "me/dealIn_default_1.m4a": {
@@ -746,7 +744,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 1570,
       "instruct": ""
     },
     "me/dealIn_default_2.m4a": {
@@ -754,7 +752,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 1280,
       "instruct": ""
     },
     "me/beChi_default_0.m4a": {
@@ -762,7 +760,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1280,
+      "duration_ms": 1490,
       "instruct": ""
     },
     "me/beChi_default_1.m4a": {
@@ -770,7 +768,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1150,
+      "duration_ms": 1280,
       "instruct": ""
     },
     "me/bePeng_default_0.m4a": {
@@ -778,7 +776,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 720,
+      "duration_ms": 1360,
       "instruct": ""
     },
     "me/bePeng_default_1.m4a": {
@@ -786,7 +784,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1020,
+      "duration_ms": 1700,
       "instruct": ""
     },
     "me/beGang_default_0.m4a": {
@@ -794,7 +792,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1830,
+      "duration_ms": 1490,
       "instruct": ""
     },
     "me/beGang_default_1.m4a": {
@@ -802,7 +800,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1360,
+      "duration_ms": 1450,
       "instruct": ""
     },
     "me/snatch_default_0.m4a": {
@@ -810,7 +808,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1100,
+      "duration_ms": 1230,
       "instruct": ""
     },
     "me/snatch_default_1.m4a": {
@@ -818,7 +816,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1490,
+      "duration_ms": 1280,
       "instruct": ""
     },
     "me/beSnatched_default_0.m4a": {
@@ -826,7 +824,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1230,
+      "duration_ms": 1280,
       "instruct": "angry"
     },
     "me/beSnatched_default_1.m4a": {
@@ -834,7 +832,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1020,
+      "duration_ms": 1190,
       "instruct": "angry"
     },
     "me/qiaoReact_default_0.m4a": {
@@ -842,7 +840,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 980,
       "instruct": ""
     },
     "me/qiaoReact_default_1.m4a": {
@@ -850,7 +848,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 930,
+      "duration_ms": 1280,
       "instruct": ""
     },
     "me/bigSkill_default_0.m4a": {
@@ -858,7 +856,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 590,
+      "duration_ms": 640,
       "instruct": ""
     },
     "me/bigSkill_default_1.m4a": {
@@ -866,7 +864,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1060,
+      "duration_ms": 850,
       "instruct": ""
     },
     "me/cancel_default_0.m4a": {
@@ -874,7 +872,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1400,
+      "duration_ms": 1190,
       "instruct": ""
     },
     "me/cancel_default_1.m4a": {
@@ -882,7 +880,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1320,
+      "duration_ms": 1570,
       "instruct": ""
     },
     "me/beCancelled_default_0.m4a": {
@@ -890,7 +888,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 810,
+      "duration_ms": 1020,
       "instruct": ""
     },
     "me/beCancelled_default_1.m4a": {
@@ -898,7 +896,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1150,
+      "duration_ms": 1230,
       "instruct": ""
     },
     "me/ally_default_0.m4a": {
@@ -906,7 +904,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 590,
+      "duration_ms": 640,
       "instruct": "soft"
     },
     "me/ally_default_1.m4a": {
@@ -914,7 +912,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 680,
+      "duration_ms": 890,
       "instruct": "soft"
     },
     "me/betray_default_0.m4a": {
@@ -922,7 +920,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1450,
+      "duration_ms": 1530,
       "instruct": ""
     },
     "me/betray_default_1.m4a": {
@@ -930,7 +928,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 640,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/beBetrayed_default_0.m4a": {
@@ -938,7 +936,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 680,
+      "duration_ms": 760,
       "instruct": "angry"
     },
     "me/beBetrayed_default_1.m4a": {
@@ -946,7 +944,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1150,
+      "duration_ms": 1020,
       "instruct": "angry"
     },
     "me/concede_default_0.m4a": {
@@ -954,7 +952,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1190,
+      "duration_ms": 980,
       "instruct": ""
     },
     "me/concede_default_1.m4a": {
@@ -962,7 +960,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 850,
+      "duration_ms": 1150,
       "instruct": ""
     },
     "me/praise_default_0.m4a": {
@@ -970,7 +968,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 590,
+      "duration_ms": 1100,
       "instruct": ""
     },
     "me/praise_default_1.m4a": {
@@ -978,7 +976,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 680,
+      "duration_ms": 890,
       "instruct": ""
     },
     "me/gasp_default_0.m4a": {
@@ -986,7 +984,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 590,
+      "duration_ms": 930,
       "instruct": ""
     },
     "me/gasp_default_1.m4a": {
@@ -994,7 +992,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 810,
+      "duration_ms": 1060,
       "instruct": ""
     },
     "me/start_default_0.m4a": {
@@ -1002,7 +1000,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 1280,
       "instruct": "soft"
     },
     "me/start_default_1.m4a": {
@@ -1010,7 +1008,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1190,
+      "duration_ms": 1360,
       "instruct": "soft"
     },
     "me/winBig_default_0.m4a": {
@@ -1018,7 +1016,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1230,
+      "duration_ms": 1280,
       "instruct": "happy"
     },
     "me/winBig_default_1.m4a": {
@@ -1026,7 +1024,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1360,
+      "duration_ms": 1660,
       "instruct": "happy"
     },
     "me/loseBig_default_0.m4a": {
@@ -1034,7 +1032,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1020,
+      "duration_ms": 1230,
       "instruct": "soft"
     },
     "me/loseBig_default_1.m4a": {
@@ -1042,7 +1040,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1150,
+      "duration_ms": 1620,
       "instruct": "soft"
     },
     "me/urgeReply_default_0.m4a": {
@@ -1050,7 +1048,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 980,
+      "duration_ms": 1400,
       "instruct": "fast"
     },
     "me/urgeReply_default_1.m4a": {
@@ -1058,7 +1056,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 640,
+      "duration_ms": 680,
       "instruct": "fast"
     },
     "me/urgeReply_default_2.m4a": {
@@ -1066,7 +1064,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1320,
+      "duration_ms": 1490,
       "instruct": "fast"
     },
     "me/urgeReply_default_3.m4a": {
@@ -1074,7 +1072,7 @@
       "backend": "edge",
       "fallback": false,
       "fallback_reason": null,
-      "duration_ms": 1620,
+      "duration_ms": 1740,
       "instruct": "fast"
     },
     "bailu/discard_0_0.m4a": {
@@ -3501,6 +3499,14 @@
       "duration_ms": 510,
       "instruct": ""
     },
+    "arong/discard_10_1.m4a": {
+      "status": "existing",
+      "backend": "edge",
+      "fallback": false,
+      "fallback_reason": null,
+      "duration_ms": 590,
+      "instruct": ""
+    },
     "arong/discard_18_1.m4a": {
       "status": "existing",
       "backend": "edge",
@@ -4534,6 +4540,14 @@
       "instruct": ""
     },
     "laozhou/discard_9_1.m4a": {
+      "status": "existing",
+      "backend": "edge",
+      "fallback": false,
+      "fallback_reason": null,
+      "duration_ms": 420,
+      "instruct": ""
+    },
+    "laozhou/discard_10_1.m4a": {
       "status": "existing",
       "backend": "edge",
       "fallback": false,
@@ -11835,22 +11849,6 @@
       "fallback": false,
       "fallback_reason": null,
       "duration_ms": 1920,
-      "instruct": ""
-    },
-    "arong/discard_10_1.m4a": {
-      "status": "ok",
-      "backend": "edge",
-      "fallback": false,
-      "fallback_reason": null,
-      "duration_ms": 590,
-      "instruct": ""
-    },
-    "laozhou/discard_10_1.m4a": {
-      "status": "ok",
-      "backend": "edge",
-      "fallback": false,
-      "fallback_reason": null,
-      "duration_ms": 420,
       "instruct": ""
     }
   }

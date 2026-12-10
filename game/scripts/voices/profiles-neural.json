@@ -8,6 +8,6 @@
   "xiaolin": {"backend":"edge", "voice":"zh-CN-YunxiNeural"},
   "lu": {"backend":"edge", "voice":"zh-TW-HsiaoChenNeural", "pitch":"-3Hz"},
   "pangge": {"backend":"edge", "voice":"zh-CN-YunjianNeural", "pitch":"-4Hz"},
-  "juan": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "pitch":"-14Hz", "rate":"-15%"},
+  "juan": {"backend":"edge", "voice":"zh-CN-shaanxi-XiaoniNeural", "pitch":"-6Hz", "rate":"-8%"},
   "me": {"backend":"edge", "voice":"zh-CN-XiaoxiaoNeural", "pitch":"-4Hz", "rate":"+6%"}
 }

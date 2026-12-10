@@ -77,7 +77,9 @@ const store = (k: string, v: unknown) => {
 };
 
 let settings: Settings = load<Settings>(SET_KEY, { music: 0.7, sfx: 0.8, voice: 0.9, speed: 1, noSkillChance: 0 });
-let pool = new Set<string>(load<string[]>(POOL_KEY, IMPLEMENTED.map((s) => s.id)));
+// 技能池存的是数组：不能用 load（对象展开会把数组变成对象，导致启动白屏）
+const savedPool = loadRaw<string[]>(POOL_KEY);
+let pool = new Set<string>(Array.isArray(savedPool) && savedPool.length ? savedPool : IMPLEMENTED.map((s) => s.id));
 
 // ---------- 美甲库（模块存在时挂载） ----------
 interface NailsMod {

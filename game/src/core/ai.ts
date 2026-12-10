@@ -131,6 +131,13 @@ export class AIController implements Controller {
       const safe = candidates.find(c => discarded.has(g.k(c.id)));
       if (safe) return safe.id;
     }
+    // 大众水平：离听牌还远时，偶尔舍不得拆搭子/对子，打出一张让向听退一步的牌
+    if (best.s >= 2 && g.rng.next() < 0.22) {
+      const c = g.counts(hand);
+      const loose = hand.filter((id) => !banned.has(id) && !isWind(g.k(id)) && c[g.k(id)] < 2);
+      const worse = loose.map((id) => ({ id, s: this.evalHand(g, seat, hand.filter((x) => x !== id), 4 - g.players[seat].melds.length).s })).filter((r) => r.s === best.s + 1);
+      if (worse.length) return g.rng.pick(worse).id;
+    }
     if (candidates.length > 1 && g.rng.next() < 0.35) {
       const alternatives = candidates.slice(1);
       // Sometimes hang onto a nice pair or a wind rather than the best efficiency.

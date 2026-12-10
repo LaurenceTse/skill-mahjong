@@ -338,8 +338,8 @@
 .hu-fx .hf-tile .tile { box-shadow: 0 0 0 2px var(--gilt-light), 0 0 22px 6px rgba(240,212,138,.75), 0 10px 24px rgba(0,0,0,.6); }
 @keyframes hfPop { 0% { transform: translate(-50%, -50%) scale(.6) translateY(10px); } 60% { transform: translate(-50%, -50%) scale(1.75) translateY(-6px); } 100% { transform: translate(-50%, -50%) scale(1.5) translateY(-4px); } }
 @keyframes hfGlow { to { filter: drop-shadow(0 0 14px rgba(240,212,138,.9)); } }
-.hu-fx .hf-rays { position: absolute; left: 0; top: 0; width: 360px; height: 360px; transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(240,212,138,.55) 0deg 5deg, rgba(240,212,138,0) 5deg 18deg);
+.hu-fx .hf-rays { position: absolute; left: 0; top: 0; width: 420px; height: 420px; transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,226,150,.8) 0deg 6deg, rgba(240,212,138,0) 6deg 18deg);
   -webkit-mask: radial-gradient(circle, #000 0 18%, rgba(0,0,0,.6) 32%, transparent 66%); mask: radial-gradient(circle, #000 0 18%, rgba(0,0,0,.6) 32%, transparent 66%);
   animation: hfRays 1.9s cubic-bezier(.2,.8,.2,1) forwards; }
 .hu-fx.ron .hf-rays { background: repeating-conic-gradient(from 0deg, rgba(255,140,110,.5) 0deg 5deg, rgba(240,212,138,0) 5deg 18deg); }

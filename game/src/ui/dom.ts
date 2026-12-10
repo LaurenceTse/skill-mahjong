@@ -24,6 +24,12 @@ export class Skipper {
 }
 
 /** 带符号、千分位的分数：+12,480 / -8 */
+/** 输赢金额（HTML）：正数金色「＋」小印 + 金色数字，负数朱红「－」小印 + 朱红数字，一眼分清输赢 */
+export function amt(n: number) {
+  const cls = n > 0 ? 'up' : n < 0 ? 'down' : 'zero';
+  const sign = n > 0 ? '+' : n < 0 ? '−' : '';
+  return `<span class="amt ${cls}">${sign ? `<i>${sign}</i>` : ''}${Math.abs(n).toLocaleString('en-US')}</span>`;
+}
 export function fmt(n: number) {
   return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US');
 }

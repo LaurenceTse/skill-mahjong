@@ -5,7 +5,7 @@ import { SKILLS, SkillDef } from '../core/skills';
 import { sortIds } from '../core/tiles';
 import type { HandResult, WinRecord } from '../core/types';
 import { DUR } from '../design/tokens';
-import { esc, fmt, h, sleep } from './dom';
+import { amt, esc, h, sleep } from './dom';
 import { sound } from './sound';
 import { tileHTML } from './tiles';
 
@@ -195,7 +195,7 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   // 封顶 200（无花果直接封顶）：算式改为显示「封顶」
   const formula = bd.capped ? `${bd.features.noFlower ? '无花果 · ' : ''}封顶` : `${bd.hua} 花 × ${bd.mult}`;
   const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
-  const payList = [...payers.entries()].map(([s, v]) => `<li><span>${esc(nameOf(s))}</span><b class="neg">${fmt(-v)}</b></li>`).join('');
+  const payList = [...payers.entries()].map(([s, v]) => `<li><span>${esc(nameOf(s))}</span><b>${amt(-v)}</b></li>`).join('');
   const sameAll = new Set(payers.values()).size === 1 && payers.size === 3;
   // 平铺牌宽：按牌数自适应（他人 ≤40，自己 ≤32，留出右侧倍率卡）
   const pl = g.players[seat];
@@ -216,7 +216,7 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
             <div class="mc-top"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="mc-note">${multNote}</div></div>
             <ul class="steps">${stepRows}</ul>
             <div class="mc-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>+${(bd.value).toLocaleString('en-US')}</b></div>
-            <div class="mc-pay">${sameAll ? `三家各付 <b class="neg">${fmt(-[...payers.values()][0])}</b>` : `<ul>${payList}</ul>`}</div>
+            <div class="mc-pay">${sameAll ? `三家各付 <b>${amt(-[...payers.values()][0])}</b>` : `<ul>${payList}</ul>`}</div>
           </aside>
           <button class="btn primary br" data-v="next">继续</button>
         </div>`,
@@ -264,7 +264,7 @@ export async function handSummary(res: HandResult, scores: number[], handNo: num
   const rows = [0, 1, 2, 3]
     .map((s) => {
       const d = res.deltas[s];
-      return `<div class="sr ${winners.includes(s) ? 'hi' : ''}">${avatar(s)}<span class="nm">${esc(nameOf(s))}</span><b class="${d < 0 ? 'neg' : d > 0 ? 'pos' : ''}">${d ? fmt(d) : '0'}</b><em>${fmt(scores[s])}</em></div>`;
+      return `<div class="sr ${winners.includes(s) ? 'hi' : ''}">${avatar(s)}<span class="nm">${esc(nameOf(s))}</span><b>${amt(d)}</b><em>${amt(scores[s])}</em></div>`;
     })
     .join('');
   const last = handNo + 1 >= total;
@@ -305,7 +305,7 @@ export async function finalSettlement(scores: number[], stats: MatchStats, mount
   };
   const rows = order
     .map((s, i) => `<div class="fr ${i === 0 ? 'first' : ''}"><b class="rank">${i + 1}</b>${avatar(s)}<span class="nm">${esc(nameOf(s))}</span>${titles(s).map((t) => `<em>${t}</em>`).join('')}
-      ${champ ? '' : `<span class="st">胡 ${stats.wins[s]} · 自摸 ${stats.zimo[s]} · 点炮 ${stats.dealIn[s]}</span>`}<b class="sc ${scores[s] < 0 ? 'neg' : ''}">${fmt(scores[s])}</b></div>`)
+      ${champ ? '' : `<span class="st">胡 ${stats.wins[s]} · 自摸 ${stats.zimo[s]} · 点炮 ${stats.dealIn[s]}</span>`}<b class="sc">${amt(scores[s])}</b></div>`)
     .join('');
   const best = stats.best ? `本轮最大一手：<b>${esc(nameOf(stats.best.seat))}</b> ${esc(stats.best.title)} <b class="num">${stats.best.value.toLocaleString('en-US')}</b>（${esc(stats.best.skill)}）` : '';
   const btns = `<div class="row end"><button class="btn ghost" data-v="title">回到标题</button><button class="btn primary" data-v="again">再来一轮</button></div>`;
@@ -316,7 +316,7 @@ export async function finalSettlement(scores: number[], stats: MatchStats, mount
           <section class="champ-felt"><h1>冠 军</h1><small>八局大结算</small>
             ${mb ? `<div class="laid-row">${mb.kinds.map((k, i) => tileHTML(k, mb.kinds.length > 14 ? 24 : 27, i === mb.kinds.length - 1 ? 'win-tile' : '', '', 'laid')).join('')}</div>` : ''}
             <div class="champ-hands"></div>
-            <div class="champ-meta">${mb ? `<small>你的最大一手 · 第 ${mb.handNo + 1} 局</small><h3>${esc(mb.title)} <b>${mb.value.toLocaleString('en-US')}</b></h3>` : ''}<small>八局总分</small><b class="total">${fmt(scores[0])}</b></div>
+            <div class="champ-meta">${mb ? `<small>你的最大一手 · 第 ${mb.handNo + 1} 局</small><h3>${esc(mb.title)} <b>${mb.value.toLocaleString('en-US')}</b></h3>` : ''}<small>八局总分</small><b class="total">${amt(scores[0])}</b></div>
           </section>
           <section class="champ-side"><div class="card ranks">${corners}${rows}</div><div class="mystat">胡 ${stats.wins[0]} · 自摸 ${stats.zimo[0]} · 点炮 ${stats.dealIn[0]}</div>${btns}</section>
         </div>`,

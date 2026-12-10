@@ -7,7 +7,7 @@ import type { SkillDef } from '../core/skills';
 import { N_PLAY, sortIds } from '../core/tiles';
 import type { ClaimOpt, Meld, SelfOpt } from '../core/types';
 import { DUR } from '../design/tokens';
-import { esc, fmt, sleep } from './dom';
+import { amt, esc, sleep } from './dom';
 import { Layout, computeLayout } from './layout';
 import { personaName, sound, vibrate, VoiceEvent } from './sound';
 import type { StageGeo } from './stage';
@@ -292,7 +292,7 @@ export class TableUI implements View {
     const style = box.align === 'r' ? `right:${L.W - box.x}px;top:${box.y}px` : `left:${box.x}px;top:${box.y}px`;
     return `<div class="plaque ${box.align} ${on ? 'on' : ''} ${p.qiao ? 'qiao' : ''} ${this.glowSeat === s ? 'glow' : ''} ${p.out ? 'out' : ''} ${L.pad ? 'pad' : ''}" data-seat="${s}" style="${style}">
       <div class="av"><span>${esc(this.seatGlyph(s))}</span><i>${WIND[(s - g.dealer + 4) % 4]}</i></div>
-      <div class="pb"><div class="nm">${esc(this.seatName(s))}${s === g.dealer ? '<em>庄</em>' : ''}</div><div class="sc">${fmt(score)}</div></div>
+      <div class="pb"><div class="nm">${esc(this.seatName(s))}${s === g.dealer ? '<em>庄</em>' : ''}</div><div class="sc">${amt(score)}</div></div>
       ${p.qiao ? '<i class="qiao-seal"><b>敲</b></i>' : ''}${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${flowers}</div>`;
   }
 

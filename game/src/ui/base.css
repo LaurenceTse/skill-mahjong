@@ -92,3 +92,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   translate: -50% -50%; scale: var(--ps, 1.4);
   --W: 844px; --H: 390px; --S: 22px; --B: 8px;
 }
+
+/* 输赢金额：符号做成小印章，赢=金底墨字「＋」、输=朱红底白字「−」；数字同色，一眼分清 */
+.amt { display: inline-flex; align-items: center; gap: .18em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt i { display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: .22em; font: 800 .82em/1 var(--font-sans); font-style: normal; flex: none; }
+.amt.up { color: #f0d48a; }
+.amt.up i { background: linear-gradient(#f6dc93, #c9a24e); color: #3a2610; box-shadow: 0 0 6px rgba(240,212,138,.5); }
+.amt.down { color: #ff6b5a; }
+.amt.down i { background: linear-gradient(#e0503e, #9e1f14); color: #fff; box-shadow: 0 0 6px rgba(224,80,62,.5); }
+.amt.zero { color: inherit; opacity: .7; }

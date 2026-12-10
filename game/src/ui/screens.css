@@ -257,3 +257,5 @@
 .fr .sc.neg { color: var(--cinnabar-ink); }
 .ranks .fr:first-of-type { padding-left: 26px; }
 .champ-felt .laid-row .win-tile { margin-left: 6px; }
+.champ-meta .total .amt i { -webkit-background-clip: border-box; background-clip: border-box; font-size: .6em; }
+.champ-meta .total .amt.down { -webkit-text-fill-color: #ff6b5a; }

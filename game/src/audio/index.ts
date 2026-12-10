@@ -145,6 +145,8 @@ class AudioEngine {
   }
   private preloadCast() {
     if (!this.ctx || typeof fetch === 'undefined') return;
+    // 电视 / 小内存设备：不整批预解码（几十 MB PCM），用到再加载
+    if (typeof document !== 'undefined' && (document.documentElement.dataset.device === 'tv' || ((navigator as any).deviceMemory ?? 8) <= 2)) return;
     const cast = [...new Set(this.cast.filter((id): id is string => !!id))];
     void this.getManifest().then(async manifest => {
       if (!manifest) return;

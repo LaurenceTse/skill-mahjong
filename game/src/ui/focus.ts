@@ -178,6 +178,8 @@ function back() {
   close?.click();
 }
 
+let lastSig = '';
+let frame = 0;
 function place() {
   if (!on) return;
   if (!ring) {
@@ -188,6 +190,10 @@ function place() {
   if (!cur || !cur.isConnected) { ring.style.opacity = '0'; return; }
   const r = cur.getBoundingClientRect();
   const pad = Math.max(3, Math.min(8, r.height * 0.08));
+  // 只在位置真的变了才写样式（避免每帧重绘光晕）
+  const sig = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)},${cur.classList.contains('act')}`;
+  if (sig === lastSig && ring.style.opacity === '1') return;
+  lastSig = sig;
   ring.style.opacity = '1';
   ring.style.transform = `translate(${r.left - pad}px, ${r.top - pad}px)`;
   ring.style.width = r.width + pad * 2 + 'px';
@@ -211,7 +217,7 @@ function enable() {
   }
   const tick = () => {
     if (!on) return;
-    if (dirty) { dirty = false; ensure(); } else place();
+    if (dirty) { dirty = false; ensure(); } else if (++frame % 3 === 0) place(); // 跟随动画 20 次/秒足够
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -249,6 +255,8 @@ export function initFocus() {
   }, true);
   // 浏览器里的手柄（安卓 App 由原生端转按键，这里只是兜底）
   let pads = false;
+  // 原生 App 里手柄由 MainActivity 转发，网页再轮询会重复触发
+  if ((window as any).Capacitor?.isNativePlatform?.()) return;
   addEventListener('gamepadconnected', () => {
     if (pads) return;
     pads = true;

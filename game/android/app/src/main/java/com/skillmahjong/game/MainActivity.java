@@ -65,7 +65,9 @@ public class MainActivity extends BridgeActivity {
     private void sendInsets() {
         if (lastInsets.isEmpty() || getBridge() == null || getBridge().getWebView() == null) return;
         final String js = lastInsets;
-        getBridge().getWebView().postDelayed(() -> getBridge().getWebView().evaluateJavascript(js, null), 300);
+        // 电视上页面加载慢：多补发几次，保证进入电视模式 / 安全边生效
+        for (int ms : new int[] { 300, 1500, 4000 })
+            getBridge().getWebView().postDelayed(() -> getBridge().getWebView().evaluateJavascript(js, null), ms);
     }
 
     @Override

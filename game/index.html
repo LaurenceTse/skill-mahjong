@@ -7,6 +7,22 @@
     <title>技能麻将将</title>
   </head>
   <body>
+    <div id="boot" style="position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:9999;background:#0e0c0b;color:#e2c27a;font:20px/1.6 sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px"><div id="boot-msg">技能麻将将 · 加载中…</div></div>
+    <script>
+      // 启动诊断（老内核也能跑的 ES5）：出错或超时就把原因和内核版本直接显示在屏幕上
+      (function () {
+        var shown = false;
+        function show(t) {
+          var b = document.getElementById('boot'), m = document.getElementById('boot-msg');
+          if (!b || !m || shown) return; shown = true;
+          m.innerHTML = '启动失败，请把这屏拍给开发者<br><small style="color:#b9ab92;font-size:15px;word-break:break-all">' + String(t).replace(/</g, '&lt;') + '<br>' + navigator.userAgent + ' · ' + screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + '</small>';
+        }
+        window.addEventListener('error', function (e) { show((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); });
+        window.addEventListener('unhandledrejection', function (e) { var r = e.reason; show('promise: ' + (r && (r.stack || r.message) || r)); });
+        setTimeout(function () { show('启动超时 15s'); }, 15000);
+        window.__bootDone = function () { shown = true; var b = document.getElementById('boot'); if (b) b.parentNode.removeChild(b); };
+      })();
+    </script>
     <div id="bg"></div>
     <div id="stage">
       <div id="table"></div>

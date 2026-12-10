@@ -452,3 +452,5 @@ if (new URLSearchParams(location.search).get('auto') === '1') table.autoOn = tru
 if (import.meta.env.DEV) (window as any).__sm = { table, sound, personaName, winSequence, finalSettlement, mountWinHands, Human };
 
 home();
+// 首屏已挂上：撤掉启动诊断层
+requestAnimationFrame(() => (window as any).__bootDone?.());

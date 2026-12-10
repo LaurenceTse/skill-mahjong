@@ -110,3 +110,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 html.kbd, html.kbd * { cursor: none !important; }
 /* 电视：远距离观看，选择框更粗更亮 */
 html[data-device="tv"] .tv-ring { box-shadow: 0 0 0 4px #fff0c0, 0 0 0 7px rgba(122, 26, 20, .9), 0 0 30px 10px rgba(255, 214, 120, .75); }
+/* 电视性能档：电视 SoC 的 GPU 弱，去掉逐张牌的 drop-shadow 滤镜与常驻呼吸动画（选中仍有上浮 + 选择框） */
+html[data-device="tv"] .myhand .ht, html[data-device="tv"] .myhand .ht.sel, html[data-device="tv"] .myhand .ht.picked,
+html[data-device="tv"] .myhand .mm, html[data-device="tv"] .omeld .om, html[data-device="tv"] .plaque .fl .tile,
+html[data-device="tv"] .laid-row .lg, html[data-device="tv"] .act .ap .tile, html[data-device="tv"] .flyer, html[data-device="tv"] .peek { filter: none !important; }
+html[data-device="tv"] .compass.low .ring, html[data-device="tv"] .tv-ring { animation: none !important; }

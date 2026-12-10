@@ -72,6 +72,7 @@ export function applyStage(stage: HTMLElement): StageGeo {
   // 设备标记 + 牌面细节档位：手机（约 3 倍屏）为基准 1，按舞台缩放 × 像素密度折算
   const dev = detectDevice();
   document.documentElement.dataset.device = dev;
-  setLodBoost((geo.scale * (window.devicePixelRatio || 1)) / 2.75);
+  const boost = (geo.scale * (window.devicePixelRatio || 1)) / 2.75;
+  setLodBoost(dev === 'tv' ? Math.min(1.4, boost) : boost); // 电视 GPU 弱：细节适度封顶
   return geo;
 }

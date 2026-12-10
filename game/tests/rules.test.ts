@@ -148,13 +148,16 @@ for (const flowers of [0, 1, 2]) {
   const { g, tile, ctx } = fixture();
   const id = tile(28), hand = [...g.players[1].hand, id];
   const bd = g.evaluate(ctx(id), hand);
-  assert.equal(bd.value, CAP); assert.equal(bd.capped, true);
+  assert.equal(bd.value, CAP * bd.mult); assert.equal(bd.hua, CAP); assert.equal(bd.capped, true);
   assert.ok(bd.steps.some(s => s.kind === 'mult' && s.label === '无花果'));
   g.players[1].flowers.push(tile(31)); g.players[1].flowersVoid = true;
-  assert.equal(g.evaluate(ctx(id), hand).value, CAP);
+  assert.equal(g.evaluate(ctx(id), hand).value, CAP * bd.mult);
   const features = { ...bd.features, noFlower: false };
-  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 3 }, { kind: 'mult', label: 'test', value: 16 }], 'test', features).value, CAP);
-  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 3 }, { kind: 'mult', label: 'test', value: 16 }], 'test', features).capped, true);
+  // 封顶只管花：30 花 ×16 = 480 不封顶；250 花 → 200 花再 ×2 = 400
+  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 3 }, { kind: 'mult', label: 'test', value: 16 }], 'test', features).value, 480);
+  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 3 }, { kind: 'mult', label: 'test', value: 16 }], 'test', features).capped, undefined);
+  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 25 }, { kind: 'mult', label: 'test', value: 2 }], 'test', features).value, 400);
+  assert.equal(finalize([{ kind: 'hua', label: 'test', value: 25 }, { kind: 'mult', label: 'test', value: 2 }], 'test', features).capped, true);
   assert.equal(finalize([{ kind: 'hua', label: 'test', value: 3 }], 'test', features).capped, undefined);
   assert.equal(finalize([{ kind: 'hua', label: 'zero', value: 0 }], 'test', bd.features).value, CAP);
 }

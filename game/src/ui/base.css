@@ -99,3 +99,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .amt.up { color: #e9c66f; }
 .amt.down { color: #e8604f; }
 .amt.zero { opacity: .65; }
+
+/* ===== 电视 / 手柄：选择框 ===== */
+.tv-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; border-radius: 10px;
+  box-shadow: 0 0 0 3px #ffe3a0, 0 0 0 5px rgba(122, 26, 20, .85), 0 0 22px 6px rgba(255, 214, 120, .65);
+  transition: transform .14s cubic-bezier(.2,.9,.3,1), width .14s, height .14s, opacity .15s; animation: tvpulse 1.6s ease-in-out infinite; }
+.tv-ring.round { border-radius: 50%; }
+@keyframes tvpulse { 50% { box-shadow: 0 0 0 3px #fff3cc, 0 0 0 5px rgba(122, 26, 20, .85), 0 0 30px 10px rgba(255, 214, 120, .85); } }
+.tv-press { filter: brightness(1.25); }
+html.kbd, html.kbd * { cursor: none !important; }
+/* 电视：远距离观看，选择框更粗更亮 */
+html[data-device="tv"] .tv-ring { box-shadow: 0 0 0 4px #fff0c0, 0 0 0 7px rgba(122, 26, 20, .9), 0 0 30px 10px rgba(255, 214, 120, .75); }

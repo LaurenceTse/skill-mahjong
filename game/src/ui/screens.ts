@@ -207,7 +207,7 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
     + multSteps.filter((s) => s.value !== 1).map((s) => `<li class="t-mult" data-x="${s.value}"><span>${esc(s.label)}</span><b>×${s.value}</b></li>`).join('');
   const multNote = multSteps.map((s) => esc(s.label) + (s.value !== 2 && s.value !== 1 ? ` ×${s.value}` : '')).join(' · ');
   // 封顶 200（无花果直接封顶）：算式改为显示「封顶」
-  const formula = bd.capped ? `${bd.features.noFlower ? '无花果 · ' : ''}封顶` : `${bd.hua} 花 × ${bd.mult}`;
+  const formula = `${bd.capped ? (bd.features.noFlower ? '无花果 · ' : '') + '封顶 ' : ''}${bd.hua} 花 × ${bd.mult}`;
   const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
   const payList = [...payers.entries()].map(([s, v]) => {
     const mineP = rec.payments.filter((p) => p.from === s);

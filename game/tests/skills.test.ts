@@ -138,7 +138,7 @@ await test('flower cancellation stacks multiply next successful win and reset', 
   const base = g.evaluate(ctx, [...g.players[0].hand, ctx.tile]).value;
   g.mem.cancelStacks0 = 3;
   await g.declareWin(ctx);
-  assert.equal(g.wins[0].breakdown.value, Math.min(200, base * 8)); assert.equal(g.mem.cancelStacks0, 0);
+  assert.equal(g.wins[0].breakdown.value, base * 8); assert.equal(g.mem.cancelStacks0, 0);
 });
 await test('sacrifice: first yes retires, cancels, and doubles eventual opponent win', async () => {
   const { g, ctx, controllers, tile, events } = winning('vi-06');
@@ -149,7 +149,7 @@ await test('sacrifice: first yes retires, cancels, and doubles eventual opponent
   assert.ok(events.some(e => e.t === 'exit' && e.seat === 1));
   ctx.tile = tile(28); ctx.from = 3; g.players[3].discards.push({ id: ctx.tile, flipped: false });
   await g.declareWin(ctx);
-  assert.equal(g.wins[0].breakdown.value, Math.min(200, 2 * value));
+  assert.equal(g.wins[0].breakdown.value, 2 * value);
   assert.equal(g.deltas[0], g.deltas[2]);
 });
 await test('betrayal dissolves only that pair and imposes extra payment to winning team', async () => {
@@ -230,11 +230,13 @@ await test('emotion/reason scoring counts directional claims and clamps hua to z
     const before = g.evaluate(ctx, hand);
     if (seat === 0) {
       g.players[ally].claimsFrom[seat] = 3;
-      assert.equal(g.evaluate(ctx, hand).hua, before.hua + 30);
+      const raw = (b: typeof before) => b.steps.filter(s => s.kind === 'hua').reduce((a, s) => a + s.value, 0);
+      assert.equal(raw(g.evaluate(ctx, hand)), raw(before) + 30);
     } else {
       assert.ok(before.steps.some(s => s.label === '于理' && s.kind === 'mult'));
       g.players[seat].claimsFrom[ally] = 100;
-      assert.equal(g.evaluate(ctx, hand).hua, 0);
+      const b = g.evaluate(ctx, hand);
+      assert.equal(b.features.noFlower ? Math.max(0, b.steps.filter(s => s.kind === 'hua').reduce((a, s) => a + s.value, 0)) : b.hua, 0);
     }
   }
 });

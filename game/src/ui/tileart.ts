@@ -407,6 +407,9 @@ export function tileUri(k: number | null, level: L = 1, variant: TileVariant = '
   return u;
 }
 /** 按像素宽度自动选择 LOD（L1 ≥ 46，L2 ≥ 30，否则 L3） */
-export const lodFor = (w: number): L => (w >= 46 ? 1 : w >= 30 ? 2 : 3);
+/** 细节档位按「实际物理像素」选：大屏 / 高清电视上同样的逻辑宽度画得更细 */
+let lodBoost = 1;
+export function setLodBoost(k: number) { lodBoost = Math.max(0.8, Math.min(2.5, k)); }
+export const lodFor = (w: number): L => { const x = w * lodBoost; return x >= 46 ? 1 : x >= 30 ? 2 : 3; };
 /** 牌的高宽比（含厚度） */
 export const TILE_RATIO = { face: 96 / 64, laid: (84 * LAID_FACE + LAID_DEPTH + 5) / 64, wallSide: 30 / 44 };

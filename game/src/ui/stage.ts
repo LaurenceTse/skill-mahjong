@@ -1,6 +1,18 @@
 // 舞台适配（视觉稿 SafeArea ⑤）：逻辑高 390；宽 = 屏宽 / 缩放，夹在 693–1000；
 // 对称安全边 S = max(insetL, insetR, 12)，底边 B = max(insetB, 8)。宽高比 < 1.6 走 Pad 布局（逻辑高 820）。
 import { SIZE } from '../design/tokens';
+import { setLodBoost } from './tileart';
+
+export type Device = 'phone' | 'pad' | 'tv';
+/** 设备识别：电视（原生端标记 / UA）、平板（短边 ≥ 600 且可触摸）、手机 */
+export function detectDevice(): Device {
+  const ua = navigator.userAgent;
+  if (document.documentElement.classList.contains('tv') || /Android TV|\bAFT|BRAVIA|SMART-TV|SmartTV|GoogleTV|HbbTV|MiTV|MIBOX/i.test(ua)) return 'tv';
+  const short = Math.min(screen.width, screen.height);
+  const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  if (touch && (short >= 600 || /iPad|Tablet/i.test(ua))) return 'pad';
+  return 'phone';
+}
 
 export interface StageGeo {
   W: number;
@@ -57,5 +69,9 @@ export function applyStage(stage: HTMLElement): StageGeo {
   r.setProperty('--B', geo.B + 'px');
   // Pad：结算 / 标题等覆盖层按手机画幅 844×390 设计，整体等比放大居中
   r.setProperty('--ps', String(Math.min(geo.W / 844, geo.H / 390)));
+  // 设备标记 + 牌面细节档位：手机（约 3 倍屏）为基准 1，按舞台缩放 × 像素密度折算
+  const dev = detectDevice();
+  document.documentElement.dataset.device = dev;
+  setLodBoost((geo.scale * (window.devicePixelRatio || 1)) / 2.75);
   return geo;
 }

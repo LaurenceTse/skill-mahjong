@@ -28,7 +28,8 @@ import {
   winSequence,
 } from './ui/screens';
 import { personaName, sound } from './ui/sound';
-import { applyStage } from './ui/stage';
+import { applyStage, detectDevice } from './ui/stage';
+import { initFocus, isTvMode, setBackHandler, tvKey } from './ui/focus';
 import { BotController, TableUI } from './ui/table';
 import { warmTiles } from './ui/tiles';
 
@@ -409,6 +410,9 @@ async function home() {
 }
 
 // ---------- 启动 ----------
+initFocus();
+// 电视（UA 识别；安卓 App 由原生端标记）：一进来就打开遥控选择框
+if (detectDevice() === 'tv') (window as any).__tvMode?.();
 applySettings();
 warmTiles([52, 34, 21]);
 window.addEventListener('pointerdown', () => sound.init(), { once: true });
@@ -420,7 +424,14 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.sus
     const { Capacitor } = await import('@capacitor/core');
     if (!Capacitor.isNativePlatform()) return;
     const { App } = await import('@capacitor/app');
+    setBackHandler(() => {
+      const top = [...document.querySelectorAll('#overlay .screen')].pop() as HTMLElement | undefined;
+      if (top?.classList.contains('title')) { void App.exitApp(); return true; }
+      return false;
+    });
     App.addListener('backButton', () => {
+      // 电视遥控器 / 手柄模式：返回键走选择框逻辑（操作条上 = 过，弹层 = 关闭）
+      if (isTvMode()) { tvKey('back'); return; }
       const screens = document.querySelectorAll('#overlay .screen');
       const top = screens[screens.length - 1] as HTMLElement | undefined;
       if (top?.classList.contains('title')) App.exitApp();

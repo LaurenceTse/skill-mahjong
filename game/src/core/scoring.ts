@@ -23,7 +23,7 @@ export const RULE_TABLE = {
     ['字一色', '×8　全是风牌'],
     ['七对子', '×2'],
     ['大吊车', '×2　吃碰满四副，单吊胡牌'],
-    ['无花果', '封顶 200　胡牌时有效花牌数为零'],
+    ['无花果', '花直接按封顶 200 计，再乘倍　胡牌时有效花牌数为零'],
     ['杠上开花', '×2'],
     ['海底捞月', '×2　摸最后一张自摸'],
     ['抢杠胡', '×2'],
@@ -34,7 +34,7 @@ export const RULE_TABLE = {
     ['自摸', '其余每家各付 花×倍'],
     ['点炮', '点炮者一家付 花×倍'],
     ['单花', '只有一朵花只能自摸，特殊牌型除外'],
-    ['封顶', '花×倍最多 200；技能结算另计'],
+    ['封顶', '花（加法部分）最多 200，封顶之后照样乘倍'],
   ],
 };
 
@@ -167,11 +167,12 @@ export function finalize(rawSteps: ScoreStep[], title: string, features: Feature
     else mult *= s.value;
   }
   hua = Math.max(0, hua);
-  const rawValue = hua * mult;
-  // 无花果：直接封顶
+  // 封顶只管加法：花最多 200；之后照样乘倍（无花果直接按 200 花再乘）
   if (features.noFlower) {
     steps.push({ kind: 'mult', label: '无花果', value: 1 });
-    return { steps, hua, mult, value: CAP, capped: true, title, features };
+    return { steps, hua: CAP, mult, value: CAP * mult, capped: true, title, features };
   }
-  return { steps, hua, mult, value: Math.min(CAP, rawValue), ...(rawValue > CAP ? { capped: true } : {}), title, features };
+  const capped = hua > CAP;
+  hua = Math.min(CAP, hua);
+  return { steps, hua, mult, value: hua * mult, ...(capped ? { capped: true } : {}), title, features };
 }

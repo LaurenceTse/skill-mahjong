@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 export const reactionEvents = ['dealIn','beChi','bePeng','beGang','snatch','beSnatched','qiaoReact','bigSkill','cancel','beCancelled','ally','betray','beBetrayed','concede','praise','gasp','start','winBig','loseBig'];
 export const scripts = {
   me: {
-    chi:['吃！','吃，谢谢侬啊。','这张我要了。'], peng:['碰！','碰——拿来。','碰，正好。'], gang:['杠！','杠，干脆点。','杠，一张也覅少。'],
+    chi:['吃！','吃，难为侬啊。','这张我要了。'], peng:['碰！','碰——拿来。','碰，正好。'], gang:['杠！','杠，干脆点。','杠，一张也覅少。'],
     hu:['胡！','胡了，承让。','胡了，覅哭哦。'], zimo:['自摸！','自摸，手气老好的。','哎呀，自家摸到了。'], qiao:['敲！','敲了，侬当心。','敲——等侬送来。'],
     dealIn: ["哎呀，手一滑。", "送拨侬了，覅谢。", "算侬运道好。"],
     beChi: ["吃吧，客气啥。", "喏，赏侬的。"],
@@ -27,7 +27,7 @@ export const scripts = {
     winBig: ["今朝手气老好。", "哎呀，难为情了。"],
     loseBig: ["钞票飞脱了。", "侬下手忒狠了。"],
     urgeReply:['晓得了晓得了。','催啥啦！','覅催，马上好。','急啥呀，等我想想。'],
-    targeted:{hu:['多谢{rel}。','{rel}，谢谢侬了。'],gang:['{rel}，这张我杠了。','{rel}，承蒙关照。'],peng:['碰，{rel}谢了。','{rel}这张，我收了。']},
+    targeted:{hu:['多谢{rel}。','{rel}，难为侬了。'],gang:['{rel}，这张我杠了。','{rel}，承蒙关照。'],peng:['碰，{rel}多谢。','{rel}这张，我收了。']},
   },
   bailu: {
     chi:["吃嘛～","吃，甜甜的。","吃，喂我嘛～"],
@@ -324,16 +324,34 @@ function add(id, event, texts, tile = '', reaction = false, role = 'initiator') 
   });
 }
 for (const [id, script] of Object.entries(scripts)) {
-  tiles.forEach((t, k) => add(id,'discard',[id==='hetai'?t.replaceAll('万','萬').replaceAll('条','條').replaceAll('东','東').replaceAll('风','風').replaceAll('红','紅').replaceAll('发财','發財'):t],k));
-  for (const [k, names] of [[9,['大饼']],[18,['小鸟','幺鸡']],[19,['两条']],[31,['中']],[32,['青发']],[33,['白皮']]]) {
-    const aliases = id==='hetai' ? names.map(t=>t.replaceAll('饼','餅').replaceAll('鸟','鳥').replaceAll('鸡','雞').replaceAll('两条','兩條').replaceAll('发','發')) : names;
-    aliases.forEach((text,i) => { const row = {...lines.find(l=>l.persona_id===id&&l.event==='discard'&&l.tile_code===k)}; row.line_id=`discard_${k}_${i+1}`; row.file=`${id}/${row.line_id}.m4a`;row.text=text;lines.push(row); });
+  // 方言牌名：粤语三位（何太/胖哥/鹃）用港式叫法（索、萬、東…），其余用普通话牌名
+  const canto = ['hetai','pangge','juan'].includes(id);
+  const hk = (t) => t.replaceAll('万','萬').replaceAll('条','索').replaceAll('东','東').replaceAll('风','風').replaceAll('红','紅').replaceAll('发财','發財');
+  tiles.forEach((t, k) => add(id,'discard',[canto?hk(t):t],k));
+  // 各地牌友常用俗称（检索整理，只取多数当地人确实这么叫的几张；随机与正名交替出现）
+  const NICK = canto ? {
+    9:['大餅','車轆'],      // 一筒：大饼 / 车辘（轮子）
+    10:['眼鏡'],            // 二筒：眼镜
+    18:['雀仔'],            // 一索：雀仔（画的是只雀）
+    19:['棍仔','雙節棍'],   // 二索：棍仔 / 双节棍
+    20:['底褲'],            // 三索：底裤
+    25:['坦克'],            // 八索：坦克
+    33:['靚仔','波枱'],     // 白板：靓仔（白净）/ 波台
+  } : ['me','arong'].includes(id) ? {
+    9:['大饼'], 10:['眼镜'], 18:['幺鸡'],
+  } : id==='laozhou' ? {
+    9:['大饼'], 10:['眼镜'], 18:['幺鸡'], 31:['红中，中！'],
+  } : {
+    9:['大饼'], 18:['小鸟','幺鸡'], 31:['中'], 32:['青发'], 33:['白皮'],
+  };
+  for (const [k, names] of Object.entries(NICK).map(([k,v])=>[Number(k),v])) {
+    names.forEach((text,i) => { const row = {...lines.find(l=>l.persona_id===id&&l.event==='discard'&&l.tile_code===k)}; row.line_id=`discard_${k}_${i+1}`; row.file=`${id}/${row.line_id}.m4a`;row.text=text;lines.push(row); });
   }
-  flowers.forEach((f,i)=>{add(id,'discard',[f],i+34);add(id,'flower',[`${id==='hetai'?'補花':'补花'}，${f}。`],i+34);});
-  add(id,'flower',[id==='hetai'?'補花。':'补花。']);
+  flowers.forEach((f,i)=>{add(id,'discard',[f],i+34);add(id,'flower',[`${canto?'補花':'补花'}，${f}。`],i+34);});
+  add(id,'flower',[canto?'補花。':'补花。']);
   calls.forEach(ev=>add(id,ev,script[ev]));
   // Keep ting for existing UI callers until they switch to qiao.
-  add(id,'ting',[id==='hetai'?'聽牌。':id==='me'?'听牌，覅吵。':'听牌。']);
+  add(id,'ting',[canto?'聽牌。':id==='me'?'听牌，覅吵。':'听牌。']);
   for (const ev of ['hu','gang','peng']) for (const [rel,label] of Object.entries({shang:'上家',dui:'对家',xia:'下家'})) {
     const loc = id==='hetai'?label.replace('对','對'):label;
     const templates = script.targeted?.[ev] ?? {hu:['多谢{rel}点炮。','{rel}，承让啦。'],gang:['杠，谢{rel}。','{rel}，凑齐了。'],peng:['碰，借{rel}的。','{rel}，好眼光。']}[ev];

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --import tsx tests/melds.test.ts && node --import tsx tests/rules.test.ts && node --import tsx tests/shanten.check.ts && node --import tsx tests/skills.test.ts && node --import tsx tests/nails.test.ts && node --import tsx tests/audio-cast.test.ts && node --import tsx tests/audio-runtime.test.ts && node tests/audio-lines.test.mjs && python3 tests/audio-build.test.py",
+    "test": "node --import tsx tests/ai-fair.test.ts && node --import tsx tests/melds.test.ts && node --import tsx tests/rules.test.ts && node --import tsx tests/shanten.check.ts && node --import tsx tests/skills.test.ts && node --import tsx tests/nails.test.ts && node --import tsx tests/audio-cast.test.ts && node --import tsx tests/audio-runtime.test.ts && node tests/audio-lines.test.mjs && python3 tests/audio-build.test.py",
     "dev": "vite --host",
     "build": "tsc && vite build",
     "sim": "node --import tsx tests/sim.ts",

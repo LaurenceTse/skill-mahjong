@@ -91,6 +91,22 @@ public class MainActivity extends BridgeActivity {
             case KeyEvent.KEYCODE_BUTTON_R1: k = "right"; break;
             default: break;
         }
+        // 电视遥控器：方向键 / OK 由原生端直接转给选择框，不让 WebView 自己做焦点导航或滚动（之前左右键框不动）
+        if (k == null && tv) {
+            switch (e.getKeyCode()) {
+                case KeyEvent.KEYCODE_DPAD_LEFT: k = "left"; break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT: k = "right"; break;
+                case KeyEvent.KEYCODE_DPAD_UP: k = "up"; break;
+                case KeyEvent.KEYCODE_DPAD_DOWN: k = "down"; break;
+                case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER: k = "ok"; break;
+                default: break;
+            }
+            if (k != null) {
+                // 方向键按住可连发；确定键只认第一下
+                if (e.getAction() == KeyEvent.ACTION_DOWN && (e.getRepeatCount() == 0 || (!k.equals("ok") && e.getRepeatCount() % 2 == 0))) sendKey(k);
+                return true;
+            }
+        }
         if (k == null) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) sendKey(k);
         return true;

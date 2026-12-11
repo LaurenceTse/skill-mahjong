@@ -14,7 +14,7 @@ import { personaName, sound, vibrate, VoiceEvent } from './sound';
 /** 不触发动作的事件：不用等语音 */
 const SILENT = new Set<GameEvent['t']>(['turn', 'window', 'update', 'team', 'ting']);
 import type { StageGeo } from './stage';
-import { tileH, tileHTML } from './tiles';
+import { tileH, tileHTML, tileSrc } from './tiles';
 
 export interface MatchInfo {
   handNo: number;
@@ -186,9 +186,10 @@ export class TableUI implements View {
     const { hud } = this.L;
     const sk = this.info.skill;
     const now = this.skillNow().tag;
-    this.paint('hud', `${this.info.handNo}|${sk?.id}|${this.autoOn}|${this.L.W}|${now}`, () =>
+    this.paint('hud', `${this.info.handNo}|${sk?.id}|${this.autoOn}|${this.L.W}|${now}|${this.sortByRank}`, () =>
       `<div class="round-pill" style="left:${hud.pillX}px;top:${hud.pillY}px;height:${hud.pillH}px">第 <b>${this.info.handNo + 1}</b> / ${this.info.totalHands} 局</div>
        <button class="skill-plaque ${sk ? '' : 'none'}" data-act="skill" style="top:${hud.plaqueY}px;height:${hud.plaqueH}px">${sk ? esc(sk.name) : '素局'}${now ? `<small class="sk-now">${esc(now)}</small>` : ''}</button>
+       ${this.rankSortSkill() ? `<button class="hud-btn sort" data-act="sort" style="left:${hud.autoX - hud.btnW - 8}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px">${this.sortByRank ? '按色' : '按点'}</button>` : ''}
        <button class="hud-btn ${this.autoOn ? 'on' : ''}" data-act="auto" style="left:${hud.autoX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px">托管</button>
        <button class="hud-btn menu" data-act="menu" style="left:${hud.menuX}px;top:${hud.btnY}px;width:${hud.btnW}px;height:${hud.btnH}px"><i></i><i></i><i></i></button>`);
   }
@@ -246,43 +247,107 @@ export class TableUI implements View {
     for (const w of steps) if ([0, 1, 2, 3].every((s) => fitFor(s, w).ok)) { tw = w; break; }
     return { tw, seats: [0, 1, 2, 3].map((s) => fitFor(s, tw)) };
   }
+  /** 牌河：每家一块 <canvas>，只在那家的河变化时重画一次。
+   *  以前每张牌是一个 <img>（矢量 SVG），牌越多，每帧的分层 / 栅格化成本越高（中后盘卡、耗电）；
+   *  画成位图后，无论河里多少张，合成器只当它是一张贴图。 */
+  private riverPos = new Map<number, { x: number; y: number; w: number; h: number }>();
+  private riverHide = new Set<number>();
   private renderRivers() {
     const g = this.g, L = this.L;
     const fit = this.riverFit();
     const last = this.lastDiscard?.id ?? -1;
     const host = this.region('rivers');
-    if (this.sigs.get('rivers-host') !== `${L.W}`) { this.sigs.set('rivers-host', `${L.W}`); host.innerHTML = ''; for (let s = 0; s < 4; s++) this.sigs.delete('river' + s); }
-    // 每家单独比对、单独重画：打一张牌只动那一家（加上一张「刚打出」高亮被摘掉的那家）
+    const k = Math.min(4, Math.max(1, (L.geo.scale || 1) * (window.devicePixelRatio || 1)));
+    if (this.sigs.get('rivers-host') !== `${L.W}|${k}`) { this.sigs.set('rivers-host', `${L.W}|${k}`); host.innerHTML = ''; for (let s = 0; s < 4; s++) this.sigs.delete('river' + s); }
     for (let s = 0; s < 4; s++) {
       const p = g.players[s];
       const mineLast = p.discards.some((d) => d.id === last) || p.sealed.includes(last) ? last : -1;
-      const sig = p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' : '')).join(',') + '/' + p.sealed.join(',') + `|${mineLast}|${fit.tw}|${fit.seats[s].per}|${fit.seats[s].step}|${this.qiaoAt.get(s) ?? ''}`;
+      const hide = [...this.riverHide].filter((id) => p.discards.some((d) => d.id === id) || p.sealed.includes(id)).join('.');
+      const sig = p.discards.map((d) => d.id + (d.flipped ? 'f' : '') + (g.kindOverride.has(d.id) ? 'd' + g.k(d.id) : '')).join(',') + '/' + p.sealed.join(',') + `|${mineLast}|${fit.tw}|${fit.seats[s].per}|${fit.seats[s].step}|${this.qiaoAt.get(s) ?? ''}|${hide}`;
       if (this.sigs.get('river' + s) === sig) continue;
       this.sigs.set('river' + s, sig);
-      const html = this.riverHTML(s, fit.tw, fit.seats[s].per, fit.seats[s].step);
-      const old = host.querySelector(`.river[data-river="${s}"]`);
-      if (old) old.outerHTML = html; else host.insertAdjacentHTML('beforeend', html);
+      this.drawRiver(host, s, fit.tw, fit.seats[s].per, fit.seats[s].step, k, mineLast);
     }
   }
-  private riverHTML(s: number, tw: number, per: number, rowStep: number) {
+  private riverImgs = new Map<string, HTMLImageElement>();
+  private riverImg(src: string, redraw: () => void) {
+    let im = this.riverImgs.get(src);
+    if (!im) {
+      im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+      this.riverImgs.set(src, im);
+    }
+    if (!im.complete || !im.naturalWidth) { im.addEventListener('load', redraw, { once: true }); return null; }
+    return im;
+  }
+  private drawRiver(host: HTMLElement, s: number, tw: number, per: number, rowStep: number, k: number, fresh: number) {
     const g = this.g, L = this.L, box = L.rivers[s], p = g.players[s];
     const items = [...p.discards.map((d) => ({ id: d.id, k: d.flipped ? null : g.k(d.id), sealed: false })), ...p.sealed.map((id) => ({ id, k: g.k(id), sealed: true }))];
-    const gap = 1;
-    const th = tileH(tw);
-    // 敲：敲之后留在河里的第一张加朱砂标记（若那张被吃碰走，顺延下一张）
+    const gap = 1, th = tileH(tw);
     const qiaoId = this.qiaoAt.has(s) ? p.discards[this.qiaoAt.get(s)!]?.id : undefined;
-    const tile = (it: { id: number; k: number | null; sealed: boolean }, x: number, y: number, z: number) =>
-      `<span class="rv ${it.id === this.lastDiscard?.id ? 'fresh' : ''} ${it.sealed ? 'sealed' : ''} ${it.id === qiaoId ? 'qiao' : ''}" data-id="${it.id}" style="left:${x}px;top:${y}px;z-index:${z}">${tileHTML(it.k, tw)}</span>`;
-    const xOf = (i: number, n: number) => (box.align === 'r' ? box.w - (n - i) * (tw + gap) : i * (tw + gap));
-    let html = '';
     const R = Math.max(1, Math.ceil(items.length / per));
+    const H = (R - 1) * rowStep + th;
+    const xOf = (i: number, n: number) => (box.align === 'r' ? box.w - (n - i) * (tw + gap) : i * (tw + gap));
+    let el = host.querySelector(`.river[data-river="${s}"]`) as HTMLElement | null;
+    if (!el) {
+      el = document.createElement('div');
+      el.className = `river s${s}`;
+      el.dataset.river = String(s);
+      el.innerHTML = '<canvas></canvas>';
+      host.appendChild(el);
+    }
+    el.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${H}px`;
+    const cv = el.querySelector('canvas')!;
+    const pw = Math.ceil((box.w + 4) * k), ph = Math.ceil((H + 6) * k);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    cv.style.cssText = `position:absolute;left:0;top:0;width:${box.w + 4}px;height:${H + 6}px`;
+    const ctx = cv.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    let pending = false;
+    const redraw = () => { if (pending) return; pending = true; requestAnimationFrame(() => { this.sigs.delete('river' + s); this.renderRivers(); }); };
+    for (const [id] of this.riverPos) if (items.every((it) => it.id !== id) && this.riverPosSeat.get(id) === s) { this.riverPos.delete(id); this.riverPosSeat.delete(id); }
+    let freshAt: { x: number; y: number } | null = null;
     items.forEach((it, i) => {
       const r = Math.floor(i / per), c = i % per;
       const n = Math.min(per, items.length - r * per);
-      html += tile(it, xOf(c, box.align === 'r' ? n : per), r * rowStep, r + 1);
+      const x = xOf(c, box.align === 'r' ? n : per), y = r * rowStep;
+      this.riverPos.set(it.id, { x: box.x + x, y: box.y + y, w: tw, h: th });
+      this.riverPosSeat.set(it.id, s);
+      if (this.riverHide.has(it.id)) return;
+      if (it.id === fresh) freshAt = { x, y };
+      const im = this.riverImg(tileSrc(it.k, tw, it.k === null ? 'back' : 'face'), redraw);
+      if (!im) return;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowOffsetY = 2 * k; ctx.shadowBlur = 1.5 * k;
+      if (it.sealed) ctx.filter = 'saturate(.35) brightness(.9) hue-rotate(110deg)';
+      ctx.drawImage(im, x, y, tw, th);
+      ctx.restore();
+      if (it.id === qiaoId) {
+        // 敲：朱砂短杠 + 细框
+        ctx.save();
+        ctx.fillStyle = '#c23a2e'; ctx.shadowColor = 'rgba(194,58,46,.9)'; ctx.shadowBlur = 5 * k;
+        ctx.fillRect(x + tw * 0.18, y - 3, tw * 0.64, 3);
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(194,58,46,.85)'; ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
+        ctx.restore();
+      }
     });
-    return `<div class="river s${s}" data-river="${s}" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${(R - 1) * rowStep + th}px">${html}</div>`;
+    // 刚打出的那张：单独一层光晕（只动 opacity，走合成器，不触发牌河重画）
+    let glow = el.querySelector('.rv-fresh') as HTMLElement | null;
+    if (freshAt) {
+      const fa = freshAt as { x: number; y: number };
+      if (!glow) { glow = document.createElement('i'); glow.className = 'rv-fresh'; el.appendChild(glow); }
+      const key = `${fresh}`;
+      glow.style.cssText = `left:${fa.x}px;top:${fa.y}px;width:${tw}px;height:${th}px`;
+      if (glow.dataset.id !== key) { glow.dataset.id = key; glow.classList.remove('go'); void glow.offsetWidth; glow.classList.add('go'); }
+    } else glow?.remove();
   }
+  private riverPosSeat = new Map<number, number>();
+  /** 牌河里某张牌的位置（舞台坐标）；不在河里返回 null */
+  private riverRect(id: number) { return this.riverPos.get(id) ?? null; }
 
   private renderPlaques() {
     const g = this.g, L = this.L;
@@ -355,9 +420,23 @@ export class TableUI implements View {
     );
   }
 
+  /** 按点数理牌：三色同刻 / 三门归一 / 撞号生财 这类「跨花色看点数」的技能里提供切换 */
+  sortByRank = localStorage.getItem('skill-mahjong-sort-v1') === 'rank';
+  private rankSortSkill() { return ['iii-02', 'iii-04', 'iv-02'].includes(this.info?.skill?.id ?? ''); }
+  private toggleSort() {
+    this.sortByRank = !this.sortByRank;
+    try { localStorage.setItem('skill-mahjong-sort-v1', this.sortByRank ? 'rank' : 'suit'); } catch { /* 无痕模式 */ }
+    this.renderHud();
+    this.tidyHand();
+  }
   private handTiles() {
-    const p = this.g.players[0];
+    const p = this.g.players[0], g = this.g;
     let ids = sortIds(p.hand);
+    if (this.sortByRank && this.rankSortSkill()) {
+      // 数牌按 点数 → 花色，字牌排在最后
+      const key = (id: number) => { const k = g.k(id); return k < 27 ? (k % 9) * 3 + Math.floor(k / 9) : 100 + k; };
+      ids = p.hand.slice().sort((a, b) => key(a) - key(b) || a - b);
+    }
     const drawn = this.drawn !== null && ids.includes(this.drawn) && p.hand.length % 3 === 2 ? this.drawn : null;
     if (drawn !== null) ids = [...ids.filter((x) => x !== drawn), drawn];
     return { ids, drawn };
@@ -367,7 +446,25 @@ export class TableUI implements View {
     const n = p.hand.length + p.melds.reduce((a, m) => a + m.tiles.length * 0.77, 0) + 0.6;
     return Math.max(L.tileHandMin, Math.min(L.tileHandMax, Math.floor((L.W - 2 * L.handSide - 16 - p.melds.length * 8) / n)));
   }
+  /** 出牌飞行期间冻结手牌：被打出的位置先空着，落桌后再整理 */
+  private handFreeze = false;
+  /** 手牌整理动画（FLIP）：记下旧位置 → 重画 → 每张牌从旧位置滑到新位置 */
+  private tidyHand() {
+    const old = new Map<string, number>();
+    this.root.querySelectorAll<HTMLElement>('.myhand .ht').forEach((el) => old.set(el.dataset.id!, this.rectIn(el).x));
+    this.handFreeze = false;
+    this.renderHand();
+    const dur = Math.round(220 * this.dir.pace);
+    this.root.querySelectorAll<HTMLElement>('.myhand .ht').forEach((el) => {
+      const was = old.get(el.dataset.id!);
+      if (was === undefined) return;
+      const dx = was - this.rectIn(el).x;
+      if (Math.abs(dx) < 0.5) return;
+      el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.3,1)' });
+    });
+  }
   renderHand() {
+    if (this.handFreeze) return;
     const g = this.g, L = this.L, p = g.players[0];
     const { ids, drawn } = this.handTiles();
     const tw = this.handWidth();
@@ -484,20 +581,19 @@ export class TableUI implements View {
   }
   /** 出牌飞行：从手牌 / 座位匾飞向弃牌河槽位 */
   private async flyDiscard(seat: number, id: number, from: { x: number; y: number; w: number } | null) {
-    const target = this.root.querySelector(`.river .rv[data-id="${id}"]`) as HTMLElement | null;
-    if (!target) return;
-    const to = this.rectIn(target);
+    const to = this.riverRect(id);
+    if (!to) return;
     const src = from ?? (() => { const a = this.seatAnchor(seat); return { x: a.x + a.w / 2 - to.w / 2, y: a.y + a.h / 2 - to.h / 2, w: to.w }; })();
     const fly = document.createElement('div');
     fly.className = 'flyer';
-    fly.innerHTML = target.innerHTML;
+    fly.innerHTML = tileHTML(this.g.players[seat].discards.find((d) => d.id === id)?.flipped ? null : this.g.k(id), to.w);
     fly.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px`;
-    target.style.visibility = 'hidden';
+    const land = () => { this.riverHide.delete(id); this.renderRivers(); };
     this.region('fx').appendChild(fly);
     const sc = src.w / to.w;
     if (seat === 0 && from && this.carryHand) {
       await this.carryDiscard(fly, to, src, sc);
-      target.style.visibility = '';
+      land();
       fly.remove();
       return;
     }
@@ -509,7 +605,7 @@ export class TableUI implements View {
       { duration: DUR['dur-discard'] * this.dir.pace, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' },
     );
     await anim.finished.catch(() => {});
-    target.style.visibility = '';
+    land();
     fly.remove();
   }
   /** 自己出牌：指尖从下方伸入扣住牌下沿 → 托着沿弧线送到牌河 → 落下、手指收回（美甲朝向玩家） */
@@ -600,9 +696,11 @@ export class TableUI implements View {
     const { seat, tile, selfDraw } = rec.ctx;
     const from = !selfDraw && rec.ctx.from !== null && rec.ctx.from !== seat ? rec.ctx.from : null;
     // 渲染前先找到那张牌的位置（点炮的牌即将被从河里拿走）
-    const pick = this.root.querySelector(`.river .rv[data-id="${tile}"]`) ?? this.root.querySelector(`.myhand .ht[data-id="${tile}"]`);
+    const pickHand = this.root.querySelector(`.myhand .ht[data-id="${tile}"]`);
+    const inRiver = this.riverRect(tile);
     let at: { x: number; y: number; w: number; h: number };
-    if (pick) at = this.rectIn(pick);
+    if (inRiver) at = { ...inRiver };
+    else if (pickHand) at = this.rectIn(pickHand);
     else {
       const a = this.seatAnchor(seat);
       const w = L.river;
@@ -744,9 +842,13 @@ export class TableUI implements View {
           this.selected = null;
         }
         sound.say(e.seat, 'discard', g.k(e.id));
+        this.riverHide.add(e.id); // 飞到之前河里先空着
+        // 自己出牌：手牌先不重排，拿走的那张留出空位；牌落到桌上后再整理
+        if (handEl) { this.handFreeze = true; (handEl as HTMLElement).style.visibility = 'hidden'; }
         this.render();
         sound.sfx('discard', { pan: PAN[e.seat] });
-        await this.flyDiscard(e.seat, e.id, from);
+        try { await this.flyDiscard(e.seat, e.id, from); }
+        finally { if (this.handFreeze) this.tidyHand(); }
         break;
       }
       case 'window':
@@ -898,6 +1000,7 @@ export class TableUI implements View {
         if (a === 'menu') this.onMenu?.();
         else if (a === 'skill') this.onSkillInfo?.();
         else if (a === 'auto') this.toggleAuto?.();
+        else if (a === 'sort') this.toggleSort();
         return;
       }
       if (t.closest('.river')) {

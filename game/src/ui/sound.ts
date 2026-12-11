@@ -6,7 +6,7 @@ const A: any = (mod as any).audio;
 export type Sfx =
   | 'tap' | 'select' | 'draw' | 'discard' | 'clack' | 'chi' | 'peng' | 'gang' | 'hu' | 'zimo' | 'flower' | 'tick'
   | 'claimOpen' | 'pass' | 'coin' | 'mult' | 'stamp' | 'cancel' | 'lose' | 'reveal' | 'shuffle' | 'dice' | 'lottery'
-  | 'skill' | 'fanfare' | 'fail' | 'nailSwap';
+  | 'skill' | 'fanfare' | 'fail' | 'nailSwap' | 'huaAdd' | 'multHit' | 'sumHit';
 export type { VoiceEvent } from '../audio/index';
 import type { VoiceEvent, VoiceOptions, ReactionRoles } from '../audio/index';
 export type MusicState = 'title' | 'table' | 'tense' | 'win' | 'lose' | 'settle' | 'off';

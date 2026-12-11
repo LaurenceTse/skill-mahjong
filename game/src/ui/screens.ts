@@ -202,13 +202,11 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   const multSteps = bd.steps.filter((s) => s.kind === 'mult');
   const payers = new Map<number, number>();
   for (const p of rec.payments) payers.set(p.from, (payers.get(p.from) ?? 0) + p.amount);
-  const gain = rec.payments.filter((p) => p.to === seat).reduce((a, p) => a + p.amount, 0);
   const stepRows = huaSteps.map((s) => `<li class="t-hua" data-v="${s.value}"><span>${esc(s.label)}</span><b>${s.value < 0 ? s.value : `+${s.value}`}</b></li>`).join('')
     + multSteps.filter((s) => s.value !== 1).map((s) => `<li class="t-mult" data-x="${s.value}"><span>${esc(s.label)}</span><b>×${s.value}</b></li>`).join('');
   const multNote = multSteps.map((s) => esc(s.label) + (s.value !== 2 && s.value !== 1 ? ` ×${s.value}` : '')).join(' · ');
   // 封顶 200（无花果直接封顶）：算式改为显示「封顶」
   const formula = `${bd.capped ? (bd.features.noFlower ? '无花果 · ' : '') + '封顶 ' : ''}${bd.hua} 花 × ${bd.mult}`;
-  const chips = multSteps.map((s, i) => `<i class="chip-disc ${s.skill ? 'gold' : 'blue'}" style="--i:${i}"></i>`).join('');
   const payList = [...payers.entries()].map(([s, v]) => {
     const mineP = rec.payments.filter((p) => p.from === s);
     const dai = [...new Set(mineP.filter((p) => p.baoFor !== undefined && p.amount > 0).map((p) => p.baoFor!))];
@@ -222,38 +220,28 @@ export async function winSequence(g: Engine, rec: WinRecord, mountHands?: (el: H
   const units = pl.hand.filter((id) => id !== rec.ctx.tile).length + 1 + pl.melds.reduce((a, m) => a + m.tiles.length, 0) * 0.86 + pl.flowers.length * 0.72 + 1;
   const st = document.getElementById('stage')!;
   const stageW = st.classList.contains('pad') ? 844 : parseFloat(getComputedStyle(st).getPropertyValue('--W')) || 844;
-  const avail = mine ? stageW * 0.62 : stageW - 120;
-  const W = Math.max(22, Math.min(mine ? 32 : 40, Math.floor(avail / units)));
+  const avail = stageW * 0.62;
+  const W = Math.max(22, Math.min(32, Math.floor(avail / units)));
   sound.music(mine ? 'win' : 'settle');
-  const el = mine
-    ? open(
-        `<div class="win-felt mine">
-          ${huSeal('tl')}${inkDots()}
-          <div class="win-who"><small>你 · ${esc(how)}</small><h2>${esc(bd.title || '胡')}</h2></div>
-          ${laidRow(g, rec, W)}
-          <div class="win-hands"></div>
-          <aside class="card mult-card">${corners}
+  // 两种结算共用右侧倍率卡（不再用扇形：扇形在矮屏上会把分数压住 / 裁掉）
+  const fromTxt = rec.ctx.from !== null && !rec.ctx.selfDraw ? ` · ${esc(nameOf(rec.ctx.from))}点炮` : '';
+  const card = `<aside class="card mult-card">${corners}
             <div class="mc-top"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="mc-note">${multNote}</div></div>
             <ul class="steps">${stepRows}</ul>
-            <div class="mc-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>+${(bd.value).toLocaleString('en-US')}</b></div>
+            <div class="mc-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>${(bd.value).toLocaleString('en-US')}</b></div>
             <div class="mc-pay">${sameAll ? `三家各付 <b>${amt(-[...payers.values()][0])}</b>` : `<ul>${payList}</ul>`}</div>
-          </aside>
+          </aside>`;
+  const el = open(
+    `<div class="win-felt ${mine ? 'mine' : 'theirs'}">
+          ${huSeal('tl')}${inkDots()}
+          <div class="win-who"><small>${mine ? '你' : esc(nameOf(seat))} · ${esc(how)}${mine ? '' : fromTxt}</small><h2>${esc(bd.title || '胡')}</h2></div>
+          ${laidRow(g, rec, W)}
+          ${mine ? '<div class="win-hands"></div>' : ''}
+          ${card}
           <button class="btn primary br" data-v="next">继续</button>
         </div>`,
-        'win-screen',
-      )
-    : open(
-        `<div class="win-felt theirs">
-          ${huSeal('top')}${inkDots()}
-          <div class="win-label">${esc(nameOf(seat))} · ${esc(how)}${rec.ctx.from !== null && !rec.ctx.selfDraw ? ` <span class="from">${esc(nameOf(rec.ctx.from))}</span>` : ''}</div>
-          ${laidRow(g, rec, W)}
-          <div class="pay-col"><h5>${rec.ctx.selfDraw ? '每家支付' : '支付'}</h5><ul>${payList}</ul></div>
-          <div class="fan"><div class="fan-in"><ul class="steps">${stepRows}</ul><div class="fan-total ${bd.capped ? 'capped' : ''}"><span>${formula}</span><b>+${gain.toLocaleString('en-US')}</b></div></div></div>
-          <div class="mult-col"><div class="mult-big"><span>×</span><b>${bd.mult}</b></div><div class="stack">${chips}</div><p>${multNote}</p></div>
-          <button class="btn primary bl" data-v="next">继续</button>
-        </div>`,
-        'win-screen',
-      );
+    'win-screen',
+  );
   if (mine) mountHands?.(el.querySelector('.win-hands') as HTMLElement);
   // 胡的音效与喊声已在牌桌「胡牌亮相」时播出
   const fromSeat = rec.ctx.from !== null && !rec.ctx.selfDraw ? rec.ctx.from : undefined;
@@ -281,60 +269,91 @@ async function tally(el: HTMLElement, bd: Breakdown, o: { mine: boolean; big: bo
   const rows = [...el.querySelectorAll<HTMLElement>('.steps li')];
   const huaRows = rows.filter((r) => r.classList.contains('t-hua'));
   const multRows = rows.filter((r) => r.classList.contains('t-mult'));
-  const totalB = el.querySelector<HTMLElement>('.mc-total b, .fan-total b');
-  const totalLabel = el.querySelector<HTMLElement>('.mc-total span, .fan-total span');
+  const hero = el.querySelector<HTMLElement>('.mc-total b');
+  const label = el.querySelector<HTMLElement>('.mc-total span');
+  const multBox = el.querySelector<HTMLElement>('.mult-big');
   const multB = el.querySelector<HTMLElement>('.mult-big b');
-  const discs = [...el.querySelectorAll<HTMLElement>('.chip-disc')];
   const felt = el.querySelector<HTMLElement>('.win-felt') ?? el;
-  const finalLabel = totalLabel?.textContent ?? '';
+  const finalLabel = label?.textContent ?? '';
   let skipped = false;
   const onSkip = (e: Event) => { if (!(e.target as HTMLElement).closest('[data-v]')) skipped = true; };
   el.addEventListener('pointerdown', onSkip);
   const wait = (ms: number) => (skipped ? Promise.resolve() : sleep(ms));
   const pop = (n: HTMLElement | null, cls = 'pop') => { if (!n) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); };
   const shake = (lvl: 1 | 2 | 3) => { felt.classList.remove('shk1', 'shk2', 'shk3'); void felt.offsetWidth; felt.classList.add('shk' + lvl); };
-  if (totalB) totalB.textContent = '0';
-  if (multB) multB.textContent = '1';
-  if (totalLabel) totalLabel.textContent = '花';
-  // 1) 花：一行一行出，花数往上跳
-  let hua = 0;
-  const gap = Math.max(170, Math.min(300, 1500 / Math.max(1, huaRows.length)));
-  for (const [i, r] of huaRows.entries()) {
-    await wait(i ? gap : 420);
-    r.classList.add('in');
-    hua += Number(r.dataset.v ?? r.querySelector('b')?.textContent?.replace(/[^0-9-]/g, '') ?? 0);
-    if (totalB) { totalB.textContent = String(hua); pop(totalB); }
-    if (!skipped) sound.sfx('tick');
-  }
-  // 2) 倍：每一倍砸下来，倍数越翻越大，震得越凶
-  let mult = 1;
-  for (const [i, r] of multRows.entries()) {
-    await wait(i ? 380 : 460);
-    r.classList.add('in');
-    mult *= Number(r.dataset.x) || 1;
-    if (multB) { multB.textContent = String(mult); pop(multB, 'slam'); }
-    discs[i]?.classList.add('on');
-    if (!skipped) { sound.sfx('mult', { intensity: i + 1 }); shake(mult >= 8 ? 3 : mult >= 4 ? 2 : 1); }
-  }
-  // 3) 总分：从花数滚到最终分，结尾炸开
-  await wait(multRows.length ? 420 : 260);
-  if (totalLabel) totalLabel.textContent = finalLabel;
-  const from = hua, to = bd.value, dur = skipped ? 0 : Math.min(900, 360 + to * 3);
-  const t0 = performance.now();
-  await new Promise<void>((res) => {
+  const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
+  /** 数字滚动 */
+  const roll = (from: number, to: number, ms: number) => new Promise<void>((res) => {
+    const t0 = performance.now(), dur = skipped ? 0 : ms;
     const step = () => {
       const k = dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
-      const e = 1 - Math.pow(1 - k, 3);
-      if (totalB) totalB.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US');
-      if (k < 1 && !skipped) requestAnimationFrame(step); else { if (totalB) totalB.textContent = to.toLocaleString('en-US'); res(); }
+      if (hero) hero.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && !skipped) requestAnimationFrame(step); else { if (hero) hero.textContent = fmt(to); res(); }
     };
     step();
   });
-  pop(totalB, 'boom');
+  /** 总分随倍数一级级放大，可以冲出卡片（甚至屏幕）边界 */
+  const grow = (sc: number) => { if (hero) (hero.style as any).scale = sc.toFixed(2); };
+  if (hero) hero.textContent = '0';
+  multBox?.classList.add('off');
+  if (label) label.textContent = '底分 + 花';
+
+  // ① 加法：底分、花一行行加上去，总数往上跳
+  let hua = 0;
+  const gap = Math.max(200, Math.min(340, 1600 / Math.max(1, huaRows.length)));
+  for (const [i, r] of huaRows.entries()) {
+    await wait(i ? gap : 450);
+    r.classList.add('in');
+    const v = Number(r.dataset.v ?? 0);
+    const before = hua;
+    hua += v;
+    void roll(before, Math.max(0, hua), 160);
+    pop(hero);
+    if (!skipped) sound.sfx('huaAdd', { intensity: i + 1 });
+  }
+  hua = bd.hua; // 封顶 / 夹到 0 以引擎为准
+  // ② 小计：落定一下，放大一拍
+  await wait(380);
+  if (hero) hero.textContent = fmt(hua);
+  if (label) label.textContent = bd.capped ? `封顶 ${hua} 花` : `${hua} 花`;
+  pop(hero, 'slam');
+  if (!skipped) { sound.sfx('sumHit'); shake(1); }
+
+  // ③ 乘法：一条一条乘，每乘一次总分当场翻上去，越放越大、震得越凶
+  let mult = 1, run = hua;
+  const maxScale = o.mine ? 2.7 : 1.9;
+  for (const [i, r] of multRows.entries()) {
+    await wait(i ? 620 : 700);
+    r.classList.add('in');
+    pop(r, 'slam');
+    mult *= Number(r.dataset.x) || 1;
+    multBox?.classList.remove('off');
+    if (multB) { multB.textContent = String(mult); pop(multB, 'slam'); }
+    if (label) label.textContent = `${hua} 花 × ${mult}`;
+    const next = hua * mult;
+    const sc = Math.min(maxScale, 1 + (i + 1) * (o.mine ? 0.32 : 0.18));
+    grow(sc);
+    if (!skipped) {
+      sound.sfx('multHit', { intensity: i + 1 });
+      shake(i >= 2 || mult >= 8 ? 3 : i >= 1 ? 2 : 1);
+      if (o.mine && i >= 2) { felt.classList.remove('flash'); void felt.offsetWidth; felt.classList.add('flash'); }
+    }
+    await roll(run, next, 300);
+    run = next;
+  }
+
+  // ④ 终值（技能结算等可能再改总分），炸开，再收回到能看清的大小
+  await wait(multRows.length ? 520 : 300);
+  if (label) label.textContent = finalLabel;
+  if (run !== bd.value) await roll(run, bd.value, 420);
+  if (hero) hero.textContent = fmt(bd.value);
+  pop(hero, 'boom');
   sound.sfx(o.big ? 'fanfare' : 'coin');
   if (!skipped) shake(o.big ? 3 : 2);
-  fireworks(el, totalB, o.big ? (o.selfDraw ? 3 : 2) : 1, o.mine);
-  el.querySelectorAll('.pay-col, .mc-pay').forEach((n) => n.classList.add('in'));
+  fireworks(el, hero, o.big ? (o.selfDraw ? 3 : 2) : 1, o.mine);
+  await wait(650);
+  if (hero) { hero.style.transition = 'scale .5s cubic-bezier(.2,.9,.3,1)'; grow(1); }
+  el.querySelectorAll('.mc-pay').forEach((n) => n.classList.add('in'));
   el.classList.remove('tallying');
   el.classList.add('tallied');
   el.removeEventListener('pointerdown', onSkip);

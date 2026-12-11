@@ -114,4 +114,4 @@ html[data-device="tv"] .tv-ring { box-shadow: 0 0 0 4px #fff0c0, 0 0 0 7px rgba(
 html[data-device="tv"] .myhand .ht, html[data-device="tv"] .myhand .ht.sel, html[data-device="tv"] .myhand .ht.picked,
 html[data-device="tv"] .myhand .mm, html[data-device="tv"] .omeld .om, html[data-device="tv"] .plaque .fl .tile,
 html[data-device="tv"] .laid-row .lg, html[data-device="tv"] .act .ap .tile, html[data-device="tv"] .flyer, html[data-device="tv"] .peek { filter: none !important; }
-html[data-device="tv"] .compass.low .ring, html[data-device="tv"] .tv-ring { animation: none !important; }
+html[data-device="tv"] .compass.low .ring::after, html[data-device="tv"] .act.hu::after, html[data-device="tv"] .plaque .qiao-seal::after, html[data-device="tv"] .tv-ring { animation: none !important; }

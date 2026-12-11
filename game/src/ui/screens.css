@@ -102,7 +102,6 @@
 .laid-row .lg.win { margin-left: 6px; }
 .laid-row .win-tile { filter: drop-shadow(0 0 8px rgba(240,212,138,.95)); }
 .laid-row .lg.fl { margin-left: 8px; }
-.win-felt.theirs .laid-row { left: 50%; transform: translateX(-50%); top: 120px; }
 .win-felt.theirs .win-label { position: absolute; top: 106px; left: 0; right: 0; text-align: center; font: 700 11px/1 var(--font-sans); letter-spacing: .3em; color: var(--ivory); }
 .win-label .from { color: var(--cinnabar-ink); }
 .pay-col { position: absolute; left: 18px; top: 190px; }
@@ -138,7 +137,7 @@
 .win-who { position: absolute; left: 150px; top: 6px; }
 .win-who small { font: 700 11px/1 var(--font-sans); letter-spacing: .3em; color: var(--ink); }
 .win-who h2 { margin: 8px 0 0; font: 400 30px/1.1 var(--font-display); letter-spacing: .3em; color: var(--gilt-light); }
-.win-felt.mine .laid-row { left: 4px; top: 138px; }
+.win-felt.theirs .laid-row, .win-felt.mine .laid-row { left: 4px; top: 138px; }
 .win-hands { position: absolute; left: 36%; bottom: -10px; width: 300px; height: 210px; pointer-events: none; }
 .win-hands svg { width: 100%; height: 100%; }
 .mult-card { position: absolute; right: -6px; top: 0; width: 222px; padding: 16px 16px 14px; }
@@ -301,10 +300,21 @@
 .mult-card .mc-pay { margin-top: 6px; max-height: 64px; }
 .mult-card .mc-pay li { display: flex; justify-content: space-between; line-height: 1.35; }
 /* 继续按钮挪到结算卡左侧，不再压住付款名单 */
-.win-felt.mine .btn.br { right: 232px; bottom: 10px; width: 128px; }
+.win-felt.theirs .btn.br, .win-felt.mine .btn.br { right: 232px; bottom: 10px; width: 128px; }
 .mult-card .mc-total b { font-size: 46px; }
 .fan-in { top: 22px; }
 .fan .steps li { line-height: 1.4; }
 .fan .steps li.t-mult { margin-top: 2px; }
 .fan-total { margin-top: 3px; padding-top: 3px; }
 .fan { height: 172px; border-radius: 172px 172px 0 0; width: 330px; left: calc(50% - 165px); }
+
+/* 结算 v2.7：先加后乘；倍数到乘法阶段才亮出来；总分随倍数放大，可冲出卡片 */
+.mult-card { overflow: visible; }
+.mult-big { transition: opacity .25s ease-out, transform .35s cubic-bezier(.2,1.6,.4,1); }
+.mult-big.off { opacity: 0; transform: scale(.5); }
+.mult-card .mc-total b { position: relative; z-index: 6; transform-origin: 100% 85%; transition: scale .3s cubic-bezier(.2,1.7,.4,1);
+  text-shadow: 0 0 18px rgba(240,212,138,.35); }
+.mult-card .steps li.t-mult.in.slam { animation: t-slam .42s cubic-bezier(.2,1.6,.35,1); }
+.win-felt.flash::after { content: ''; position: absolute; inset: -40px; pointer-events: none; background: radial-gradient(circle at 78% 70%, rgba(255,240,200,.75), rgba(255,220,150,0) 60%); animation: t-flash .45s ease-out forwards; z-index: 5; }
+@keyframes t-flash { from { opacity: 1; } to { opacity: 0; } }
+.win-felt.theirs .win-who small { letter-spacing: .2em; }

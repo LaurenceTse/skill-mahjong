@@ -1,5 +1,5 @@
 export type MusicState = 'title' | 'table' | 'tense' | 'win' | 'lose' | 'settle' | 'off';
-export type Sfx = 'tap'|'select'|'draw'|'discard'|'clack'|'chi'|'peng'|'gang'|'hu'|'zimo'|'flower'|'tick'|'claimOpen'|'pass'|'coin'|'mult'|'stamp'|'cancel'|'lose'|'reveal'|'shuffle'|'dice'|'lottery'|'skill'|'fanfare'|'fail'|'nailSwap';
+export type Sfx = 'tap'|'select'|'draw'|'discard'|'clack'|'chi'|'peng'|'gang'|'hu'|'zimo'|'flower'|'tick'|'claimOpen'|'pass'|'coin'|'mult'|'stamp'|'cancel'|'lose'|'reveal'|'shuffle'|'dice'|'lottery'|'skill'|'fanfare'|'fail'|'nailSwap'|'huaAdd'|'multHit'|'sumHit';
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 // Rootless, voice-led Dm9–G13–Cmaj9, then a relative-minor turnaround.
 const HARMONY = [
@@ -84,6 +84,20 @@ export class Synth {
       case 'coin': sparkle([88, 95], 0.045); break;
       case 'mult': sparkle([76 + Math.min(12, intensity * 2), 83 + Math.min(12, intensity * 2)], 0.075); break;
       case 'tick': this.tile(t, bus, v * 0.3); break;
+      // 结算：加花一格一格往上走；乘倍是一记重锤 + 越来越高、越来越满的和弦
+      case 'huaAdd': { const lv = 0.26; this.tile(t, bus, lv * 0.45); this.tone(72 + Math.min(14, intensity * 2), t + 0.01, 0.3, lv * 0.4, bus, 'sparkle'); break; }
+      case 'sumHit': { const lv = 0.26; this.tile(t, bus, lv * 1.1, true); [67, 72, 76, 79].forEach((n, i) => this.tone(n, t + i * 0.03, 0.7, lv * 0.32, bus, 'sparkle')); break; }
+      case 'multHit': {
+        const lv = 0.3, n = Math.max(1, Math.min(6, Math.round(intensity)));
+        const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.28);
+        const e = this.envelope(bus, t, 0.32, lv * (0.9 + n * 0.08), 0.004); o.connect(e); o.start(t); o.stop(t + 0.36); o.onended = () => { o.disconnect(); e.disconnect(); };
+        this.noiseAt(t, 0.16, 380, lv * 0.55, bus, 0.6);
+        this.tile(t + 0.005, bus, lv * 1.4, true);
+        const base = 60 + n * 2, chord = [0, 7, 12, 16, 19, 24, 28].slice(0, 3 + n);
+        chord.forEach((d, i) => this.tone(base + d, t + 0.06 + i * 0.028, 0.9, lv * 0.3, bus, 'sparkle'));
+        if (n >= 3) this.noiseAt(t + 0.08, 0.5, 7000, lv * 0.18 * (n - 2), bus, 0.5);
+        break;
+      }
       case 'claimOpen': sparkle([74, 79], 0.1); break;
       case 'lottery': sparkle([64, 67, 71, 74, 76, 79, 83, 86], 0.055); break;
       case 'skill': sparkle([67, 71, 76, 78, 83], 0.07); break;

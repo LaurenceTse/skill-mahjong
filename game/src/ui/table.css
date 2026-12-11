@@ -87,7 +87,8 @@
 .compass .cw.e { right: 6px; top: 50%; transform: translateY(-50%); }
 .compass .cw.w { left: 6px; top: 50%; transform: translateY(-50%); }
 .compass .cw.on { color: var(--cinnabar); text-shadow: 0 0 6px rgba(255,180,140,.6); }
-.compass.low .ring { animation: breathe 1.6s ease-in-out infinite; }
+.compass.low .ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 14px 2px rgba(240,212,138,.7), inset 0 0 10px rgba(240,212,138,.35); animation: glowBreath 1.6s ease-in-out infinite; }
 @keyframes breathe { 50% { filter: brightness(1.25) drop-shadow(0 0 10px rgba(240,212,138,.7)); } }
 .pad .compass .hub b, #stage.pad .compass .hub b { font-size: 46px; }
 #stage.pad .compass .hub small { font-size: 12px; }
@@ -99,6 +100,11 @@
 .river { position: absolute; cursor: pointer; }
 .river .rv { position: absolute; line-height: 0; border-radius: 14% / 10%; box-shadow: 0 2px 1.5px rgba(0,0,0,.35); } /* box-shadow：比每张牌一个 filter 省得多 */
 .river .rv.fresh { animation: catchup var(--catchup-glow) ease-out forwards; z-index: 20 !important; }
+/* 画布牌河上的「刚打出」光晕：独立一层，只动 opacity */
+.river .rv-fresh { position: absolute; pointer-events: none; border-radius: 14% / 10%; box-shadow: 0 0 0 1.5px rgba(255,236,170,.95), 0 0 9px 2px rgba(240,212,138,.9); opacity: 0; }
+.river .rv-fresh.go { animation: freshGlow var(--catchup-glow) ease-out forwards; }
+@keyframes freshGlow { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: .55; } }
+.river canvas { pointer-events: none; }
 .river .rv.sealed { filter: saturate(.35) brightness(.9) hue-rotate(110deg); }
 @keyframes catchup {
   0% { filter: drop-shadow(0 0 0 rgba(240,212,138,0)); }
@@ -119,12 +125,13 @@
 }
 .plaque.r { flex-direction: row; }
 .plaque.on { box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 18px rgba(240,212,138,.45); }
+/* 座位爆光：光晕放在伪元素上只动 opacity，牌匾本身只动 transform——都走合成器，不逐帧重画 */
+.plaque::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--gilt-light), 0 0 34px 6px rgba(240,212,138,.85); }
 .plaque.glow { animation: seatburst 1.2s var(--ease-silk); }
-@keyframes seatburst {
-  0% { box-shadow: inset 0 0 0 2px var(--gilt-light), 0 0 0 rgba(240,212,138,0); }
-  20% { box-shadow: inset 0 0 0 2px var(--gilt-light), 0 0 34px 6px rgba(240,212,138,.85); transform: scale(1.06); }
-  100% { box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 12px rgba(240,212,138,.3); transform: scale(1); }
-}
+.plaque.glow::after { animation: seatglow 1.2s var(--ease-silk); }
+@keyframes seatburst { 20% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes seatglow { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 .plaque.out { opacity: .45; filter: grayscale(.6); }
 .plaque .av {
   position: relative; width: 30px; height: 30px; border-radius: 50%; flex: none;
@@ -235,8 +242,11 @@
   width: var(--action-hu); height: var(--action-hu); border-radius: 50%; color: var(--ivory-light); font: 400 50px/1 var(--font-display);
   background: radial-gradient(circle at 42% 35%, #d9473a, var(--cinnabar) 50%, #7c1610 100%);
   box-shadow: 0 0 0 4px #2a0a08, 0 0 0 7px var(--gilt), 0 0 0 9px #3a0c09, var(--glow-cinnabar);
-  animation: huBreath 1.8s ease-in-out infinite;
 }
+/* 呼吸光只动伪元素 opacity（合成器），不逐帧重画 box-shadow */
+.act.hu::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 2px var(--cinnabar), 0 0 46px rgba(194,58,46,.8); animation: glowBreath 1.8s ease-in-out infinite; }
+@keyframes glowBreath { 50% { opacity: 1; } }
 .act.hu::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px solid rgba(240,212,138,.75); }
 .act.hu .rim { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); transform: rotate(-90deg); z-index: 3; pointer-events: none; }
 .act.hu .rim circle { fill: none; stroke: var(--gilt-light); stroke-width: 3; stroke-dasharray: 352; stroke-dashoffset: 0; opacity: 0; }
@@ -321,8 +331,9 @@
 .plaque.qiao { box-shadow: inset 0 0 0 1.5px var(--cinnabar), 0 0 14px rgba(194,58,46,.55); }
 .plaque.qiao.on { box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 2px var(--cinnabar), 0 0 18px rgba(240,212,138,.45); }
 .plaque .qiao-seal { position: absolute; top: -9px; left: -7px; z-index: 3; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; transform: rotate(-8deg);
-  background: radial-gradient(circle at 34% 28%, #e0624f, var(--cinnabar) 50%, #7a150f); box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.9), 0 2px 0 #4a0b07, 0 3px 6px rgba(0,0,0,.5);
-  animation: qiaoBreath 2.4s ease-in-out infinite; }
+  background: radial-gradient(circle at 34% 28%, #e0624f, var(--cinnabar) 50%, #7a150f); box-shadow: inset 0 0 0 1.5px rgba(240,212,138,.9), 0 2px 0 #4a0b07, 0 3px 6px rgba(0,0,0,.5); }
+.plaque .qiao-seal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 12px rgba(224,98,79,.8); animation: glowBreath 2.4s ease-in-out infinite; }
 .plaque.r .qiao-seal { left: auto; right: -7px; transform: rotate(8deg); }
 .plaque .qiao-seal b { font: 400 14px/1 var(--font-display); color: var(--gilt-light); }
 #stage.pad .plaque .qiao-seal { width: 30px; height: 30px; top: -12px; }
@@ -356,8 +367,9 @@
 .hu-flash { position: absolute; inset: 0; z-index: var(--z-particles); pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,248,230,.55), rgba(255,248,230,.15) 60%, transparent);
   animation: huFlash .38s ease-out forwards; }
 @keyframes huFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
-.plaque.dealt { animation: dealtHit .9s ease-out; }
-@keyframes dealtHit { 0%, 30% { box-shadow: 0 0 0 2px var(--cinnabar), 0 0 22px rgba(194,58,46,.85); } 100% { box-shadow: none; } }
+
+.plaque.dealt::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--cinnabar), 0 0 22px rgba(194,58,46,.85); animation: dealtHit .9s ease-out forwards; }
+@keyframes dealtHit { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
 
 /* 敲：一步到位的方案预览（打 X → 胡 Y、Z，右下角是还剩几张） */
 .act .act-prev.rich { left: auto; right: -6px; transform: none; align-items: flex-end; gap: 5px; }

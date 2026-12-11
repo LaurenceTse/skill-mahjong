@@ -2,6 +2,7 @@ import './design/tokens.css';
 import './ui/base.css';
 import './ui/table.css';
 import './ui/screens.css';
+import { patchAnimationFinished } from './ui/compat';
 import { AIController } from './core/ai';
 import { Controller, Engine, Question } from './core/engine';
 import { IMPLEMENTED, SkillDef, skillById } from './core/skills';
@@ -32,6 +33,8 @@ import { applyStage, detectDevice } from './ui/stage';
 import { initFocus, isTvMode, setBackHandler, tvKey } from './ui/focus';
 import { BotController, TableUI } from './ui/table';
 import { warmTiles } from './ui/tiles';
+
+patchAnimationFinished();
 
 const TOTAL_HANDS = 8;
 const SAVE_KEY = 'skill-mahjong-save-v2';

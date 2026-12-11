@@ -449,18 +449,19 @@ export class TableUI implements View {
   /** 出牌飞行期间冻结手牌：被打出的位置先空着，落桌后再整理 */
   private handFreeze = false;
   /** 手牌整理动画（FLIP）：记下旧位置 → 重画 → 每张牌从旧位置滑到新位置 */
-  private tidyHand() {
+  private tidyHand(ms = 220) {
     const old = new Map<string, number>();
     this.root.querySelectorAll<HTMLElement>('.myhand .ht').forEach((el) => old.set(el.dataset.id!, this.rectIn(el).x));
     this.handFreeze = false;
     this.renderHand();
-    const dur = Math.round(220 * this.dir.pace);
+    const dur = Math.round(ms * this.dir.pace);
     this.root.querySelectorAll<HTMLElement>('.myhand .ht').forEach((el) => {
       const was = old.get(el.dataset.id!);
       if (was === undefined) return;
       const dx = was - this.rectIn(el).x;
       if (Math.abs(dx) < 0.5) return;
-      el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.3,1)' });
+      // 轻推靠拢：起步柔、收尾稳，像手指把牌拢过去
+      el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: dur, easing: 'cubic-bezier(.33,0,.2,1)' });
     });
   }
   renderHand() {
@@ -580,7 +581,7 @@ export class TableUI implements View {
     return this.rectIn(el);
   }
   /** 出牌飞行：从手牌 / 座位匾飞向弃牌河槽位 */
-  private async flyDiscard(seat: number, id: number, from: { x: number; y: number; w: number } | null) {
+  private async flyDiscard(seat: number, id: number, from: { x: number; y: number; w: number } | null, onLift?: () => void) {
     const to = this.riverRect(id);
     if (!to) return;
     const src = from ?? (() => { const a = this.seatAnchor(seat); return { x: a.x + a.w / 2 - to.w / 2, y: a.y + a.h / 2 - to.h / 2, w: to.w }; })();
@@ -592,11 +593,12 @@ export class TableUI implements View {
     this.region('fx').appendChild(fly);
     const sc = src.w / to.w;
     if (seat === 0 && from && this.carryHand) {
-      await this.carryDiscard(fly, to, src, sc);
+      await this.carryDiscard(fly, to, src, sc, onLift);
       land();
       fly.remove();
       return;
     }
+    if (onLift) window.setTimeout(onLift, 80 * this.dir.pace);
     const anim = fly.animate(
       [
         { transform: `translate(${src.x - to.x}px, ${src.y - to.y}px) scale(${sc})`, opacity: seat === 0 ? 1 : 0.2 },
@@ -609,7 +611,7 @@ export class TableUI implements View {
     fly.remove();
   }
   /** 自己出牌：指尖从下方伸入扣住牌下沿 → 托着沿弧线送到牌河 → 落下、手指收回（美甲朝向玩家） */
-  private async carryDiscard(fly: HTMLElement, to: { x: number; y: number; w: number; h: number }, src: { x: number; y: number; w: number }, sc: number) {
+  private async carryDiscard(fly: HTMLElement, to: { x: number; y: number; w: number; h: number }, src: { x: number; y: number; w: number }, sc: number, onLift?: () => void) {
     const tw = to.w, th = to.h;
     const { svg, tile } = this.carryHand!(1, 1);
     const k = tw / tile.w; // viewBox → 牌河牌像素
@@ -627,6 +629,8 @@ export class TableUI implements View {
     const reach = svg.animate([{ transform: `translateY(${70 * k}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 170 * sp, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     fly.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
     await reach.finished.catch(() => {});
+    // 牌一离开手牌那一排，空位就开始合拢——和送牌同时进行
+    if (onLift) window.setTimeout(onLift, 90 * sp);
     // 2) 托起 → 弧线送出（先抬后落，略带倾斜）
     const mx = dx * 0.45, my = Math.min(dy, 0) * 0.55 - 26;
     const travel = fly.animate(
@@ -847,8 +851,10 @@ export class TableUI implements View {
         if (handEl) { this.handFreeze = true; (handEl as HTMLElement).style.visibility = 'hidden'; }
         this.render();
         sound.sfx('discard', { pan: PAN[e.seat] });
-        try { await this.flyDiscard(e.seat, e.id, from); }
-        finally { if (this.handFreeze) this.tidyHand(); }
+        // 物理上：牌被拿起离开那一排时，左右的牌就开始靠拢补位，同时这张牌在往桌上送——两件事并行
+        const lift = () => { if (this.handFreeze) this.tidyHand(380); };
+        try { await this.flyDiscard(e.seat, e.id, from, handEl ? lift : undefined); }
+        finally { lift(); }
         break;
       }
       case 'window':

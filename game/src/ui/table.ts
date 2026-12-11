@@ -437,6 +437,17 @@ export class TableUI implements View {
       const key = (id: number) => { const k = g.k(id); return k < 27 ? (k % 9) * 3 + Math.floor(k / 9) : 100 + k; };
       ids = p.hand.slice().sort((a, b) => key(a) - key(b) || a - b);
     }
+    // 同一种牌之间的先后沿用上次的摆放（handOrder），这样补进来的牌能落在指定的那一格，其余同种牌不动
+    const pos = new Map(this.handOrder.map((x, i) => [x, i] as [number, number]));
+    for (let i = 0; i < ids.length; ) {
+      let j = i + 1;
+      while (j < ids.length && g.k(ids[j]) === g.k(ids[i])) j++;
+      if (j - i > 1) {
+        const run = ids.slice(i, j).sort((a, b) => (pos.get(a) ?? 1e6 + a) - (pos.get(b) ?? 1e6 + b));
+        ids.splice(i, j - i, ...run);
+      }
+      i = j;
+    }
     const drawn = this.drawn !== null && ids.includes(this.drawn) && p.hand.length % 3 === 2 ? this.drawn : null;
     if (drawn !== null) ids = [...ids.filter((x) => x !== drawn), drawn];
     return { ids, drawn };
@@ -448,8 +459,10 @@ export class TableUI implements View {
   }
   /** 出牌飞行期间冻结手牌：被打出的位置先空着，落桌后再整理 */
   private handFreeze = false;
+  /** 上一次手牌的显示顺序（决定同种牌之间谁在前） */
+  private handOrder: number[] = [];
   /** 手牌整理动画（FLIP）：记下旧位置 → 重画 → 每张牌从旧位置滑到新位置 */
-  private tidyHand(ms = 220) {
+  private tidyHand(ms = 220, arrive: number | null = null) {
     const old = new Map<string, number>();
     this.root.querySelectorAll<HTMLElement>('.myhand .ht').forEach((el) => old.set(el.dataset.id!, this.rectIn(el).x));
     this.handFreeze = false;
@@ -460,6 +473,22 @@ export class TableUI implements View {
       if (was === undefined) return;
       const dx = was - this.rectIn(el).x;
       if (Math.abs(dx) < 0.5) return;
+      if (arrive !== null && el.dataset.id === String(arrive)) {
+        // 新摸的牌：从其他牌的前面抬过去、落进空位（不从牌后面穿过）
+        const lift = Math.round(this.rectIn(el).h * 0.16);
+        el.style.zIndex = '3';
+        const a = el.animate(
+          [
+            { transform: `translate(${dx}px, 0) scale(1)` },
+            { transform: `translate(${dx * 0.85}px, ${-lift}px) scale(1.04)`, offset: 0.22 },
+            { transform: `translate(${dx * 0.08}px, ${-lift}px) scale(1.04)`, offset: 0.78 },
+            { transform: 'translate(0, 0) scale(1)' },
+          ],
+          { duration: Math.round(dur * 1.15), easing: 'cubic-bezier(.4,0,.25,1)' },
+        );
+        void a.finished.catch(() => {}).then(() => { el.style.zIndex = ''; });
+        return;
+      }
       // 轻推靠拢：起步柔、收尾稳，像手指把牌拢过去
       el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: dur, easing: 'cubic-bezier(.33,0,.2,1)' });
     });
@@ -471,6 +500,7 @@ export class TableUI implements View {
     const tw = this.handWidth();
     const active = !!(this.discardResolve || this.selfResolve || this.swapMode);
     const sig = `${ids.join(',')}|${drawn}|${this.selected}|${[...this.banned].join(',')}|${active}|${this.swapMode ? [...this.swapMode.picked].join(',') : ''}|${p.melds.map((m) => m.tiles.join('.')).join(';')}|${p.revealed.join(',')}|${tw}|${L.W}|${[...g.kindOverride.keys()].filter((id) => p.hand.includes(id)).join(',')}`;
+    this.handOrder = ids;
     this.paint('hand', sig, () => {
       const mw = Math.round(tw * 0.77);
       const tiles = ids
@@ -587,7 +617,11 @@ export class TableUI implements View {
     const src = from ?? (() => { const a = this.seatAnchor(seat); return { x: a.x + a.w / 2 - to.w / 2, y: a.y + a.h / 2 - to.h / 2, w: to.w }; })();
     const fly = document.createElement('div');
     fly.className = 'flyer';
-    fly.innerHTML = tileHTML(this.g.players[seat].discards.find((d) => d.id === id)?.flipped ? null : this.g.k(id), to.w);
+    const riverFace = tileHTML(this.g.players[seat].discards.find((d) => d.id === id)?.flipped ? null : this.g.k(id), to.w);
+    // 从自己手里拿起的牌：起手时和手牌一模一样（同尺寸同清晰度），送出途中才渐渐变成桌面牌的样子
+    fly.innerHTML = from && seat === 0
+      ? `<div class="fl-hand" style="width:${from.w}px;transform:scale(${to.w / from.w})">${tileHTML(this.g.k(id), from.w)}</div><div class="fl-river">${riverFace}</div>`
+      : riverFace;
     fly.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px`;
     const land = () => { this.riverHide.delete(id); this.renderRivers(); };
     this.region('fx').appendChild(fly);
@@ -599,6 +633,7 @@ export class TableUI implements View {
       return;
     }
     if (onLift) window.setTimeout(onLift, 80 * this.dir.pace);
+    this.morphFlyer(fly, DUR['dur-discard'] * this.dir.pace);
     const anim = fly.animate(
       [
         { transform: `translate(${src.x - to.x}px, ${src.y - to.y}px) scale(${sc})`, opacity: seat === 0 ? 1 : 0.2 },
@@ -609,6 +644,14 @@ export class TableUI implements View {
     await anim.finished.catch(() => {});
     land();
     fly.remove();
+  }
+  /** 手牌样 → 桌面牌样：拿起时不变，送出途中（约 30%–75%）交叉淡化，只动 opacity */
+  private morphFlyer(fly: HTMLElement, dur: number) {
+    const h = fly.querySelector<HTMLElement>('.fl-hand'), r = fly.querySelector<HTMLElement>('.fl-river');
+    if (!h || !r) return;
+    const o = { duration: dur, easing: 'linear', fill: 'forwards' as FillMode };
+    h.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.75 }, { opacity: 0 }], o);
+    r.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }], o);
   }
   /** 自己出牌：指尖从下方伸入扣住牌下沿 → 托着沿弧线送到牌河 → 落下、手指收回（美甲朝向玩家） */
   private async carryDiscard(fly: HTMLElement, to: { x: number; y: number; w: number; h: number }, src: { x: number; y: number; w: number }, sc: number, onLift?: () => void) {
@@ -633,6 +676,7 @@ export class TableUI implements View {
     if (onLift) window.setTimeout(onLift, 90 * sp);
     // 2) 托起 → 弧线送出（先抬后落，略带倾斜）
     const mx = dx * 0.45, my = Math.min(dy, 0) * 0.55 - 26;
+    this.morphFlyer(fly, 460 * sp);
     const travel = fly.animate(
       [
         { transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotate(0deg)` },
@@ -841,7 +885,15 @@ export class TableUI implements View {
         const handEl = e.seat === 0 ? this.root.querySelector(`.myhand .ht[data-id="${e.id}"]`) : null;
         const from = handEl ? this.rectIn(handEl) : null;
         this.lastDiscard = { seat: e.seat, id: e.id };
+        let arrive: number | null = null;
         if (e.seat === 0) {
+          // 新摸的那张要补进空位：在显示顺序里把它放到被打出那张的位置，同种牌里它就排在离空位最近的一格
+          if (handEl && this.drawn !== null && this.drawn !== e.id) {
+            arrive = this.drawn;
+            const o = this.handOrder.filter((x) => x !== arrive);
+            const gi = o.indexOf(e.id);
+            if (gi >= 0) { o[gi] = arrive; this.handOrder = o; }
+          }
           this.drawn = null;
           this.selected = null;
         }
@@ -852,7 +904,7 @@ export class TableUI implements View {
         this.render();
         sound.sfx('discard', { pan: PAN[e.seat] });
         // 物理上：牌被拿起离开那一排时，左右的牌就开始靠拢补位，同时这张牌在往桌上送——两件事并行
-        const lift = () => { if (this.handFreeze) this.tidyHand(380); };
+        const lift = () => { if (this.handFreeze) this.tidyHand(380, arrive); };
         try { await this.flyDiscard(e.seat, e.id, from, handEl ? lift : undefined); }
         finally { lift(); }
         break;

@@ -273,6 +273,8 @@
 /* 飞行 / 事件匾 / 骰子 */
 .flyer { position: absolute; will-change: transform; filter: drop-shadow(0 8px 8px rgba(0,0,0,.5)); }
 .flyer .tile { width: 100%; height: auto; }
+.flyer .fl-hand { position: absolute; left: 0; top: 0; transform-origin: 0 0; z-index: 1; }
+.flyer .fl-river { opacity: 0; }
 .peek { position: absolute; animation: fadein .2s; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
 .burst {
   position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); padding: 14px 34px; border-radius: 8px;
